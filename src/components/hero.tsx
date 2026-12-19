@@ -1,0 +1,151 @@
+import { useState } from "react"
+import { Check, ExternalLink, Lock, ShieldCheck, Smartphone, Sparkles, Store } from "lucide-react"
+
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { QR } from "@/components/qr"
+import { WaButton } from "@/components/wa-button"
+import { demos, type Demo } from "@/data"
+import { cn, glass } from "@/lib/utils"
+
+const demoUrl = (id: string) => new URL(`demos/${id}.html`, window.location.href).href
+
+export function Hero() {
+  return (
+    <section id="inicio" className="px-4 pt-16 pb-10 sm:px-6 md:pt-24">
+      <div className="mx-auto max-w-6xl text-center">
+        <Badge variant="outline" className={cn("rounded-full px-3 py-1 text-sm font-normal", glass)}>
+          <span className="size-2 rounded-full bg-brass" />
+          Páginas web para restaurantes en Guatemala
+        </Badge>
+        <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl md:text-6xl">
+          Páginas web profesionales para su restaurante
+        </h1>
+        <p className="mx-auto mt-5 max-w-2xl text-lg text-pretty text-muted-foreground">
+          Diseñamos, publicamos y mantenemos la página de su restaurante, con menú digital, reservas y pedidos por WhatsApp.
+          Hosting, dominio y soporte incluidos en una mensualidad.
+        </p>
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <Button size="lg" asChild>
+            <a href="#contacto">Solicitar propuesta</a>
+          </Button>
+          <Button size="lg" variant="outline" asChild className={glass}>
+            <a href="#planes">Ver planes y precios</a>
+          </Button>
+        </div>
+        <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+          <li className="flex items-center gap-2"><ShieldCheck className="size-4 text-primary" />Dominio y hosting incluidos</li>
+          <li className="flex items-center gap-2"><Store className="size-4 text-primary" />Sin comisión por pedido</li>
+          <li className="flex items-center gap-2"><Smartphone className="size-4 text-primary" />Hecha para el celular</li>
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+export function DemoShowcase() {
+  const [active, setActive] = useState(demos[0].id)
+  return (
+    <section id="demos" className="px-4 pb-20 sm:px-6 md:pb-28">
+      <div className="mx-auto max-w-6xl">
+        <Tabs value={active} onValueChange={setActive} className="gap-5">
+          <div className="flex flex-col items-center gap-3 text-center">
+            <p className="text-sm text-muted-foreground">Vea cómo quedaría su restaurante. Los demos son restaurantes ficticios.</p>
+            <TabsList className={cn("h-11 w-full max-w-xl border", glass)}>
+              {demos.map((d) => (
+                <TabsTrigger key={d.id} value={d.id} className="h-full">
+                  {d.name}
+                  {d.premium && <Sparkles className="text-brass" />}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+          {demos.map((d) => (
+            <TabsContent key={d.id} value={d.id}>
+              <DemoPanel demo={d} />
+            </TabsContent>
+          ))}
+        </Tabs>
+      </div>
+    </section>
+  )
+}
+
+function DemoPanel({ demo }: { demo: Demo }) {
+  const url = demoUrl(demo.id)
+  return (
+    <div className="grid gap-5">
+      <div className={cn("overflow-hidden rounded-2xl border shadow-2xl shadow-primary/10", glass)}>
+        <div className="flex h-11 items-center gap-3 border-b px-4">
+          <div className="flex gap-1.5" aria-hidden="true">
+            <span className="size-3 rounded-full bg-[#ff5f57]" />
+            <span className="size-3 rounded-full bg-[#febc2e]" />
+            <span className="size-3 rounded-full bg-[#28c840]" />
+          </div>
+          <div className="mx-auto flex h-7 w-full max-w-xs items-center justify-center gap-1.5 rounded-md bg-muted/70 px-3 text-xs text-muted-foreground">
+            <Lock className="size-3" />
+            <span className="truncate">su-restaurante.com</span>
+          </div>
+          <a href={url} target="_blank" rel="noopener" className="text-muted-foreground hover:text-foreground" aria-label={`Abrir el demo de ${demo.name} en una pestaña nueva`}>
+            <ExternalLink className="size-4" />
+          </a>
+        </div>
+        <div className="relative">
+          <iframe
+            src={`${url}#vista`}
+            title={`Vista previa del demo de ${demo.name}`}
+            loading="lazy"
+            className="pointer-events-none block h-[520px] w-full bg-black md:pointer-events-auto md:h-[620px]"
+          />
+          <div className="absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-black/75 to-transparent p-5 pt-20 md:hidden">
+            <Button asChild size="lg" variant="secondary">
+              <a href={url}>Abrir el demo completo</a>
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_auto]">
+        <Card className={cn("gap-5", glass)}>
+          <CardHeader>
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle className="text-xl">{demo.title}</CardTitle>
+              <Badge variant="secondary">{demo.kind}</Badge>
+              {demo.premium && <Badge className="bg-brass text-black">Plan Firma</Badge>}
+            </div>
+            <CardDescription className="text-base">{demo.desc}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="grid gap-2.5 sm:grid-cols-3">
+              {demo.points.map((p) => (
+                <li key={p} className="flex gap-2 text-sm">
+                  <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+                  {p}
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+          <CardFooter className="flex flex-wrap gap-3">
+            <Button asChild>
+              <a href={url} target="_blank" rel="noopener">
+                Abrir el demo completo
+                <ExternalLink />
+              </a>
+            </Button>
+            <WaButton variant="outline" message={`Hola, me gustó el demo de ${demo.name} y quiero una página así para mi restaurante.`}>
+              Quiero una así
+            </WaButton>
+          </CardFooter>
+        </Card>
+        <Card className={cn("hidden items-center justify-center gap-3 px-6 md:flex", glass)}>
+          <div className="rounded-lg bg-white p-3 shadow-sm">
+            <QR value={url} className="size-32" label={`Código QR del demo de ${demo.name}`} />
+          </div>
+          <p className="max-w-36 text-center text-sm text-muted-foreground">Escanéelo para verlo en su celular</p>
+        </Card>
+      </div>
+    </div>
+  )
+}

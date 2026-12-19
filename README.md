@@ -1,26 +1,33 @@
 # Servido
 
-Página para vender páginas web a restaurantes, con tres demos de restaurantes ficticios.
+Página para vender páginas web a restaurantes, hecha con React, Tailwind CSS y componentes de [shadcn/ui](https://ui.shadcn.com), más cuatro demos de restaurantes ficticios.
 
-## Archivos
+## Cómo correrla en su computadora
 
-- `index.html`: la página principal (portada, demos, planes, pasos, preguntas y contacto).
-- `assets/config.js`: tu número de WhatsApp y el mensaje inicial. **Cámbialo antes de publicar.**
-- `assets/qrcode.js`: librería para generar los códigos QR (qrcode-generator, licencia MIT).
-- `demos/ceniza.html`: asador elegante con carta, carta de vinos y reservas.
-- `demos/bruma.html`: cafetería con menú QR, producto del día y carta en inglés. Si abres `bruma.html#mesa-4`, muestra "Mesa 4".
-- `demos/chispa.html`: hamburguesas con carrito y pedido por WhatsApp.
-- `demos/asta.html`: demo del plan Firma. Casa de cortes campestre en negro con logo de venado animado, brasas, paisaje con parallax, carta interactiva sobre un diagrama de res, cava y reservas con calendario.
-- `demos/demo.css` y `demos/demo.js`: la barra de Servido, los avisos y la vista previa del mensaje de WhatsApp que comparten los demos.
+```bash
+npm install
+npm run dev      # abre la página en http://localhost:5173
+npm run build    # genera la versión final en la carpeta dist
+```
 
 ## Qué cambiar primero
 
-1. Tu número en `assets/config.js`, por ejemplo `whatsapp: "50212345678"`.
-2. Los precios de los planes en `index.html`, en la lista `plans` del script al final.
-3. El nombre "Servido", si eliges otro.
+1. **Su número de WhatsApp** en `public/config.js`, por ejemplo `whatsapp: "50212345678"`. No hace falta volver a compilar: el archivo se lee tal cual.
+2. **Precios, planes, demos y preguntas** en `src/data.ts`. Ahí está todo el texto; el diseño no se toca.
+3. **Colores** en `src/index.css` (`--primary` es el vino y `--brass` el latón, en modo claro y oscuro).
+
+## Estructura
+
+- `src/components/ui/`: componentes de shadcn/ui (Button, Card, Badge, Tabs, Accordion, Table, Sheet, Input, Textarea, Label, Separator, Sonner).
+- `src/components/`: las secciones de la página (encabezado, hero con demos, beneficios, planes, proceso, preguntas, contacto y pie).
+- `src/data.ts`: el contenido.
+- `public/demos/`: los demos de restaurantes (Ceniza, Bruma, Chispa y Asta). Son HTML independientes y se copian tal cual.
+- `components.json`: configuración de shadcn, para agregar más componentes con `npx shadcn@latest add nombre`.
 
 ## Publicar gratis con GitHub Pages
 
-En el repositorio: Settings > Pages > Source: "Deploy from a branch", rama `main`, carpeta `/ (root)`. La página queda en `https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/`. Después puedes conectar tu propio dominio en la misma pantalla.
+1. Suba el repositorio a GitHub.
+2. En el repositorio: Settings > Pages > Source: **GitHub Actions**.
+3. Cada vez que suba cambios a `main`, el flujo `.github/workflows/deploy.yml` compila y publica la página.
 
-Los QR se generan con la dirección donde esté publicada la página, así que funcionan solos en GitHub Pages o en tu dominio.
+La página queda en `https://SU-USUARIO.github.io/NOMBRE-DEL-REPO/`. Después puede conectar su propio dominio en la misma pantalla. Los códigos QR usan la dirección donde esté publicada, así que funcionan solos.
