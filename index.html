@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Servido, páginas para restaurantes</title>
-<meta name="claude:search" content="Página de ventas de Servido, un servicio que diseña páginas web para restaurantes en Guatemala. Muestra tres demos de restaurantes ficticios (asador, cafetería y hamburguesas) con códigos QR para abrirlos en el celular, planes con pago de instalación y mensualidad, pasos y preguntas frecuentes. Colores vino y latón, con una placa QR de mesa como imagen principal.">
+<meta name="claude:search" content="Página de ventas de Servido, un servicio que diseña páginas web para restaurantes en Guatemala. Muestra cuatro demos de restaurantes ficticios (asador, cafetería, hamburguesas y una casa de cortes premium) con códigos QR para abrirlos en el celular, planes con pago de instalación y mensualidad, pasos y preguntas frecuentes. Colores vino y latón, con una placa QR de mesa como imagen principal.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%236E1F2C%22/%3E%3Cpath d=%22M6 22h20%22 stroke=%22%23D6A84B%22 stroke-width=%222.4%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M8 21a8 8 0 0 1 16 0%22 fill=%22%23D6A84B%22/%3E%3C/svg%3E">
 <meta name="description" content="Páginas web para restaurantes en Guatemala, con menú, reservas y pedidos por WhatsApp. Mira los demos y elige tu plan.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -130,10 +130,13 @@ header .btn{min-height:42px;padding:0 18px}
 .d-ceniza .swatch{background:#3A3836;color:#ECE5DA}.d-ceniza .name{font-family:Italiana,serif;font-weight:400}
 .d-bruma .swatch{background:#4A2C1D;color:#F4ECE2}.d-bruma .name{font-family:"Young Serif",serif;font-weight:400}
 .d-chispa .swatch{background:#F4B400;color:#2B1406}.d-chispa .name{font-family:"Lilita One",sans-serif;font-weight:400}
+.d-asta .swatch{background:#050505 radial-gradient(90% 60% at 50% 120%,#3A160B,#050505 70%);color:#EDE6D6}.d-asta .name{font-family:Cinzel,serif;font-weight:700;letter-spacing:.24em}
+.d-asta .swatch svg{width:64px;height:64px}
+.premium{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--brass);color:#3A1018;font:600 13px/1.6 Figtree,sans-serif;vertical-align:middle}
 .btn.wine{background:var(--wine);color:var(--on-wine)}
 @media(max-width:760px){.demo{grid-template-columns:1fr}.swatch{min-height:0}.info{grid-template-columns:1fr}.info .mini{display:none}}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Young+Serif&family=Lilita+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Young+Serif&family=Lilita+One&family=Cinzel:wght@700&display=swap" rel="stylesheet">
 <section id="demos" class="band">
   <div class="wrap">
     <div class="head">
@@ -160,7 +163,7 @@ header .btn{min-height:42px;padding:0 18px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .price{color:var(--brass)}}
 .monthly{text-align:right;font-weight:600;color:var(--mute);font-size:15px;margin-top:2px}
 .plan p{margin-top:8px;max-width:62ch}
-.plan .tag{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;background:var(--brass);color:#3A1018;font:600 13px/1.6 Figtree,sans-serif;vertical-align:middle}
+.plan .tag{display:inline-block;white-space:nowrap;margin-left:6px;padding:2px 10px;border-radius:999px;background:var(--brass);color:#3A1018;font:600 13px/1.6 Figtree,sans-serif;vertical-align:middle}
 .extras{margin-top:26px}
 .extras h3{font-size:24px;margin-bottom:6px}
 .extras .row{padding-block:6px}
@@ -217,6 +220,7 @@ details p{padding:0 0 22px;color:var(--mute);max-width:66ch}
     <details><summary>¿Quién cambia el menú cuando subo un precio?</summary><p>Nosotros, cuando nos escribes por WhatsApp, dentro de los cambios que incluye tu plan. En el plan Pedidos tienes además un panel para cambiar platos y precios tú mismo desde el celular.</p></details>
     <details><summary>¿Y si mi local tiene mala señal?</summary><p>La página pesa poco, así que carga rápido aun con señal débil. Si tu restaurante no usa celulares en la mesa, la página igual te sirve para que te encuentren en Google, vean tu menú y reserven antes de llegar.</p></details>
     <details><summary>¿Por qué no solo un PDF en Google Drive?</summary><p>Un PDF tarda en abrir, se lee mal en el celular y hay que volver a subirlo cada vez que cambia un precio. Tu página se ve bien en cualquier pantalla, aparece en Google con tu nombre y el QR de tus mesas nunca cambia.</p></details>
+    <details><summary>¿Una página con animaciones y video carga lento?</summary><p>La página no vive en tu restaurante, sino en un servidor, así que lo que importa es la conexión del celular de tu cliente. Por eso cargamos primero lo esencial (tu nombre, tu menú y el botón de reservar) y después el video y las animaciones. Así se ve espectacular con buen internet y sigue abriendo rápido con datos móviles.</p></details>
     <details><summary>¿Cuánto tarda en estar lista?</summary><p>Depende del plan y de cuándo recibamos tu material. Te damos una fecha de entrega cuando elijas tu plan.</p></details>
     <details><summary>¿Qué incluye la mensualidad?</summary><p>El hosting, el dominio, el certificado de seguridad, el soporte por WhatsApp y los cambios de menú de tu plan.</p></details>
   </div>
@@ -253,16 +257,19 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
     {id:'bruma', name:'Bruma', kind:'Cafetería', title:'Menú QR para las mesas', colors:['#4A2C1D','#3D7FB5','#FFFFFF'],
      points:['Menú por categorías, rápido de leer','Botón para ver la carta en inglés','Producto del día destacado']},
     {id:'chispa', name:'Chispa', kind:'Hamburguesas', title:'Pedidos sin comisión de apps', colors:['#F4B400','#D7261E','#2B1406'],
-     points:['Carrito con cantidades y total','El pedido llega armado por WhatsApp','Para recoger o a domicilio']}
+     points:['Carrito con cantidades y total','El pedido llega armado por WhatsApp','Para recoger o a domicilio']},
+    {id:'asta', name:'Asta', kind:'Casa de cortes campestre', title:'Experiencia premium', premium:true, colors:['#050505','#EDE6D6','#A8743F'],
+     points:['Logo que se dibuja y brasas en movimiento al abrir','Carta interactiva: tocas la res y ves cada corte','Cava de vinos y reservas con día, hora y zona']}
   ];
+  const stag = '<svg viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="#EDE6D6" stroke-width="5" stroke-linecap="round"><circle cx="100" cy="100" r="92"/><path id="h" d="M100 170 C92 170 86 162 84 152 C82 140 78 126 72 114 C68 106 70 98 78 96 C86 94 92 98 100 98 M76 100 C64 95 54 99 46 108 C57 113 68 111 79 106 M86 94 C80 78 72 64 63 51 C57 42 52 33 50 21 M71 63 C63 59 57 51 55 40 M61 48 C53 46 45 40 41 31 M77 74 C67 72 59 68 53 60"/><use href="#h" transform="translate(200 0) scale(-1 1)"/></svg>';
   document.getElementById('demo-list').innerHTML = demos.map(d => `
     <article class="demo d-${d.id}">
       <div class="swatch">
-        <div><div class="name">${d.name}</div><div class="kind">${d.kind}</div></div>
+        <div><div class="name">${d.name}</div><div class="kind">${d.kind}</div></div>${d.premium ? stag : ''}
         <div class="chips">${d.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div>
       </div>
       <div class="info">
-        <h3>${d.title}</h3>
+        <h3>${d.title}${d.premium ? '<span class="premium">Plan Firma</span>' : ''}</h3>
         <ul>${d.points.map(p=>`<li>${p}</li>`).join('')}</ul>
         <div class="mini"><div class="qr" data-qr="demos/${d.id}.html"></div>Escanéalo con tu celular</div>
         <div class="actions">
@@ -275,10 +282,12 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
   const plans = [
     {name:'Presencia', setup:'Q1,200', month:'Q129', text:'Una página de una sección con tu menú, horario, ubicación y botón de WhatsApp. Incluye dominio, hosting y certificado de seguridad.'},
     {name:'Reservas', setup:'Q2,200', month:'Q229', tag:'Recomendado', text:'Todo lo de Presencia, más galería de fotos, reservas por WhatsApp, menú QR para tus mesas, tu ficha de Google Business y hasta 4 cambios de menú al mes.'},
-    {name:'Pedidos', setup:'Q3,900', month:'Q399', text:'Todo lo de Reservas, más pedidos en línea con carrito, un panel para editar tu menú, pagos en línea y la carta en inglés.'}
+    {name:'Pedidos', setup:'Q3,900', month:'Q399', text:'Todo lo de Reservas, más pedidos en línea con carrito, un panel para editar tu menú, pagos en línea y la carta en inglés.'},
+    {name:'Firma', setup:'Desde Q8,000', month:'Q599', tag:'A la medida', text:'Diseño hecho solo para tu restaurante, con animaciones, video de fondo, carta interactiva, cava de vinos, reservas con calendario y la página en español e inglés. Para restaurantes que quieren que su página se sienta como entrar al local.'}
   ];
   const extras = [
     ['Placas QR para mesas, en madera, acrílico o metal','Cotizar'],
+    ['Sesión de fotos y video de tus platos y tu local','Cotizar'],
     ['Sucursal adicional','Cotizar']
   ];
   document.getElementById('carta').innerHTML = plans.map(p => `

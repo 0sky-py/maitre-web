@@ -10,6 +10,7 @@ Página para vender páginas web a restaurantes, con tres demos de restaurantes 
 - `demos/ceniza.html`: asador elegante con carta, carta de vinos y reservas.
 - `demos/bruma.html`: cafetería con menú QR, producto del día y carta en inglés. Si abres `bruma.html#mesa-4`, muestra "Mesa 4".
 - `demos/chispa.html`: hamburguesas con carrito y pedido por WhatsApp.
+- `demos/asta.html`: demo del plan Firma. Casa de cortes campestre en negro con logo de venado animado, brasas, paisaje con parallax, carta interactiva sobre un diagrama de res, cava y reservas con calendario.
 - `demos/demo.css` y `demos/demo.js`: la barra de Servido, los avisos y la vista previa del mensaje de WhatsApp que comparten los demos.
 
 ## Qué cambiar primero

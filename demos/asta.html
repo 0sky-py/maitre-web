@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asta, casa de cortes (demo)</title>
+<meta name="claude:search" content="Demo premium de página web para una casa de cortes campestre ficticia llamada Asta. Fondo negro con logo de venado que se dibuja al abrir, brasas animadas, paisaje de campo con parallax, carta interactiva sobre un diagrama de res con selector de término de cocción, cava de vinos en carrusel y reservas con días, horas y zona. Estilo elegante negro, hueso y cuero.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo.css">
+<style>
+/* Asta: negro de noche de campo, hueso y cuero curtido. Lo memorable: el venado que se dibuja sobre las brasas. */
+:root{color-scheme:dark;--black:#050505;--coal:#12100E;--bone:#EDE6D6;--mute:#A9A08F;--leather:#A8743F;--line:rgba(237,230,214,.16)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--black);color:var(--bone);font:19px/1.6 "EB Garamond",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,"Times New Roman",serif;font-weight:500;line-height:1.08;margin:0;letter-spacing:.04em}
+h2{font-size:clamp(34px,4.6vw,50px)}
+p{margin:0}
+.band{padding:clamp(56px,8vw,120px) max(5vw,16px)}
+.wrap{max-width:1180px;margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 28px;font:500 15px/1 Cinzel,serif;letter-spacing:.08em;text-decoration:none;border:1px solid var(--bone);color:var(--bone);background:transparent;cursor:pointer}
+.btn.solid{background:var(--bone);color:var(--black)}
+.btn:hover{border-color:var(--leather)}
+.sample{font-size:15px;color:var(--mute);font-style:italic}
+:focus-visible{outline:2px solid var(--leather);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="sv-bar"><span>Demo premium de Servido. Asta es un restaurante ficticio.</span><a href="../index.html#demos">Volver</a><a class="gold" href="../index.html#contacto">Quiero una así</a></div>
+
+<style>
+.hero{position:relative;min-height:max(620px,calc(100svh - 52px));display:grid;place-items:center;text-align:center;overflow:hidden;background:radial-gradient(120% 70% at 50% 110%,#2A120A 0%,#0B0806 55%,var(--black) 100%)}
+#embers{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;padding:40px max(5vw,16px)}
+.stag{width:clamp(150px,22vw,210px);height:auto;display:block;margin:0 auto 18px}
+.stag path,.stag circle{fill:none;stroke:var(--bone);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0;animation:draw 1.6s cubic-bezier(.6,.1,.3,1) both}
+.stag .ring{stroke-width:1.4;animation-duration:2.2s}
+.stag .ring2{stroke:var(--leather);stroke-width:1;animation-delay:.3s}
+.stag .ant{animation-delay:.5s}.stag .tine{animation-delay:.9s;animation-duration:1s}.stag .face{animation-delay:.2s}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.hero h1{font-size:clamp(64px,12vw,128px);font-weight:700;letter-spacing:.32em;margin-right:-.32em;animation:rise 1.1s 1.5s ease both}
+.hero .tag{font-style:italic;font-size:clamp(20px,2.6vw,26px);color:#DCCDB4;margin:10px auto 34px;max-width:30ch;animation:rise 1.1s 1.8s ease both}
+.hero .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;animation:rise 1.1s 2.1s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+</style>
+<section class="hero" id="inicio">
+  <canvas id="embers" aria-hidden="true"></canvas>
+  <div class="in">
+    <svg class="stag" viewBox="0 0 200 200" role="img" aria-label="Logo de Asta: cabeza de venado con astas dentro de un círculo">
+      <circle class="ring" cx="100" cy="100" r="94" pathLength="1"/>
+      <circle class="ring ring2" cx="100" cy="100" r="86" pathLength="1"/>
+      <g>
+        <path class="face" pathLength="1" d="M100 170 C92 170 86 162 84 152 C82 140 78 126 72 114 C68 106 70 98 78 96 C86 94 92 98 100 98"/>
+        <path class="face" pathLength="1" d="M76 100 C64 95 54 99 46 108 C57 113 68 111 79 106"/>
+        <path class="ant" pathLength="1" d="M86 94 C80 78 72 64 63 51 C57 42 52 33 50 21"/>
+        <path class="tine" pathLength="1" d="M71 63 C63 59 57 51 55 40"/>
+        <path class="tine" pathLength="1" d="M61 48 C53 46 45 40 41 31"/>
+        <path class="tine" pathLength="1" d="M77 74 C67 72 59 68 53 60"/>
+        <path class="tine" pathLength="1" d="M83 87 C75 86 69 83 65 77"/>
+        <path class="face" pathLength="1" d="M88 124 L94 126"/>
+      </g>
+      <g transform="translate(200 0) scale(-1 1)">
+        <path class="face" pathLength="1" d="M100 170 C92 170 86 162 84 152 C82 140 78 126 72 114 C68 106 70 98 78 96 C86 94 92 98 100 98"/>
+        <path class="face" pathLength="1" d="M76 100 C64 95 54 99 46 108 C57 113 68 111 79 106"/>
+        <path class="ant" pathLength="1" d="M86 94 C80 78 72 64 63 51 C57 42 52 33 50 21"/>
+        <path class="tine" pathLength="1" d="M71 63 C63 59 57 51 55 40"/>
+        <path class="tine" pathLength="1" d="M61 48 C53 46 45 40 41 31"/>
+        <path class="tine" pathLength="1" d="M77 74 C67 72 59 68 53 60"/>
+        <path class="tine" pathLength="1" d="M83 87 C75 86 69 83 65 77"/>
+        <path class="face" pathLength="1" d="M88 124 L94 126"/>
+      </g>
+      <path class="face" pathLength="1" d="M94 161 C97 164 103 164 106 161"/>
+    </svg>
+    <h1>Asta</h1>
+    <p class="tag">Casa de cortes. Leña de encino, cava propia y mesa larga de campo.</p>
+    <div class="cta"><a class="btn solid" href="#reservar">Reservar mesa</a><a class="btn" href="#carta">Explorar la carta</a></div>
+  </div>
+</section>
+
+<style>
+nav.top{position:sticky;top:0;z-index:30;background:rgba(5,5,5,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+nav.top .wrap{display:flex;align-items:center;gap:22px;min-height:60px;overflow-x:auto;scrollbar-width:none}
+nav.top b{font:700 20px/1 Cinzel,serif;letter-spacing:.3em;margin-right:auto}
+nav.top a{flex:none;color:var(--bone);text-decoration:none;font:500 14px/1 Cinzel,serif;letter-spacing:.08em;padding:12px 0}
+nav.top a:hover{color:var(--leather)}
+</style>
+<nav class="top" aria-label="Secciones"><div class="wrap"><b>Asta</b><a href="#casa">La casa</a><a href="#carta">Cortes</a><a href="#cava">Cava</a><a href="#reservar">Reservar</a></div></nav>
+
+<style>
+#casa{position:relative;padding:0;overflow:hidden;background:#0A0908}
+#land{display:block;width:100%;height:clamp(260px,38vw,460px)}
+#casa .copy{padding:clamp(40px,6vw,90px) max(5vw,16px) clamp(56px,8vw,110px)}
+#casa .grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,6vw,90px);align-items:start}
+#casa .quote{font-size:clamp(26px,3.2vw,38px);line-height:1.3;font-style:italic;color:#E6DBC6}
+.facts{display:grid;gap:22px}
+.facts div{border-top:1px solid var(--line);padding-top:14px}
+.facts b{display:block;font:500 clamp(40px,5vw,56px)/1 Cinzel,serif;color:var(--leather)}
+.facts span{color:var(--mute)}
+@media(max-width:760px){#casa .grid{grid-template-columns:1fr}}
+</style>
+<section id="casa">
+  <svg id="land" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050505"/><stop offset=".6" stop-color="#1B120D"/><stop offset="1" stop-color="#3A2214"/></linearGradient>
+      <radialGradient id="moonglow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#EDE6D6" stop-opacity=".35"/><stop offset="1" stop-color="#EDE6D6" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1200" height="460" fill="url(#dusk)"/>
+    <g data-depth="0.15"><circle cx="880" cy="110" r="90" fill="url(#moonglow)"/><circle cx="880" cy="110" r="34" fill="#E9E0CC"/><circle cx="868" cy="102" r="6" fill="#D6CBB3"/><circle cx="892" cy="122" r="4" fill="#D6CBB3"/></g>
+    <g data-depth="0.3"><path d="M0 300 C140 250 260 230 380 260 S620 220 760 250 S1020 230 1200 262 L1200 460 L0 460Z" fill="#241711"/></g>
+    <g data-depth="0.5">
+      <path d="M0 340 C160 300 320 310 460 330 S760 300 920 320 S1120 316 1200 326 L1200 460 L0 460Z" fill="#17100C"/>
+      <g fill="#17100C"><path d="M150 318 l14 -60 l14 60Z"/><path d="M172 322 l11 -44 l11 44Z"/><path d="M1010 318 l16 -70 l16 70Z"/><path d="M1036 320 l12 -50 l12 50Z"/></g>
+    </g>
+    <g data-depth="0.8">
+      <path d="M0 392 C200 372 420 384 600 376 S960 372 1200 384 L1200 460 L0 460Z" fill="#0B0807"/>
+      <g stroke="#0B0807" stroke-width="7" stroke-linecap="round">
+        <path d="M80 396 V346"/><path d="M220 392 V342"/><path d="M360 390 V340"/><path d="M500 388 V338"/><path d="M640 386 V336"/><path d="M780 386 V336"/><path d="M920 388 V338"/><path d="M1060 390 V340"/>
+      </g>
+      <g stroke="#0B0807" stroke-width="4"><path d="M60 356 L1100 348"/><path d="M60 374 L1100 366"/></g>
+      <g fill="#0B0807" transform="translate(690 300)">
+        <path d="M30 70 C30 52 44 40 62 40 L104 40 C118 40 128 48 132 58 L136 70 L132 74 L130 98 L124 98 L122 76 L58 76 L56 98 L50 98 L46 76 C36 76 30 74 30 70Z"/>
+        <path d="M124 46 C130 30 138 22 146 20 L152 22 C150 30 146 36 140 44Z"/>
+        <path d="M140 22 C136 10 128 2 118 -2 M136 14 C130 10 126 6 124 0 M144 20 C150 8 160 0 170 -2 M150 12 C156 8 160 4 162 -2" stroke="#0B0807" stroke-width="3" fill="none"/>
+      </g>
+    </g>
+  </svg>
+  <div class="copy">
+    <div class="wrap grid">
+      <p class="quote">Cocinamos como en las fincas del oriente: fuego lento de encino, carne madurada en nuestra propia cámara y una mesa donde la cena dura lo que tenga que durar.</p>
+      <div class="facts">
+        <div><b>35 días</b><span>de maduración en seco para el rib eye y el tomahawk</span></div>
+        <div><b>120</b><span>etiquetas en la cava, de Argentina, Chile y España</span></div>
+        <div><b>8</b><span>lugares en la mesa del chef, junto a la parrilla</span></div>
+        <p class="sample">Datos de ejemplo para este demo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#carta{background:var(--coal)}
+#carta .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:30px}
+#carta .head p{color:var(--mute);max-width:46ch}
+.butcher{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,56px);align-items:start}
+#steer{width:100%;height:auto;display:block}
+#steer .body{fill:#1E1B18;stroke:var(--bone);stroke-width:1.6}
+#steer .far{fill:#151311}
+#steer .cut{fill:rgba(237,230,214,.035);stroke:rgba(237,230,214,.55);stroke-width:1.2;stroke-dasharray:5 6;cursor:pointer;transition:fill .25s}
+#steer .cut:hover{fill:rgba(168,116,63,.35)}
+#steer .cut.on{fill:rgba(168,116,63,.85)}
+#steer .cut:focus-visible{outline:none;fill:rgba(168,116,63,.55)}
+#steer .lbl{font:500 17px Cinzel,serif;fill:var(--bone);letter-spacing:.06em;pointer-events:none;text-anchor:middle}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:transparent;color:var(--bone);font:500 14px Cinzel,serif;letter-spacing:.06em;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--leather);border-color:var(--leather);color:#120A04}
+.card{border:1px solid var(--line);padding:clamp(22px,3vw,34px);background:#0C0B0A}
+.card h3{font-size:clamp(30px,3.4vw,40px)}
+.card .desc{font-style:italic;color:#DCCDB4;margin:8px 0 18px}
+.card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:0 0 20px}
+.card dt{color:var(--mute)}
+.card dd{margin:0;text-align:right}
+.card .price{font:700 34px/1 Cinzel,serif;color:var(--leather);text-align:right}
+.term{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;align-items:center}
+.term svg{width:110px;height:auto}
+.term label{display:block;color:var(--mute);font-size:16px}
+.term output{display:block;font:500 22px Cinzel,serif;margin:2px 0 6px}
+.term input{width:100%;accent-color:var(--leather);height:32px}
+@media(max-width:860px){.butcher{grid-template-columns:1fr}}
+@media(max-width:600px){#steer .lbl{display:none}}
+</style>
+<section id="carta" class="band">
+  <div class="wrap">
+    <div class="head">
+      <h2>Elige tu corte</h2>
+      <p>Toca una parte de la res para ver el corte, su maduración y con qué vino va mejor.</p>
+    </div>
+    <div class="butcher">
+      <div>
+        <svg id="steer" viewBox="0 0 600 310" role="group" aria-label="Diagrama de cortes de res">
+          <defs>
+            <clipPath id="bodyclip"><path id="bodyp" d="M44 150 C42 132 52 116 70 108 C80 100 88 90 98 86 C112 88 128 94 150 98 C200 90 262 86 322 88 C384 90 444 92 484 96 C514 100 534 108 542 122 C548 134 548 150 544 166 C540 186 534 204 528 220 L526 292 L508 292 L506 226 C494 218 484 216 472 218 C420 226 330 230 252 226 C226 224 206 222 192 218 L188 292 L170 292 L168 222 C152 212 140 198 128 186 C116 178 104 178 92 180 C74 182 58 178 50 168 C46 162 44 156 44 150Z"/></clipPath>
+          </defs>
+          <path class="far" d="M210 214 L208 290 L192 290 L196 214Z M490 214 L488 290 L472 290 L474 214Z"/>
+          <path class="far" d="M542 124 C556 150 560 196 554 236" fill="none" stroke="#151311" stroke-width="5"/>
+          <ellipse class="far" cx="553" cy="246" rx="6" ry="13"/>
+          <use href="#bodyp" class="body"/>
+          <path d="M96 88 C94 76 100 66 110 62 C106 72 104 80 106 90Z" fill="#2B2722" stroke="var(--bone)" stroke-width="1.2"/>
+          <path d="M88 98 C76 94 66 96 60 102 C70 106 80 106 90 104Z" fill="#2B2722" stroke="var(--bone)" stroke-width="1.2"/>
+          <circle cx="72" cy="126" r="3" fill="var(--bone)"/>
+          <g clip-path="url(#bodyclip)" id="cuts"></g>
+          <g id="labels"></g>
+        </svg>
+        <div class="chips" id="chips" role="group" aria-label="Cortes"></div>
+      </div>
+      <div class="card" id="card" aria-live="polite"></div>
+    </div>
+    <p class="sample" style="margin-top:22px">Cortes y precios de ejemplo para este demo, en quetzales.</p>
+  </div>
+</section>
+
+<style>
+#cava .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:28px}
+#cava .arrows{display:flex;gap:10px}
+#cava .arrows button{width:48px;height:48px;border:1px solid var(--line);background:transparent;color:var(--bone);font-size:22px;cursor:pointer}
+.rack{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin;scrollbar-color:var(--leather) transparent}
+.bottle{flex:0 0 min(78%,280px);scroll-snap-align:start;border:1px solid var(--line);background:linear-gradient(#0E0C0B,#050505);padding:22px;display:grid;gap:10px}
+.bottle svg{height:200px;width:auto;justify-self:center}
+.bottle h3{font-size:22px}
+.bottle p{color:var(--mute);font-size:17px}
+.bottle .pr{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;font-size:17px}
+</style>
+<section id="cava" class="band">
+  <div class="wrap">
+    <div class="head">
+      <h2>La cava</h2>
+      <div class="arrows"><button type="button" id="prev" aria-label="Vino anterior">‹</button><button type="button" id="next" aria-label="Vino siguiente">›</button></div>
+    </div>
+    <div class="rack" id="rack" tabindex="0" aria-label="Vinos de la cava"></div>
+    <p class="sample" style="margin-top:14px">Selección de ejemplo para este demo.</p>
+  </div>
+</section>
+
+<style>
+#reservar{background:var(--coal)}
+#reservar .grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(28px,5vw,72px)}
+#reservar .lede{color:var(--mute);margin-top:14px;max-width:36ch}
+.step{margin-bottom:26px}
+.step h3{font-size:18px;letter-spacing:.08em;color:#DCCDB4;margin-bottom:12px}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:var(--leather) transparent}
+.days button,.times button{flex:none;border:1px solid var(--line);background:transparent;color:var(--bone);cursor:pointer;font-family:inherit}
+.days button{width:72px;min-height:76px;display:grid;place-items:center;padding:8px 0;line-height:1.1}
+.days small{font-size:14px;color:var(--mute)}
+.days b{font:500 26px Cinzel,serif}
+.times{display:flex;flex-wrap:wrap;gap:8px}
+.times button{min-height:44px;padding:0 16px;font-size:17px}
+.days button[aria-pressed=true],.times button[aria-pressed=true]{background:var(--bone);color:var(--black);border-color:var(--bone)}
+.days button[aria-pressed=true] small{color:#4A3F33}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line)}
+.stepper button{width:48px;height:48px;background:transparent;border:0;color:var(--bone);font-size:24px;cursor:pointer}
+.stepper output{min-width:110px;text-align:center;font-size:19px}
+.zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.zones label{border:1px solid var(--line);padding:14px;cursor:pointer;display:grid;gap:2px}
+.zones label:has(input:checked){border-color:var(--leather);background:rgba(168,116,63,.14)}
+.zones input{position:absolute;opacity:0;pointer-events:none}
+.zones label:has(input:focus-visible){outline:2px solid var(--leather);outline-offset:2px}
+.zones b{font:500 16px Cinzel,serif;letter-spacing:.04em}
+.zones span{font-size:16px;color:var(--mute)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fields label{display:grid;gap:6px;color:var(--mute);font-size:16px}
+.fields input,.fields select{font:18px "EB Garamond",serif;color:var(--bone);background:#0C0B0A;border:1px solid var(--line);padding:10px 12px;min-height:48px;width:100%}
+.fields input:focus,.fields select:focus{outline:none;border-color:var(--leather)}
+.hint{color:var(--leather);font-style:italic;margin-top:10px;min-height:1.6em}
+@media(max-width:860px){#reservar .grid{grid-template-columns:1fr}}
+@media(max-width:560px){.zones{grid-template-columns:1fr}.fields{grid-template-columns:1fr}}
+</style>
+<section id="reservar" class="band">
+  <div class="wrap grid">
+    <div>
+      <h2>Reserva tu mesa</h2>
+      <p class="lede">Elige el día, la hora y dónde quieres sentarte. Te confirmamos por WhatsApp.</p>
+    </div>
+    <form id="res" novalidate>
+      <div class="step"><h3>Día</h3><div class="days" id="days" role="group" aria-label="Día"></div></div>
+      <div class="step"><h3>Hora</h3><div class="times" id="times" role="group" aria-label="Hora"></div></div>
+      <div class="step"><h3>Personas</h3>
+        <div class="stepper"><button type="button" id="less" aria-label="Una persona menos">−</button><output id="people" aria-live="polite">2 personas</output><button type="button" id="more" aria-label="Una persona más">+</button></div>
+        <p class="hint" id="hint"></p>
+      </div>
+      <div class="step"><h3>Zona</h3>
+        <div class="zones">
+          <label><input type="radio" name="zona" id="z-salon" value="Salón" checked><b>Salón</b><span>Junto a la cava</span></label>
+          <label><input type="radio" name="zona" id="z-terraza" value="Terraza con chimenea"><b>Terraza</b><span>Con chimenea, al aire libre</span></label>
+          <label><input type="radio" name="zona" id="z-chef" value="Mesa del chef"><b>Mesa del chef</b><span>Hasta 8 personas, menú de degustación</span></label>
+        </div>
+      </div>
+      <div class="step fields">
+        <label>Nombre<input type="text" id="nombre" autocomplete="name" placeholder="Tu nombre"></label>
+        <label>Ocasión<select id="ocasion"><option>Ninguna en especial</option><option>Cumpleaños</option><option>Aniversario</option><option>Cena de negocios</option></select></label>
+      </div>
+      <button class="btn solid" type="submit">Enviar reserva por WhatsApp</button>
+    </form>
+  </div>
+</section>
+
+<style>
+#visita .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:30px}
+#visita h3{font-size:20px;color:#DCCDB4;margin-bottom:10px;letter-spacing:.06em}
+#visita p{color:var(--mute)}
+#visita .btn{margin-top:14px}
+footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--mute);font-size:16px;text-align:center}
+@media(max-width:760px){#visita .grid{grid-template-columns:1fr}}
+</style>
+<section id="visita" class="band">
+  <div class="wrap">
+    <h2>Visítanos</h2>
+    <div class="grid">
+      <div><h3>Horario</h3><p>Martes a sábado de 13:00 a 23:00.<br>Domingo de 12:00 a 18:00.<br>Lunes cerrado.</p></div>
+      <div><h3>Ubicación</h3><p>Carretera a El Salvador, a 20 minutos de la ciudad. Parqueo con valet.</p><a class="btn" href="#" data-demo-msg="En tu página, este botón abre tu ubicación en Google Maps o Waze.">Cómo llegar</a></div>
+      <div><h3>Eventos privados</h3><p>Cenas de empresa y celebraciones de hasta 60 personas en el salón de la cava.</p><a class="btn" href="#" data-demo-msg="En tu página, este botón abre WhatsApp con tu número.">Cotizar un evento</a></div>
+    </div>
+    <p class="sample" style="margin-top:26px">Dirección y horario de ejemplo para este demo.</p>
+  </div>
+</section>
+<footer>Asta, casa de cortes. Restaurante ficticio creado como demo premium por Servido.</footer>
+
+<script src="demo.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Brasas del hero
+  const cv = $('embers'), ctx = cv.getContext('2d');
+  let W = 0, H = 0, parts = [], running = false, raf = 0;
+  const make = fresh => ({x: Math.random() * W, y: fresh ? Math.random() * H : H + Math.random() * 40, r: .6 + Math.random() * 1.9, vy: .25 + Math.random() * .9, vx: (Math.random() - .5) * .3, l: 0, max: 220 + Math.random() * 280, ph: Math.random() * 6});
+  const size = () => {
+    const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+    W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    const n = W < 600 ? 45 : 95;
+    parts = Array.from({length: n}, () => make(true));
+  };
+  const frame = () => {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of parts) {
+      p.l++; p.y -= p.vy; p.x += p.vx + Math.sin((p.l + p.ph * 40) / 40) * .25;
+      const a = Math.max(0, 1 - p.l / p.max) * (.55 + .45 * Math.sin(p.l / 6 + p.ph));
+      ctx.fillStyle = `rgba(255,${130 + Math.floor(70 * a)},60,${a.toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.3); ctx.fill();
+      if (p.l > p.max || p.y < -10) Object.assign(p, make(false));
+    }
+  };
+  const loop = () => { frame(); if (running) raf = requestAnimationFrame(loop); };
+  const heroObs = new IntersectionObserver(es => {
+    const vis = es[0].isIntersecting;
+    if (vis && !running && !reduce) { running = true; loop(); }
+    if (!vis) { running = false; cancelAnimationFrame(raf); }
+  });
+  const canvasObs = new ResizeObserver(() => { size(); if (reduce) frame(); });
+  canvasObs.observe(cv);
+  heroObs.observe(cv);
+
+  // Paisaje con parallax
+  const layers = [...document.querySelectorAll('#land [data-depth]')];
+  const land = $('land');
+  let ticking = false;
+  const para = () => {
+    ticking = false;
+    const r = land.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    const off = (r.top + r.height / 2 - innerHeight / 2);
+    layers.forEach(g => { g.style.transform = `translateY(${(off * Number(g.dataset.depth) * .18).toFixed(1)}px)`; });
+  };
+  if (!reduce) { addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(para); } }, {passive: true}); para(); }
+
+  // Carta de cortes
+  const cuts = [
+    {id:'aguja', zone:'aguja', n:'Aguja', d:'Corte de la paleta, jugoso y con mucho sabor.', w:'14 oz', m:'21 días', v:'Malbec', p:215},
+    {id:'ribeye', zone:'costilla', n:'Rib eye', d:'El favorito de la casa, con su vena de grasa que se derrite en la leña.', w:'16 oz', m:'35 días', v:'Cabernet Sauvignon', p:395},
+    {id:'tomahawk', zone:'costilla', n:'Tomahawk', d:'Rib eye con el hueso completo, para compartir entre dos.', w:'34 oz', m:'35 días', v:'Cabernet Sauvignon', p:720},
+    {id:'newyork', zone:'lomo', n:'New York', d:'Firme y magro, con borde de grasa crujiente.', w:'14 oz', m:'28 días', v:'Tempranillo', p:345},
+    {id:'filete', zone:'filete', n:'Filete', d:'El corte más suave de la res.', w:'10 oz', m:'21 días', v:'Pinot Noir', p:330},
+    {id:'picana', zone:'picana', n:'Picaña', d:'Con su capa de grasa entera, sellada a fuego alto.', w:'12 oz', m:'21 días', v:'Malbec', p:275}
+  ];
+  const zones = [
+    {id:'aguja', x:128, y:40, w:110, h:140, lx:184, ly:132, label:'Aguja'},
+    {id:'costilla', x:238, y:40, w:84, h:136, lx:280, ly:128, label:'Costilla'},
+    {id:'lomo', x:322, y:40, w:100, h:110, lx:372, ly:124, label:'Lomo'},
+    {id:'filete', x:322, y:150, w:150, h:42, lx:398, ly:178, label:'Filete'},
+    {id:'picana', x:422, y:40, w:130, h:110, lx:486, ly:124, label:'Picaña'}
+  ];
+  $('cuts').innerHTML = zones.map(z => `<rect class="cut" data-zone="${z.id}" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" tabindex="0" role="button" aria-label="${z.label}"></rect>`).join('');
+  $('labels').innerHTML = zones.map(z => `<text class="lbl" x="${z.lx}" y="${z.ly}">${z.label}</text>`).join('');
+  $('chips').innerHTML = cuts.map(c => `<button type="button" data-cut="${c.id}" aria-pressed="false">${c.n}</button>`).join('');
+
+  const terms = [
+    {n:'Azul', c:'#7E1A2E'}, {n:'Rojo', c:'#A72A3A'}, {n:'Término medio', c:'#C9585E'}, {n:'Tres cuartos', c:'#B98272'}, {n:'Bien cocido', c:'#8A6A55'}
+  ];
+  let current = 'ribeye', term = 2;
+  const showTerm = () => {
+    const t = terms[term];
+    const inner = $('meat'); if (inner) inner.setAttribute('fill', t.c);
+    const out = $('term-out'); if (out) out.textContent = t.n;
+  };
+  const select = id => {
+    current = id;
+    const c = cuts.find(x => x.id === id);
+    document.querySelectorAll('#steer .cut').forEach(r => r.classList.toggle('on', r.dataset.zone === c.zone));
+    document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cut === id)));
+    $('card').innerHTML = `
+      <h3>${c.n}</h3>
+      <p class="desc">${c.d}</p>
+      <dl><dt>Peso</dt><dd>${c.w}</dd><dt>Maduración</dt><dd>${c.m}</dd><dt>Va bien con</dt><dd>${c.v}</dd></dl>
+      <div class="price">${Demo.money(c.p)}</div>
+      <div class="term">
+        <svg viewBox="0 0 110 80" aria-hidden="true"><ellipse cx="55" cy="40" rx="52" ry="36" fill="#3B2116"/><ellipse cx="55" cy="40" rx="46" ry="30" fill="#5A2E1C"/><ellipse id="meat" cx="55" cy="40" rx="40" ry="25" fill="${terms[term].c}"/><path d="M20 30 C40 26 70 28 92 36" stroke="#E9D5B5" stroke-width="3" fill="none" opacity=".55"/></svg>
+        <div><label for="term">Término de cocción</label><output id="term-out" for="term">${terms[term].n}</output><input type="range" id="term" min="0" max="4" step="1" value="${term}"></div>
+      </div>`;
+    $('term').addEventListener('input', e => { term = Number(e.target.value); showTerm(); });
+  };
+  $('steer').addEventListener('click', e => {
+    const r = e.target.closest('.cut'); if (!r) return;
+    const first = cuts.find(c => c.zone === r.dataset.zone);
+    const same = cuts.filter(c => c.zone === r.dataset.zone);
+    const idx = same.findIndex(c => c.id === current);
+    select(idx >= 0 ? same[(idx + 1) % same.length].id : first.id);
+  });
+  $('steer').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('cut')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', {bubbles: true})); } });
+  $('chips').addEventListener('click', e => { const b = e.target.closest('[data-cut]'); if (b) select(b.dataset.cut); });
+  select(current);
+
+  // Cava
+  const wines = [
+    {n:'Malbec Reserva', o:'Mendoza, Argentina', g:70, b:380, c:'#3B0A14'},
+    {n:'Cabernet Sauvignon', o:'Valle del Maipo, Chile', g:65, b:350, c:'#2E0A12'},
+    {n:'Tempranillo Crianza', o:'Rioja, España', g:0, b:460, c:'#45101A'},
+    {n:'Pinot Noir', o:'Valle de Casablanca, Chile', g:75, b:410, c:'#4F1420'},
+    {n:'Syrah', o:'Valle de Colchagua, Chile', g:0, b:390, c:'#300810'},
+    {n:'Chardonnay', o:'Valle de Uco, Argentina', g:60, b:320, c:'#B8A04A'}
+  ];
+  const bottle = (c, label) => `<svg viewBox="0 0 70 220" aria-hidden="true"><path d="M27 6 h16 v48 c0 14 18 22 18 44 v108 c0 6 -4 10 -10 10 h-32 c-6 0 -10 -4 -10 -10 v-108 c0 -22 18 -30 18 -44z" fill="${c}"/><rect x="27" y="4" width="16" height="22" fill="#1A1412"/><rect x="13" y="120" width="44" height="54" fill="#EDE6D6"/><path d="M20 134 h30 M24 146 h22 M22 158 h26" stroke="#5A4A3A" stroke-width="2"/><path d="M50 90 c4 8 5 20 5 40" stroke="rgba(255,255,255,.18)" stroke-width="4" fill="none"/><text x="35" y="130" text-anchor="middle" font-family="Cinzel,serif" font-size="7" fill="#3A2A1C">${label}</text></svg>`;
+  $('rack').innerHTML = wines.map(w => `
+    <article class="bottle">${bottle(w.c, 'ASTA')}
+      <h3>${w.n}</h3><p>${w.o}</p>
+      <div class="pr"><span>${w.g ? 'Copa ' + Demo.money(w.g) : 'Solo botella'}</span><span>Botella ${Demo.money(w.b)}</span></div>
+    </article>`).join('');
+  const rack = $('rack');
+  const stepBy = dir => { const card = rack.querySelector('.bottle'); rack.scrollBy({left: dir * (card.offsetWidth + 18), behavior: reduce ? 'auto' : 'smooth'}); };
+  $('prev').addEventListener('click', () => stepBy(-1));
+  $('next').addEventListener('click', () => stepBy(1));
+  rack.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); stepBy(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); stepBy(-1); } });
+
+  // Reservas
+  const pad = n => String(n).padStart(2, '0');
+  const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = new Date();
+  const days = [];
+  for (let i = 0; days.length < 14 && i < 30; i++) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+    if (d.getDay() !== 1) days.push(d);
+  }
+  const times = ['13:00', '13:30', '14:00', '14:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30'];
+  let st = {day: key(days[0]), time: '20:00', people: 2};
+  const drawRes = () => {
+    $('days').innerHTML = days.map(d => {
+      const k = key(d);
+      const wd = d.toLocaleDateString('es-GT', {weekday: 'short'}).replace('.', '');
+      return `<button type="button" data-day="${k}" aria-pressed="${k === st.day}" aria-label="${d.toLocaleDateString('es-GT', {weekday: 'long', day: 'numeric', month: 'long'})}"><small>${wd}</small><b>${d.getDate()}</b></button>`;
+    }).join('');
+    const isSun = days.find(d => key(d) === st.day)?.getDay() === 0;
+    const avail = times.filter(t => !(isSun && t >= '19:00'));
+    if (!avail.includes(st.time)) st.time = avail[avail.length - 1];
+    $('times').innerHTML = avail.map(t => `<button type="button" data-time="${t}" aria-pressed="${t === st.time}">${t}</button>`).join('');
+    $('people').textContent = `${st.people} ${st.people === 1 ? 'persona' : 'personas'}`;
+    $('hint').textContent = st.people > 8 ? 'Para más de 8 personas te ofrecemos el salón de la cava.' : (isSun ? 'Los domingos cerramos a las 18:00.' : '');
+    window.claude?.hot?.snapshot?.(() => ({st, zona: document.querySelector('[name=zona]:checked')?.id, nombre: $('nombre').value, ocasion: $('ocasion').value}));
+  };
+  $('days').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) { st.day = b.dataset.day; drawRes(); } });
+  $('times').addEventListener('click', e => { const b = e.target.closest('[data-time]'); if (b) { st.time = b.dataset.time; drawRes(); } });
+  $('less').addEventListener('click', () => { st.people = Math.max(1, st.people - 1); drawRes(); });
+  $('more').addEventListener('click', () => { st.people = Math.min(20, st.people + 1); drawRes(); });
+  document.querySelectorAll('[name=zona]').forEach(r => r.addEventListener('change', () => {
+    if (r.checked && r.id === 'z-chef' && st.people > 8) Demo.toast('La mesa del chef es para hasta 8 personas.');
+    drawRes();
+  }));
+  ['nombre', 'ocasion'].forEach(id => $(id).addEventListener('input', drawRes));
+
+  $('res').addEventListener('submit', e => {
+    e.preventDefault();
+    const nombre = $('nombre').value.trim();
+    if (!nombre) { Demo.toast('Escribe tu nombre para la reserva.'); $('nombre').focus(); return; }
+    const zona = document.querySelector('[name=zona]:checked').value;
+    if (zona === 'Mesa del chef' && st.people > 8) { Demo.toast('La mesa del chef es para hasta 8 personas.'); return; }
+    const [y, m, d] = st.day.split('-').map(Number);
+    const fecha = new Date(y, m - 1, d).toLocaleDateString('es-GT', {weekday: 'long', day: 'numeric', month: 'long'});
+    const oc = $('ocasion').value;
+    const txt = `Hola, quiero reservar en Asta.\nNombre: ${nombre}\nFecha: ${fecha}\nHora: ${st.time}\nPersonas: ${st.people}\nZona: ${zona}` + (oc !== 'Ninguna en especial' ? `\nOcasión: ${oc}` : '');
+    Demo.whatsapp(txt);
+  });
+
+  const start = data => {
+    if (data && data.st && days.some(d => key(d) === data.st.day)) st = {...st, ...data.st};
+    if (data?.zona && $(data.zona)) $(data.zona).checked = true;
+    if (data?.nombre) $('nombre').value = data.nombre;
+    if (data?.ocasion) $('ocasion').value = data.ocasion;
+    drawRes();
+  };
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
