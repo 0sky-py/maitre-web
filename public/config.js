@@ -1,5 +1,5 @@
 // Configuración del sitio. Cambia estos valores y listo.
-window.SERVIDO = {
+window.MAITRE = {
   // Tu número de WhatsApp con código de país, solo dígitos. Ejemplo: "50212345678"
   whatsapp: "",
   // Mensaje con el que se abre el chat cuando alguien toca "Escríbenos"

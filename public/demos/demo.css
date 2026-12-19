@@ -1,4 +1,4 @@
-/* Piezas compartidas por los demos: barra de Servido, aviso y ventana del mensaje. */
+/* Piezas compartidas por los demos: barra de Maître, aviso y ventana del mensaje. */
 .sv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px max(4vw,16px);background:#6E1F2C;color:#F8EFE6;font:500 14px/1.3 Figtree,system-ui,sans-serif}
 .sv-bar span{margin-right:auto}
 .sv-bar a{color:#F8EFE6;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(248,239,230,.5)}
@@ -19,3 +19,13 @@ html.vista{scrollbar-width:none}
 .sv-sheet button.main{background:#075E54;border-color:#075E54;color:#fff}
 .sv-sheet button:focus-visible,.sv-bar a:focus-visible{outline:3px solid #D6A84B;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.sv-toast{transition:none}}
+
+/* Fotos o ilustración: el visitante elige; las fotos son la opción por defecto. */
+html[data-media="foto"] .il-only{display:none!important}
+html[data-media="ilustracion"] .ph-only{display:none!important}
+.sv-media{display:inline-flex;border:1px solid rgba(248,239,230,.5);border-radius:999px;padding:2px;gap:2px}
+.sv-media button{min-height:32px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#F8EFE6;font:600 13px Figtree,system-ui,sans-serif;cursor:pointer}
+.sv-media button[aria-pressed="true"]{background:#F8EFE6;color:#6E1F2C}
+.sv-media button:focus-visible{outline:3px solid #D6A84B;outline-offset:2px}
+.ph-credit{font:13px/1.4 Figtree,system-ui,sans-serif;opacity:.75}
+.ph-credit a{color:inherit}

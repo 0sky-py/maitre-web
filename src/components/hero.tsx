@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { Check, ExternalLink, Lock, ShieldCheck, Smartphone, Sparkles, Store } from "lucide-react"
+import { useEffect, useState } from "react"
+import { Check, Image as ImageIcon, ExternalLink, Lock, PenTool, ShieldCheck, Smartphone, Sparkles, Store } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -45,8 +45,39 @@ export function Hero() {
   )
 }
 
+type Media = "foto" | "ilustracion"
+const MEDIA_KEY = "maitre-media"
+
+function readMedia(): Media {
+  try {
+    return localStorage.getItem(MEDIA_KEY) === "ilustracion" ? "ilustracion" : "foto"
+  } catch {
+    return "foto"
+  }
+}
+
 export function DemoShowcase() {
   const [active, setActive] = useState(demos[0].id)
+  const [media, setMedia] = useState<Media>(readMedia)
+  const [blocked, setBlocked] = useState(false)
+
+  useEffect(() => {
+    const onMsg = (e: MessageEvent) => {
+      if ((e.data as { type?: string } | null)?.type === "maitre-photos-blocked") setBlocked(true)
+    }
+    window.addEventListener("message", onMsg)
+    return () => window.removeEventListener("message", onMsg)
+  }, [])
+
+  const choose = (m: Media) => {
+    setMedia(m)
+    try {
+      localStorage.setItem(MEDIA_KEY, m)
+    } catch {
+      /* sin almacenamiento: solo cambia en esta visita */
+    }
+  }
+
   return (
     <section id="demos" className="px-4 pb-20 sm:px-6 md:pb-28">
       <div className="mx-auto max-w-6xl">
@@ -61,10 +92,35 @@ export function DemoShowcase() {
                 </TabsTrigger>
               ))}
             </TabsList>
+            <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">
+              <span>Ver con</span>
+              <div role="group" aria-label="Ver los demos con" className={cn("inline-flex rounded-lg border p-[3px]", glass)}>
+                {([
+                  ["foto", "Fotos reales", ImageIcon],
+                  ["ilustracion", "Ilustración", PenTool],
+                ] as const).map(([m, label, Icon]) => (
+                  <Button
+                    key={m}
+                    type="button"
+                    size="sm"
+                    variant={media === m ? "secondary" : "ghost"}
+                    aria-pressed={media === m}
+                    onClick={() => choose(m)}
+                    className={cn("h-8", media === m && "bg-background shadow-sm dark:bg-input/40")}
+                  >
+                    <Icon />
+                    {label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+            {media === "foto" && blocked && (
+              <p className="max-w-md text-xs text-muted-foreground">En esta vista previa las fotos de Pexels no cargan, así que se muestra la ilustración. En la página publicada se ven las fotos.</p>
+            )}
           </div>
           {demos.map((d) => (
             <TabsContent key={d.id} value={d.id}>
-              <DemoPanel demo={d} />
+              <DemoPanel demo={d} media={media} />
             </TabsContent>
           ))}
         </Tabs>
@@ -73,7 +129,7 @@ export function DemoShowcase() {
   )
 }
 
-function DemoPanel({ demo }: { demo: Demo }) {
+function DemoPanel({ demo, media }: { demo: Demo; media: Media }) {
   const url = demoUrl(demo.id)
   return (
     <div className="grid gap-5">
@@ -94,7 +150,8 @@ function DemoPanel({ demo }: { demo: Demo }) {
         </div>
         <div className="relative">
           <iframe
-            src={`${url}#vista`}
+            key={media}
+            src={`${url}#vista-${media}`}
             title={`Vista previa del demo de ${demo.name}`}
             loading="lazy"
             className="pointer-events-none block h-[520px] w-full bg-black md:pointer-events-auto md:h-[620px]"

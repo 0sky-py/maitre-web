@@ -1,6 +1,6 @@
 // Funciones compartidas por los demos: avisos cortos y la vista previa del mensaje de WhatsApp.
 {
-  if (location.hash === '#vista') document.documentElement.classList.add('vista');
+  if (location.hash.startsWith('#vista')) document.documentElement.classList.add('vista');
 
   const toast = document.createElement('div');
   toast.className = 'sv-toast';
@@ -37,6 +37,43 @@
     },
     money(n) { return 'Q' + n.toLocaleString('es-GT'); }
   };
+
+
+  // Fotos o ilustración. Las fotos (de Pexels) son la opción por defecto;
+  // si no cargan (por ejemplo, en una vista previa sin acceso a Pexels), se muestra la ilustración.
+  const root = document.documentElement;
+  const KEY = 'maitre-media';
+  let blocked = false;
+  const setMedia = (m, save) => {
+    if (m === 'foto' && blocked) {
+      if (save) Demo.toast('Las fotos de Pexels se ven cuando la página está publicada.');
+      m = 'ilustracion';
+    }
+    root.dataset.media = m;
+    if (save) { try { localStorage.setItem(KEY, m); } catch (e) {} }
+    document.querySelectorAll('.sv-media button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
+  };
+  const bar = document.querySelector('.sv-bar');
+  if (bar && document.querySelector('.ph-only')) {
+    const g = document.createElement('div');
+    g.className = 'sv-media';
+    g.setAttribute('role', 'group');
+    g.setAttribute('aria-label', 'Ver el demo con');
+    g.innerHTML = '<button type="button" data-m="foto">Fotos</button><button type="button" data-m="ilustracion">Ilustración</button>';
+    bar.insertBefore(g, bar.querySelector('a'));
+    g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMedia(b.dataset.m, true); });
+  }
+  setMedia(root.dataset.media || 'foto', false);
+  const probe = document.querySelector('img.ph-only, .ph-only img');
+  if (probe) {
+    const t = new Image();
+    t.onerror = () => {
+      blocked = true;
+      if (root.dataset.media === 'foto') setMedia('ilustracion', false);
+      try { if (window.parent !== window) window.parent.postMessage({ type: 'maitre-photos-blocked' }, '*'); } catch (e) {}
+    };
+    t.src = probe.currentSrc || probe.src;
+  }
 
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-demo-msg]');

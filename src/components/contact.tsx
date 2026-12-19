@@ -134,7 +134,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="mx-auto mt-10 flex max-w-6xl flex-wrap justify-between gap-2 border-t pt-6 text-sm text-muted-foreground">
-        <span>© 2026 Servido</span>
+        <span>© 2026 Maître</span>
         <span>Los demos muestran restaurantes ficticios.</span>
       </div>
     </footer>

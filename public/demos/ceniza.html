@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.dataset.media=(function(){try{var h=location.hash;if(/ilustracion/.test(h))return'ilustracion';if(/foto/.test(h))return'foto';return localStorage.getItem('maitre-media')||'foto'}catch(e){return'foto'}})()</script>
 <link rel="stylesheet" href="demo.css">
 <style>
 /* Ceniza: ceniza tibia, hueso y rojo brasa. Siempre oscuro, es la marca del local. */
@@ -27,7 +28,7 @@ p{margin:0}
 </style>
 </head>
 <body>
-<div class="sv-bar"><span>Demo de Servido. Ceniza es un restaurante ficticio.</span><a href="../index.html#demos">Volver</a><a class="gold" href="../index.html#contacto">Quiero una así</a></div>
+<div class="sv-bar"><span>Demo de Maître. Ceniza es un restaurante ficticio.</span><a href="../index.html#demos">Volver</a><a class="gold" href="../index.html#contacto">Quiero una así</a></div>
 
 <style>
 .hero{position:relative;min-height:min(78vh,720px);display:grid;align-items:end;background:#1E1C1B;overflow:hidden}
@@ -37,11 +38,13 @@ p{margin:0}
 .hero h1{font-size:clamp(76px,15vw,150px);letter-spacing:.02em;text-shadow:0 2px 30px rgba(0,0,0,.6)}
 .hero .sub{font-size:clamp(18px,2.2vw,22px);color:#F1D9C2;margin:6px 0 26px}
 .hero .cta{display:flex;flex-wrap:wrap;gap:12px}
+.hero img.ph-only{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;filter:brightness(.62)}
 .hero .glow{animation:breathe 3.5s ease-in-out infinite alternate}
 @keyframes breathe{from{opacity:.75}to{opacity:1}}
 </style>
 <section class="hero" id="top">
-  <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <img class="ph-only" src="https://images.pexels.com/photos/36734932/pexels-photo-36734932.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" srcset="https://images.pexels.com/photos/36734932/pexels-photo-36734932.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/36734932/pexels-photo-36734932.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w" sizes="100vw" alt="Tomahawk dorándose sobre la parrilla, entre humo" fetchpriority="high" decoding="async">
+  <svg class="il-only" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
       <radialGradient id="g1" cx="50%" cy="100%" r="75%"><stop offset="0" stop-color="#FF9A3C"/><stop offset=".35" stop-color="#C2391F"/><stop offset=".75" stop-color="#3A1610"/><stop offset="1" stop-color="#1E1C1B"/></radialGradient>
       <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A5550"/><stop offset=".45" stop-color="#2A2725"/><stop offset="1" stop-color="#121110"/></linearGradient>
@@ -95,6 +98,13 @@ p{margin:0}
     <div class="cols" id="menu"></div>
   </div>
 </section>
+
+<style>
+.shot{margin:0;position:relative}
+.shot img{display:block;width:100%;height:clamp(240px,40vw,460px);object-fit:cover;object-position:50% 55%}
+.shot figcaption{position:absolute;left:max(5vw,16px);bottom:18px;right:max(5vw,16px);color:#F1D9C2;font-size:15px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+</style>
+<figure class="shot ph-only"><img class="" src="https://images.pexels.com/photos/36683008/pexels-photo-36683008.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" srcset="https://images.pexels.com/photos/36683008/pexels-photo-36683008.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/36683008/pexels-photo-36683008.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w" sizes="100vw" alt="Corte recién salido de la parrilla, servido en tabla de madera" loading="lazy" decoding="async"><figcaption>Cada corte llega a la mesa en tabla de madera, listo para compartir.</figcaption></figure>
 
 <style>
 #reservar{background:var(--ash2)}
@@ -157,7 +167,7 @@ footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--s
     </div>
   </div>
 </section>
-<footer>Ceniza, asador. Restaurante ficticio creado como demo por Servido.</footer>
+<footer>Ceniza, asador. Restaurante ficticio creado como demo por Maître. <span class="ph-credit ph-only">Fotos de <a href="https://www.pexels.com" rel="noopener">Pexels</a>.</span></footer>
 
 <script src="demo.js"></script>
 <script>

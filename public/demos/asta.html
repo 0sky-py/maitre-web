@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<script>document.documentElement.dataset.media=(function(){try{var h=location.hash;if(/ilustracion/.test(h))return'ilustracion';if(/foto/.test(h))return'foto';return localStorage.getItem('maitre-media')||'foto'}catch(e){return'foto'}})()</script>
 <link rel="stylesheet" href="demo.css">
 <style>
 /* Asta: negro de noche de campo, hueso y cuero curtido. Lo memorable: el venado que se dibuja sobre las brasas. */
@@ -29,10 +30,11 @@ p{margin:0}
 </style>
 </head>
 <body>
-<div class="sv-bar"><span>Demo premium de Servido. Asta es un restaurante ficticio.</span><a href="../index.html#demos">Volver</a><a class="gold" href="../index.html#contacto">Quiero una así</a></div>
+<div class="sv-bar"><span>Demo premium de Maître. Asta es un restaurante ficticio.</span><a href="../index.html#demos">Volver</a><a class="gold" href="../index.html#contacto">Quiero una así</a></div>
 
 <style>
 .hero{position:relative;min-height:max(620px,calc(100svh - 52px));display:grid;place-items:center;text-align:center;overflow:hidden;background:radial-gradient(120% 70% at 50% 110%,#2A120A 0%,#0B0806 55%,var(--black) 100%)}
+.hero img.ph-only{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:45% 50%;filter:brightness(.42) saturate(1.05)}
 #embers{position:absolute;inset:0;width:100%;height:100%}
 .hero .in{position:relative;padding:40px max(5vw,16px)}
 .stag{width:clamp(150px,22vw,210px);height:auto;display:block;margin:0 auto 18px}
@@ -47,6 +49,7 @@ p{margin:0}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 </style>
 <section class="hero" id="inicio">
+  <img class="ph-only" src="https://images.pexels.com/photos/12261087/pexels-photo-12261087.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" srcset="https://images.pexels.com/photos/12261087/pexels-photo-12261087.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/12261087/pexels-photo-12261087.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w" sizes="100vw" alt="Tomahawk sobre la parrilla con brasas encendidas" fetchpriority="high" decoding="async">
   <canvas id="embers" aria-hidden="true"></canvas>
   <div class="in">
     <svg class="stag" viewBox="0 0 200 200" role="img" aria-label="Logo de Asta: cabeza de venado con astas dentro de un círculo">
@@ -92,6 +95,7 @@ nav.top a:hover{color:var(--leather)}
 <style>
 #casa{position:relative;padding:0;overflow:hidden;background:#0A0908}
 #land{display:block;width:100%;height:clamp(260px,38vw,460px)}
+#casa img.ph-only{display:block;width:100%;height:clamp(260px,38vw,460px);object-fit:cover;object-position:50% 55%;filter:brightness(.85)}
 #casa .copy{padding:clamp(40px,6vw,90px) max(5vw,16px) clamp(56px,8vw,110px)}
 #casa .grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,6vw,90px);align-items:start}
 #casa .quote{font-size:clamp(26px,3.2vw,38px);line-height:1.3;font-style:italic;color:#E6DBC6}
@@ -102,7 +106,8 @@ nav.top a:hover{color:var(--leather)}
 @media(max-width:760px){#casa .grid{grid-template-columns:1fr}}
 </style>
 <section id="casa">
-  <svg id="land" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <img class="ph-only" src="https://images.pexels.com/photos/29306152/pexels-photo-29306152.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" srcset="https://images.pexels.com/photos/29306152/pexels-photo-29306152.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/29306152/pexels-photo-29306152.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w" sizes="100vw" alt="Tomahawk rebanado en tabla de madera junto a copas de vino tinto" loading="lazy" decoding="async">
+  <svg id="land" class="il-only" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
       <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050505"/><stop offset=".6" stop-color="#1B120D"/><stop offset="1" stop-color="#3A2214"/></linearGradient>
       <radialGradient id="moonglow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#EDE6D6" stop-opacity=".35"/><stop offset="1" stop-color="#EDE6D6" stop-opacity="0"/></radialGradient>
@@ -205,6 +210,7 @@ nav.top a:hover{color:var(--leather)}
 #cava .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:28px}
 #cava .arrows{display:flex;gap:10px}
 #cava .arrows button{width:48px;height:48px;border:1px solid var(--line);background:transparent;color:var(--bone);font-size:22px;cursor:pointer}
+.cava-ph{display:block;width:100%;height:clamp(220px,30vw,380px);object-fit:cover;object-position:50% 45%;border:1px solid var(--line);margin-bottom:24px}
 .rack{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin;scrollbar-color:var(--leather) transparent}
 .bottle{flex:0 0 min(78%,280px);scroll-snap-align:start;border:1px solid var(--line);background:linear-gradient(#0E0C0B,#050505);padding:22px;display:grid;gap:10px}
 .bottle svg{height:200px;width:auto;justify-self:center}
@@ -218,6 +224,7 @@ nav.top a:hover{color:var(--leather)}
       <h2>La cava</h2>
       <div class="arrows"><button type="button" id="prev" aria-label="Vino anterior">‹</button><button type="button" id="next" aria-label="Vino siguiente">›</button></div>
     </div>
+    <img class="ph-only cava-ph" src="https://images.pexels.com/photos/16068125/pexels-photo-16068125.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" srcset="https://images.pexels.com/photos/16068125/pexels-photo-16068125.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/16068125/pexels-photo-16068125.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w" sizes="(max-width:1180px) 92vw, 1180px" alt="Cava con barricas de roble bajo una bóveda de piedra" loading="lazy" decoding="async">
     <div class="rack" id="rack" tabindex="0" aria-label="Vinos de la cava"></div>
     <p class="sample" style="margin-top:14px">Selección de ejemplo para este demo.</p>
   </div>
@@ -290,6 +297,7 @@ nav.top a:hover{color:var(--leather)}
 #visita h3{font-size:20px;color:#DCCDB4;margin-bottom:10px;letter-spacing:.06em}
 #visita p{color:var(--mute)}
 #visita .btn{margin-top:14px}
+.ev-ph{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:14px;border:1px solid var(--line)}
 footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--mute);font-size:16px;text-align:center}
 @media(max-width:760px){#visita .grid{grid-template-columns:1fr}}
 </style>
@@ -299,12 +307,12 @@ footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--m
     <div class="grid">
       <div><h3>Horario</h3><p>Martes a sábado de 13:00 a 23:00.<br>Domingo de 12:00 a 18:00.<br>Lunes cerrado.</p></div>
       <div><h3>Ubicación</h3><p>Carretera a El Salvador, a 20 minutos de la ciudad. Parqueo con valet.</p><a class="btn" href="#" data-demo-msg="En tu página, este botón abre tu ubicación en Google Maps o Waze.">Cómo llegar</a></div>
-      <div><h3>Eventos privados</h3><p>Cenas de empresa y celebraciones de hasta 60 personas en el salón de la cava.</p><a class="btn" href="#" data-demo-msg="En tu página, este botón abre WhatsApp con tu número.">Cotizar un evento</a></div>
+      <div><img class="ph-only ev-ph" src="https://images.pexels.com/photos/40040028/pexels-photo-40040028.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" srcset="https://images.pexels.com/photos/40040028/pexels-photo-40040028.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/40040028/pexels-photo-40040028.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w" sizes="(max-width:760px) 92vw, 360px" alt="Mesa larga junto a una pared de botellas de vino" loading="lazy" decoding="async"><h3>Eventos privados</h3><p>Cenas de empresa y celebraciones de hasta 60 personas en el salón de la cava.</p><a class="btn" href="#" data-demo-msg="En tu página, este botón abre WhatsApp con tu número.">Cotizar un evento</a></div>
     </div>
     <p class="sample" style="margin-top:26px">Dirección y horario de ejemplo para este demo.</p>
   </div>
 </section>
-<footer>Asta, casa de cortes. Restaurante ficticio creado como demo premium por Servido.</footer>
+<footer>Asta, casa de cortes. Restaurante ficticio creado como demo premium por Maître. <span class="ph-credit ph-only">Fotos de <a href="https://www.pexels.com" rel="noopener">Pexels</a>.</span></footer>
 
 <script src="demo.js"></script>
 <script>

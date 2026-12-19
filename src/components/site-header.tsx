@@ -13,7 +13,7 @@ const links = [
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <a href="#inicio" className={cn("flex items-center gap-2 font-semibold tracking-tight", className)} aria-label="Servido, inicio">
+    <a href="#inicio" className={cn("flex items-center gap-2 font-semibold tracking-tight", className)} aria-label="Maître, inicio">
       <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
         <svg viewBox="0 0 32 32" className="size-5" aria-hidden="true">
           <path d="M5 22h22" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
@@ -21,7 +21,7 @@ export function Logo({ className }: { className?: string }) {
           <circle cx="16" cy="10" r="1.8" fill="currentColor" />
         </svg>
       </span>
-      <span className="text-lg">Servido</span>
+      <span className="text-lg">Maître</span>
     </a>
   )
 }
@@ -50,7 +50,7 @@ export function SiteHeader() {
             </SheetTrigger>
             <SheetContent side="right">
               <SheetHeader>
-                <SheetTitle>Servido</SheetTitle>
+                <SheetTitle>Maître</SheetTitle>
                 <SheetDescription>Páginas web para restaurantes</SheetDescription>
               </SheetHeader>
               <nav className="grid gap-1 px-2" aria-label="Secciones">

@@ -30,7 +30,7 @@
   --color-brass: var(--brass);
 }
 
-/* Tema de Servido sobre la base de shadcn: vino como color principal y latón como acento. */
+/* Tema de Maître sobre la base de shadcn: vino como color principal y latón como acento. */
 :root {
   --radius: 0.75rem;
   --background: oklch(0.99 0.003 78);

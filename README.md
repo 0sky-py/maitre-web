@@ -1,4 +1,4 @@
-# Servido
+# Maître
 
 Página para vender páginas web a restaurantes, hecha con React, Tailwind CSS y componentes de [shadcn/ui](https://ui.shadcn.com), más cuatro demos de restaurantes ficticios.
 
@@ -23,6 +23,12 @@ npm run build    # genera la versión final en la carpeta dist
 - `src/data.ts`: el contenido.
 - `public/demos/`: los demos de restaurantes (Ceniza, Bruma, Chispa y Asta). Son HTML independientes y se copian tal cual.
 - `components.json`: configuración de shadcn, para agregar más componentes con `npx shadcn@latest add nombre`.
+
+## Fotos de los demos
+
+Los demos usan fotos de [Pexels](https://www.pexels.com), que se pueden usar gratis en proyectos comerciales. Se cargan directo desde Pexels, así que se ven en cuanto la página está publicada. Cada demo tiene un interruptor **Fotos / Ilustración**, y la página principal también. Si las fotos no cargan, el demo muestra la ilustración solo.
+
+Para cambiar una foto, busque el número de la foto en Pexels (el que aparece al final de la dirección, como `/photo/...-19247575/`) y reemplácelo en el HTML del demo.
 
 ## Publicar gratis con GitHub Pages
 

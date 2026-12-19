@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>document.documentElement.dataset.media=(function(){try{var h=location.hash;if(/ilustracion/.test(h))return'ilustracion';if(/foto/.test(h))return'foto';return localStorage.getItem('maitre-media')||'foto'}catch(e){return'foto'}})()</script>
 <link rel="stylesheet" href="demo.css">
 <style>
 /* Bruma: café tostado, blanco de taza y azul de cielo de altura. Siempre claro, es la marca del local. */
@@ -22,7 +23,7 @@ p{margin:0}
 </style>
 </head>
 <body>
-<div class="sv-bar"><span>Demo de Servido. Bruma es una cafetería ficticia.</span><a href="../index.html#demos">Volver</a><a class="gold" href="../index.html#contacto">Quiero una así</a></div>
+<div class="sv-bar"><span>Demo de Maître. Bruma es una cafetería ficticia.</span><a href="../index.html#demos">Volver</a><a class="gold" href="../index.html#contacto">Quiero una así</a></div>
 
 <style>
 .top{position:relative;background:#C9D9E4;color:#fff;overflow:hidden}
@@ -33,11 +34,16 @@ p{margin:0}
 .lang{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--coffee);background:#fff;color:var(--coffee);font:700 15px Figtree,sans-serif;cursor:pointer}
 .mesa{display:none;margin-top:12px;background:var(--coffee);color:#fff;border-radius:999px;padding:4px 14px;font-weight:600;font-size:15px;width:max-content}
 .mesa.on{display:block}
+.top img.ph-only{display:block;width:100%;height:clamp(250px,42vh,380px);object-fit:cover;object-position:50% 60%;filter:brightness(.62)}
+html[data-media="foto"] .top{background:#2E1C13}
+html[data-media="foto"] .top h1,html[data-media="foto"] .top .kind{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.45)}
+.sp-ph{width:76px;height:76px;border-radius:14px;object-fit:cover;flex:none}
 .steam{animation:rise 4s ease-in-out infinite}
 @keyframes rise{0%{opacity:0;transform:translateY(8px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-18px)}}
 </style>
 <header class="top">
-  <svg viewBox="0 0 800 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <img class="ph-only" src="https://images.pexels.com/photos/2096840/pexels-photo-2096840.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" srcset="https://images.pexels.com/photos/2096840/pexels-photo-2096840.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/2096840/pexels-photo-2096840.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w" sizes="100vw" alt="Capuchino con arte latte sobre una mesa de madera" fetchpriority="high" decoding="async">
+  <svg class="il-only" viewBox="0 0 800 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
       <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9EC3DE"/><stop offset="1" stop-color="#E6EEF3"/></linearGradient>
       <linearGradient id="cup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#F2EEEA"/><stop offset="1" stop-color="#D9D1CA"/></linearGradient>
@@ -80,6 +86,7 @@ nav.cats a{flex:none;min-height:44px;display:inline-flex;align-items:center;padd
 nav.cats a.on{background:var(--coffee);color:#fff;border-color:var(--coffee)}
 </style>
 <div class="special">
+  <img class="ph-only sp-ph" src="https://images.pexels.com/photos/33739660/pexels-photo-33739660.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" srcset="https://images.pexels.com/photos/33739660/pexels-photo-33739660.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/33739660/pexels-photo-33739660.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w" sizes="76px" alt="Pan de banano rebanado sobre tabla de madera" loading="lazy" decoding="async">
   <span class="tag" data-es="Hoy" data-en="Today">Hoy</span>
   <div><b data-es="Pan de banano recién horneado" data-en="Fresh-baked banana bread">Pan de banano recién horneado</b><p data-es="Sale del horno a las 8:00 y a las 15:00. Q18 la rebanada." data-en="Out of the oven at 8:00 and 15:00. Q18 a slice.">Sale del horno a las 8:00 y a las 15:00. Q18 la rebanada.</p></div>
 </div>
@@ -100,7 +107,7 @@ footer a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;b
 </style>
 <main id="menu"></main>
 <p class="note" style="max-width:900px;margin:0 auto;padding:0 max(5vw,16px) 30px" data-es="Menú de ejemplo para este demo. Precios en quetzales." data-en="Sample menu for this demo. Prices in quetzales.">Menú de ejemplo para este demo. Precios en quetzales.</p>
-<footer><div class="in"><span data-es="Abierto todos los días de 7:00 a 19:00" data-en="Open daily from 7:00 to 19:00">Abierto todos los días de 7:00 a 19:00</span><a href="#" data-demo-msg="En tu página, este botón abre WhatsApp con tu número." data-es="Escríbenos" data-en="Message us">Escríbenos</a></div></footer>
+<footer><div class="in"><span><span data-es="Abierto todos los días de 7:00 a 19:00" data-en="Open daily from 7:00 to 19:00">Abierto todos los días de 7:00 a 19:00</span><br><span class="ph-credit ph-only" data-es="Fotos de Pexels." data-en="Photos from Pexels.">Fotos de Pexels.</span></span><a href="#" data-demo-msg="En tu página, este botón abre WhatsApp con tu número." data-es="Escríbenos" data-en="Message us">Escríbenos</a></div></footer>
 
 <script src="demo.js"></script>
 <script>
