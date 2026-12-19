@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ceniza, asador (demo)</title>
+<meta name="claude:search" content="Demo de página web para un asador ficticio llamado Ceniza. Tiene una imagen de parrilla con brasas, la carta de cortes, entradas, guarniciones y vinos con precios en quetzales, un formulario de reserva que arma el mensaje de WhatsApp, y horario y ubicación. Estilo oscuro de ceniza con acentos rojo brasa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo.css">
+<style>
+/* Ceniza: ceniza tibia, hueso y rojo brasa. Siempre oscuro, es la marca del local. */
+:root{color-scheme:dark;--ash:#33312F;--ash2:#3E3B38;--bone:#ECE5DA;--smoke:#B9B0A4;--ember:#C24A33;--line:#57524C}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ash);color:var(--bone);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Italiana,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(36px,5vw,50px)}
+p{margin:0}
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}
+.wrap{max-width:1100px;margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:2px;font:600 16px/1 Figtree,sans-serif;text-decoration:none;border:1px solid var(--bone);color:var(--bone);background:transparent;cursor:pointer}
+.btn.fire{background:var(--ember);border-color:var(--ember);color:#fff}
+:focus-visible{outline:3px solid #E9A26B;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="sv-bar"><span>Demo de Servido. Ceniza es un restaurante ficticio.</span><a href="../index.html#demos">Volver</a><a class="gold" href="../index.html#contacto">Quiero una así</a></div>
+
+<style>
+.hero{position:relative;min-height:min(78vh,720px);display:grid;align-items:end;background:#1E1C1B;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .txt{position:relative;padding:60px max(5vw,16px) clamp(36px,6vw,72px);width:100%;background:linear-gradient(rgba(30,28,27,0),rgba(30,28,27,.82) 45%)}
+.hero .txt>*{max-width:1100px;margin-inline:auto}
+.hero h1{font-size:clamp(76px,15vw,150px);letter-spacing:.02em;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+.hero .sub{font-size:clamp(18px,2.2vw,22px);color:#F1D9C2;margin:6px 0 26px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px}
+.hero .glow{animation:breathe 3.5s ease-in-out infinite alternate}
+@keyframes breathe{from{opacity:.75}to{opacity:1}}
+</style>
+<section class="hero" id="top">
+  <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="g1" cx="50%" cy="100%" r="75%"><stop offset="0" stop-color="#FF9A3C"/><stop offset=".35" stop-color="#C2391F"/><stop offset=".75" stop-color="#3A1610"/><stop offset="1" stop-color="#1E1C1B"/></radialGradient>
+      <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A5550"/><stop offset=".45" stop-color="#2A2725"/><stop offset="1" stop-color="#121110"/></linearGradient>
+      <radialGradient id="coal" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#FFB25A"/><stop offset=".5" stop-color="#E0532B"/><stop offset="1" stop-color="#5A1C10"/></radialGradient>
+    </defs>
+    <rect width="800" height="600" fill="url(#g1)" class="glow"/>
+    <g fill="url(#coal)" class="glow">
+      <ellipse cx="90" cy="575" rx="70" ry="30"/><ellipse cx="230" cy="590" rx="80" ry="28"/><ellipse cx="380" cy="570" rx="90" ry="34"/>
+      <ellipse cx="540" cy="588" rx="85" ry="30"/><ellipse cx="690" cy="572" rx="80" ry="32"/><ellipse cx="160" cy="540" rx="45" ry="18"/>
+      <ellipse cx="460" cy="535" rx="55" ry="20"/><ellipse cx="620" cy="540" rx="50" ry="18"/>
+    </g>
+    <g fill="#FFD08A" opacity=".85">
+      <circle cx="210" cy="300" r="2.2"/><circle cx="330" cy="240" r="1.6"/><circle cx="470" cy="330" r="2"/><circle cx="560" cy="210" r="1.4"/><circle cx="640" cy="290" r="1.8"/><circle cx="120" cy="260" r="1.4"/><circle cx="400" cy="180" r="1.2"/>
+    </g>
+    <g>
+      <rect x="-20" y="430" width="840" height="16" fill="url(#bar)"/>
+      <g fill="url(#bar)">
+        <rect x="20" y="370" width="14" height="150" rx="3"/><rect x="90" y="370" width="14" height="150" rx="3"/><rect x="160" y="370" width="14" height="150" rx="3"/><rect x="230" y="370" width="14" height="150" rx="3"/><rect x="300" y="370" width="14" height="150" rx="3"/><rect x="370" y="370" width="14" height="150" rx="3"/><rect x="440" y="370" width="14" height="150" rx="3"/><rect x="510" y="370" width="14" height="150" rx="3"/><rect x="580" y="370" width="14" height="150" rx="3"/><rect x="650" y="370" width="14" height="150" rx="3"/><rect x="720" y="370" width="14" height="150" rx="3"/>
+      </g>
+      <rect x="-20" y="370" width="840" height="6" fill="#6A645D" opacity=".7"/>
+    </g>
+    <g transform="translate(330 352) rotate(-6)">
+      <path d="M0 30 C 10 0, 120 -8, 170 8 C 205 20, 200 52, 160 60 C 110 70, 20 66, 6 52 C -2 46, -4 38, 0 30Z" fill="#7A2A1E"/>
+      <path d="M8 34 C 20 12, 118 4, 160 16 C 186 25, 184 44, 156 50 C 110 58, 30 56, 14 46Z" fill="#9C3A27"/>
+      <path d="M40 22 L 60 50 M80 18 L 100 52 M120 18 L 138 50" stroke="#3A120C" stroke-width="6" stroke-linecap="round"/>
+      <path d="M150 14 C 170 20, 180 32, 172 44" stroke="#E9D5B5" stroke-width="7" fill="none" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <div class="txt">
+    <h1>Ceniza</h1>
+    <p class="sub">Asador a la leña en zona 10. Cortes madurados y vinos de Argentina, Chile y España.</p>
+    <div class="cta"><a class="btn fire" href="#reservar">Reservar mesa</a><a class="btn" href="#carta">Ver la carta</a></div>
+  </div>
+</section>
+
+<style>
+#carta .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px);margin-top:36px}
+.sec h3{font-size:32px;color:#F1D9C2;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
+.item{padding:12px 0}
+.item .row{display:flex;align-items:baseline;gap:10px}
+.item b{font-weight:600}
+.item .dots{flex:1;border-bottom:1px dotted var(--smoke);transform:translateY(-5px);min-width:16px}
+.item .p{white-space:nowrap;font-weight:600}
+.item small{display:block;color:var(--smoke);font-size:15px;margin-top:2px}
+@media(max-width:720px){#carta .cols{grid-template-columns:1fr}}
+</style>
+<section id="carta" class="band">
+  <div class="wrap">
+    <h2>La carta</h2>
+    <p style="color:var(--smoke);margin-top:10px">Precios en quetzales, propina no incluida. Carta de ejemplo para este demo.</p>
+    <div class="cols" id="menu"></div>
+  </div>
+</section>
+
+<style>
+#reservar{background:var(--ash2)}
+#reservar .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,64px)}
+#reservar .lede{color:var(--smoke);margin-top:12px;max-width:44ch}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+label{display:grid;gap:6px;font-size:15px;color:var(--smoke)}
+label.full{grid-column:1/-1}
+input,select,textarea{font:16px Figtree,sans-serif;color:var(--bone);background:var(--ash);border:1px solid var(--line);border-radius:2px;padding:12px;min-height:48px;width:100%}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:#E9A26B;outline:none;box-shadow:0 0 0 2px #E9A26B}
+form .btn{grid-column:1/-1;justify-self:start}
+@media(max-width:760px){#reservar .wrap{grid-template-columns:1fr}form{grid-template-columns:1fr}}
+</style>
+<section id="reservar" class="band">
+  <div class="wrap">
+    <div>
+      <h2>Reserva tu mesa</h2>
+      <p class="lede">Elige el día, la hora y cuántas personas vienen. Te confirmamos por WhatsApp en menos de una hora durante el horario de atención.</p>
+    </div>
+    <form id="res-form" novalidate>
+      <label>Fecha<input type="date" id="r-fecha" required></label>
+      <label>Hora<select id="r-hora"></select></label>
+      <label>Personas<select id="r-pers"></select></label>
+      <label>Nombre<input type="text" id="r-nombre" autocomplete="name" placeholder="Tu nombre" required></label>
+      <label class="full">Nota para el restaurante (opcional)<textarea id="r-nota" placeholder="Cumpleaños, silla para bebé, mesa en terraza..."></textarea></label>
+      <button class="btn fire" type="submit">Enviar reserva por WhatsApp</button>
+    </form>
+  </div>
+</section>
+
+<style>
+#visita .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px);margin-top:30px}
+.hours{list-style:none;padding:0;margin:0}
+.hours li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hours li.today{color:#F1D9C2;font-weight:600}
+.addr p{color:var(--smoke);margin:8px 0 22px}
+.addr .btns{display:flex;flex-wrap:wrap;gap:12px}
+footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--smoke);font-size:14px}
+@media(max-width:720px){#visita .grid{grid-template-columns:1fr}}
+</style>
+<section id="visita" class="band">
+  <div class="wrap">
+    <h2>Horario y ubicación</h2>
+    <div class="grid">
+      <ul class="hours" id="hours">
+        <li data-d="1"><span>Lunes</span><span>Cerrado</span></li>
+        <li data-d="2"><span>Martes a jueves</span><span>13:00 a 22:30</span></li>
+        <li data-d="5"><span>Viernes y sábado</span><span>13:00 a 23:30</span></li>
+        <li data-d="0"><span>Domingo</span><span>12:00 a 17:00</span></li>
+      </ul>
+      <div class="addr">
+        <h3 style="font-size:30px">Zona 10, Ciudad de Guatemala</h3>
+        <p>Parqueo con valet. Dirección de ejemplo para este demo.</p>
+        <div class="btns">
+          <a class="btn" href="#" data-demo-msg="En tu página, este botón abre tu ubicación en Google Maps o Waze.">Cómo llegar</a>
+          <a class="btn" href="#" data-demo-msg="En tu página, este botón abre WhatsApp con tu número.">Escribir por WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<footer>Ceniza, asador. Restaurante ficticio creado como demo por Servido.</footer>
+
+<script src="demo.js"></script>
+<script>
+{
+  const menu = [
+    {t:'Cortes', items:[
+      ['Rib eye, 16 oz','Madurado 28 días, a la leña de encino',385],
+      ['Picaña, 12 oz','Con su capa de grasa, sal de grano',265],
+      ['Filete, 10 oz','El corte más suave, término sugerido medio',320],
+      ['Tomahawk, 32 oz','Para compartir entre dos',690]]},
+    {t:'Para empezar', items:[
+      ['Chorizo artesanal','Con chimichurri de la casa',75],
+      ['Provoleta','Queso provolone a la parrilla con orégano',85],
+      ['Tuétano asado','Con pan tostado y sal de mar',95]]},
+    {t:'Guarniciones', items:[
+      ['Papa al rescoldo','Cocida entre las brasas, con mantequilla',35],
+      ['Elote asado','Con mantequilla de chile guaque',35],
+      ['Ensalada verde','Lechugas, pepino y vinagreta de limón',40]]},
+    {t:'Vinos', items:[
+      ['Malbec, Mendoza','Copa Q65',340],
+      ['Cabernet Sauvignon, Valle Central','Copa Q60',310],
+      ['Tempranillo, Rioja','Solo botella',420]]}
+  ];
+  document.getElementById('menu').innerHTML = menu.map(s => `
+    <div class="sec"><h3>${s.t}</h3>${s.items.map(i => `
+      <div class="item"><div class="row"><b>${i[0]}</b><span class="dots"></span><span class="p">${s.t==='Vinos'?'Botella ':''}${Demo.money(i[2])}</span></div><small>${i[1]}</small></div>`).join('')}</div>`).join('');
+
+  const hora = document.getElementById('r-hora');
+  const horas = [];
+  for (let h = 13; h <= 22; h++) { horas.push(`${h}:00`); if (h < 22) horas.push(`${h}:30`); }
+  hora.innerHTML = horas.map(h => `<option${h==='20:00'?' selected':''}>${h}</option>`).join('');
+  const pers = document.getElementById('r-pers');
+  pers.innerHTML = Array.from({length:12}, (_, i) => `<option value="${i+1}"${i===1?' selected':''}>${i+1} ${i===0?'persona':'personas'}</option>`).join('');
+
+  const pad = n => String(n).padStart(2, '0');
+  const now = new Date();
+  const fecha = document.getElementById('r-fecha');
+  fecha.min = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+
+  const day = now.getDay();
+  const which = day === 1 ? '1' : day === 0 ? '0' : (day === 5 || day === 6) ? '5' : '2';
+  document.querySelector(`#hours li[data-d="${which}"]`)?.classList.add('today');
+
+  document.getElementById('res-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const nombre = document.getElementById('r-nombre').value.trim();
+    if (!fecha.value) { Demo.toast('Elige la fecha de tu reserva.'); fecha.focus(); return; }
+    if (!nombre) { Demo.toast('Escribe tu nombre para la reserva.'); document.getElementById('r-nombre').focus(); return; }
+    const [y, m, d] = fecha.value.split('-').map(Number);
+    const f = new Date(y, m - 1, d);
+    if (f.getDay() === 1) { Demo.toast('Los lunes estamos cerrados. Elige otro día.'); fecha.focus(); return; }
+    const larga = f.toLocaleDateString('es-GT', {weekday:'long', day:'numeric', month:'long'});
+    const nota = document.getElementById('r-nota').value.trim();
+    const txt = `Hola, quiero reservar en Ceniza.\nNombre: ${nombre}\nFecha: ${larga}\nHora: ${hora.value}\nPersonas: ${pers.value}` + (nota ? `\nNota: ${nota}` : '');
+    Demo.whatsapp(txt);
+  });
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

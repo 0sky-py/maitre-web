@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chispa, hamburguesas (demo)</title>
+<meta name="claude:search" content="Demo de página de pedidos para una hamburguesería ficticia llamada Chispa. Tiene una ilustración grande de hamburguesa, menú de hamburguesas, acompañantes y bebidas con botones para sumar y restar, un carrito con total en quetzales y un formulario que arma el pedido para enviarlo por WhatsApp, para recoger o a domicilio. Colores mostaza y rojo kétchup.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo.css">
+<style>
+/* Chispa: mostaza, kétchup y pan tostado. Siempre claro, es la marca del local. */
+:root{color-scheme:light;--mustard:#F4B400;--ketchup:#D7261E;--ink:#2B1406;--bun:#E08E2B;--paper:#FFFBF0;--line:#EAD9B5;--mute:#6B5236}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
+h1,h2,h3{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+button{font-family:Figtree,sans-serif}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="sv-bar"><span>Demo de Servido. Chispa es un restaurante ficticio.</span><a href="../index.html#demos">Volver</a><a class="gold" href="../index.html#contacto">Quiero una así</a></div>
+
+<style>
+.hero{background:var(--mustard);padding:clamp(24px,4vw,48px) max(5vw,16px) 0;overflow:hidden}
+.hero .in{max-width:1100px;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:end}
+.hero h1{font-size:clamp(72px,13vw,140px);color:var(--ketchup);text-shadow:4px 4px 0 var(--ink)}
+.hero .sub{font-weight:700;font-size:clamp(18px,2.4vw,24px);margin:8px 0 22px;max-width:24ch}
+.hero .go{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;text-decoration:none;margin-bottom:clamp(24px,4vw,48px)}
+.hero svg{width:100%;max-width:520px;justify-self:center;display:block;margin-bottom:-8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chips span{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
+@media(max-width:720px){.hero .in{grid-template-columns:1fr}.hero svg{max-width:340px}}
+</style>
+<section class="hero">
+  <div class="in">
+    <div>
+      <h1>Chispa</h1>
+      <p class="sub">Hamburguesas a la plancha, papas recién cortadas.</p>
+      <div class="chips"><span>Para recoger</span><span>A domicilio</span></div>
+      <a class="go" href="#menu">Armar mi pedido</a>
+    </div>
+    <svg viewBox="0 0 400 300" aria-hidden="true">
+      <ellipse cx="200" cy="292" rx="170" ry="14" fill="#2B1406" opacity=".2"/>
+      <path d="M50 250 Q50 288 200 288 Q350 288 350 250 Z" fill="#D2832A"/>
+      <rect x="40" y="236" width="320" height="22" rx="11" fill="#E9A447"/>
+      <path d="M34 214 Q60 236 90 220 Q120 238 150 222 Q180 240 210 222 Q240 240 270 222 Q300 238 330 220 Q356 232 366 214 Z" fill="#7FB241"/>
+      <rect x="36" y="178" width="328" height="42" rx="21" fill="#5A2C14"/>
+      <rect x="44" y="182" width="312" height="10" rx="5" fill="#7A3F1E" opacity=".8"/>
+      <path d="M30 170 L370 170 L354 196 L330 182 L300 204 L270 182 L240 200 L210 182 L180 204 L150 182 L120 200 L90 182 L60 202 L44 186 Z" fill="#FFC21A"/>
+      <rect x="44" y="150" width="312" height="26" rx="13" fill="#D7261E"/>
+      <path d="M40 150 Q40 40 200 40 Q360 40 360 150 Z" fill="#E08E2B"/>
+      <path d="M70 130 Q80 70 170 58" stroke="#F2B35E" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <g fill="#FFF3D6">
+        <ellipse cx="150" cy="80" rx="7" ry="4" transform="rotate(-20 150 80)"/><ellipse cx="200" cy="66" rx="7" ry="4"/><ellipse cx="250" cy="82" rx="7" ry="4" transform="rotate(20 250 82)"/>
+        <ellipse cx="120" cy="110" rx="7" ry="4" transform="rotate(-30 120 110)"/><ellipse cx="180" cy="100" rx="7" ry="4" transform="rotate(10 180 100)"/><ellipse cx="230" cy="112" rx="7" ry="4" transform="rotate(-10 230 112)"/><ellipse cx="290" cy="110" rx="7" ry="4" transform="rotate(30 290 110)"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<style>
+#menu{max-width:1100px;margin-inline:auto;padding:clamp(28px,4vw,56px) max(5vw,16px)}
+#menu h2{font-size:clamp(34px,5vw,46px);margin:28px 0 14px}
+#menu h2:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.food{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.food b{font-size:19px;font-weight:800}
+.food small{color:var(--mute);font-size:15px;grid-column:1}
+.food .pr{font-weight:800;font-size:18px;color:var(--ketchup)}
+.qty{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;align-items:center;gap:4px}
+.qty button{width:44px;height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--mustard);font-weight:800;font-size:22px;color:var(--ink);cursor:pointer;line-height:1}
+.qty button.minus{background:#fff}
+.qty button[hidden]{display:none}
+.qty output{font-weight:800;min-width:2ch;text-align:center}
+.demo-note{color:var(--mute);font-size:14px;margin-top:24px}
+</style>
+<main id="menu"></main>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px max(4vw,12px) calc(12px + env(safe-area-inset-bottom,0px));background:var(--ink);transform:translateY(110%);visibility:hidden;transition:transform .25s,visibility .25s}
+.bar.on{transform:none;visibility:visible}
+.bar button{width:100%;max-width:640px;margin-inline:auto;display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:0 20px;border:0;border-radius:14px;background:var(--ketchup);color:#fff;font-weight:800;font-size:18px;cursor:pointer}
+dialog#pedido{border:0;border-radius:20px;padding:0;width:min(96vw,520px);max-height:92vh;background:var(--paper);color:var(--ink)}
+dialog#pedido::backdrop{background:rgba(43,20,6,.55)}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:var(--mustard);position:sticky;top:0}
+.ph h2{font-size:30px}
+.ph button{width:44px;height:44px;border-radius:12px;border:2px solid var(--ink);background:#fff;font-size:22px;font-weight:800;cursor:pointer;color:var(--ink)}
+.lines{padding:8px 18px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.line .q{display:flex;align-items:center;gap:6px}
+.line .q button{width:36px;height:36px;border-radius:10px;border:2px solid var(--ink);background:#fff;font-weight:800;cursor:pointer;color:var(--ink)}
+.sum{padding:6px 18px 2px}
+.sum div{display:flex;justify-content:space-between;padding:3px 0}
+.sum .tot{font-weight:800;font-size:20px}
+#ord{padding:12px 18px 18px;display:grid;gap:12px}
+#ord label{display:grid;gap:4px;font-weight:600;font-size:15px}
+#ord input,#ord textarea{font:16px Figtree,sans-serif;padding:12px;min-height:48px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);width:100%}
+#ord fieldset{border:0;padding:0;margin:0;display:flex;gap:10px;flex-wrap:wrap}
+#ord legend{font-weight:600;font-size:15px;margin-bottom:6px}
+#ord fieldset label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;cursor:pointer;font-weight:700}
+#ord fieldset input{min-height:0;width:20px;height:20px;accent-color:var(--ketchup)}
+#ord .send{min-height:54px;border:0;border-radius:14px;background:#25A244;color:#fff;font-weight:800;font-size:18px;cursor:pointer}
+</style>
+<div class="bar" id="bar"><button type="button" id="open"><span id="bar-n">Ver pedido</span><span id="bar-t">Q0</span></button></div>
+<dialog id="pedido" aria-labelledby="ped-t">
+  <div class="ph"><h2 id="ped-t">Tu pedido</h2><button type="button" id="close" aria-label="Cerrar">×</button></div>
+  <div class="lines" id="lines"></div>
+  <div class="sum" id="sum"></div>
+  <form id="ord" novalidate>
+    <fieldset><legend>¿Cómo lo quieres?</legend>
+      <label><input type="radio" name="entrega" id="e-rec" value="recoger" checked>Para recoger</label>
+      <label><input type="radio" name="entrega" id="e-dom" value="domicilio">A domicilio</label>
+    </fieldset>
+    <label>Nombre<input type="text" id="o-nombre" autocomplete="name" placeholder="Tu nombre"></label>
+    <label id="dir-wrap" hidden>Dirección de entrega<input type="text" id="o-dir" autocomplete="street-address" placeholder="Zona, calle, número y referencia"></label>
+    <label>Nota (opcional)<textarea id="o-nota" rows="2" placeholder="Sin cebolla, término de la carne..."></textarea></label>
+    <button class="send" type="submit">Enviar pedido por WhatsApp</button>
+  </form>
+</dialog>
+
+<script src="demo.js"></script>
+<script>
+{
+  const menu = [
+    {t:'Hamburguesas', items:[
+      {id:'clasica', n:'Clásica', d:'Carne de 1/4 lb, queso cheddar, lechuga, tomate y salsa de la casa', p:45},
+      {id:'doble', n:'Doble queso', d:'Dos carnes, doble cheddar, pepinillos y cebolla', p:62},
+      {id:'picante', n:'Chispa picante', d:'Jalapeños, queso pepper jack y mayonesa de chipotle', p:55},
+      {id:'pollo', n:'Pollo crujiente', d:'Pechuga empanizada, repollo y aderezo ranch', p:50}]},
+    {t:'Acompañantes', items:[
+      {id:'papas', n:'Papas fritas', d:'Cortadas en casa, con sal de mar', p:18},
+      {id:'papasq', n:'Papas con queso y tocino', d:'Salsa de queso cheddar y tocino crujiente', p:28},
+      {id:'aros', n:'Aros de cebolla', d:'Con salsa barbacoa', p:22}]},
+    {t:'Bebidas', items:[
+      {id:'gaseosa', n:'Gaseosa', d:'Lata de 355 ml', p:12},
+      {id:'limonada', n:'Limonada', d:'Natural o con fresa', p:15},
+      {id:'malteada', n:'Malteada de vainilla', d:'Con crema batida', p:25}]}
+  ];
+  const ENVIO = 15;
+  const all = Object.fromEntries(menu.flatMap(s => s.items).map(i => [i.id, i]));
+  let cart = {};
+  const $ = id => document.getElementById(id);
+
+  $('menu').innerHTML = menu.map(s => `<h2>${s.t}</h2><div class="grid">${s.items.map(i => `
+    <div class="food"><b>${i.n}</b><small>${i.d}</small><span class="pr">${Demo.money(i.p)}</span>
+      <div class="qty"><button type="button" class="plus" data-add="${i.id}" aria-label="Agregar ${i.n}">+</button><output id="q-${i.id}" aria-live="polite"></output><button type="button" class="minus" data-sub="${i.id}" aria-label="Quitar ${i.n}" hidden>−</button></div>
+    </div>`).join('')}</div>`).join('') + '<p class="demo-note">Menú y precios de ejemplo para este demo, en quetzales.</p>';
+
+  const count = () => Object.values(cart).reduce((a, b) => a + b, 0);
+  const subtotal = () => Object.entries(cart).reduce((a, [id, q]) => a + all[id].p * q, 0);
+  const dom = () => $('e-dom').checked;
+
+  const render = () => {
+    Object.keys(all).forEach(id => {
+      const q = cart[id] || 0;
+      $('q-' + id).textContent = q ? q : '';
+      document.querySelector(`[data-sub="${id}"]`).hidden = !q;
+    });
+    const n = count();
+    $('bar').classList.toggle('on', n > 0);
+    $('bar-n').textContent = `Ver pedido (${n})`;
+    $('bar-t').textContent = Demo.money(subtotal());
+    $('lines').innerHTML = n ? Object.entries(cart).map(([id, q]) => `
+      <div class="line"><span>${all[id].n}</span><span class="q"><button type="button" data-sub="${id}" aria-label="Quitar uno">−</button><b>${q}</b><button type="button" data-add="${id}" aria-label="Agregar uno">+</button></span><b>${Demo.money(all[id].p * q)}</b></div>`).join('')
+      : '<p style="padding:14px 0">Tu pedido está vacío. Agrega algo del menú.</p>';
+    const env = dom() ? ENVIO : 0;
+    $('sum').innerHTML = `<div><span>Subtotal</span><span>${Demo.money(subtotal())}</span></div>` +
+      (env ? `<div><span>Envío a domicilio</span><span>${Demo.money(env)}</span></div>` : '') +
+      `<div class="tot"><span>Total</span><span>${Demo.money(subtotal() + env)}</span></div>`;
+    $('dir-wrap').hidden = !dom();
+    save();
+  };
+
+  const save = () => window.claude?.hot?.snapshot?.(() => ({cart, e: dom() ? 'dom' : 'rec', nombre: $('o-nombre').value, dir: $('o-dir').value, nota: $('o-nota').value}));
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-add]'), s = e.target.closest('[data-sub]');
+    if (a) { cart[a.dataset.add] = (cart[a.dataset.add] || 0) + 1; render(); }
+    if (s) { const id = s.dataset.sub; cart[id] = (cart[id] || 0) - 1; if (cart[id] <= 0) delete cart[id]; render(); }
+  });
+  const dlg = $('pedido');
+  $('open').addEventListener('click', () => { render(); dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', ''); });
+  $('close').addEventListener('click', () => dlg.close());
+  document.querySelectorAll('[name=entrega]').forEach(r => r.addEventListener('change', render));
+  ['o-nombre', 'o-dir', 'o-nota'].forEach(id => $(id).addEventListener('input', save));
+
+  $('ord').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!count()) { Demo.toast('Agrega al menos un producto.'); return; }
+    const nombre = $('o-nombre').value.trim();
+    if (!nombre) { Demo.toast('Escribe tu nombre para el pedido.'); $('o-nombre').focus(); return; }
+    if (dom() && !$('o-dir').value.trim()) { Demo.toast('Escribe la dirección de entrega.'); $('o-dir').focus(); return; }
+    const env = dom() ? ENVIO : 0;
+    const lines = Object.entries(cart).map(([id, q]) => `${q} x ${all[id].n}: ${Demo.money(all[id].p * q)}`).join('\n');
+    const nota = $('o-nota').value.trim();
+    const txt = `Hola Chispa, quiero hacer un pedido.\n\n${lines}\n` +
+      (env ? `Envío: ${Demo.money(env)}\n` : '') +
+      `Total: ${Demo.money(subtotal() + env)}\n\n` +
+      `Nombre: ${nombre}\n` +
+      (dom() ? `Entregar en: ${$('o-dir').value.trim()}` : 'Paso a recogerlo') +
+      (nota ? `\nNota: ${nota}` : '');
+    dlg.close();
+    Demo.whatsapp(txt);
+  });
+
+  const start = d => {
+    if (d && d.cart) {
+      cart = Object.fromEntries(Object.entries(d.cart).filter(([id, q]) => all[id] && q > 0));
+      if (d.e === 'dom') $('e-dom').checked = true;
+      $('o-nombre').value = d.nombre || ''; $('o-dir').value = d.dir || ''; $('o-nota').value = d.nota || '';
+    }
+    render();
+  };
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

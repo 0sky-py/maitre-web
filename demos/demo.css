@@ -1,0 +1,21 @@
+/* Piezas compartidas por los demos: barra de Servido, aviso y ventana del mensaje. */
+.sv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px max(4vw,16px);background:#6E1F2C;color:#F8EFE6;font:500 14px/1.3 Figtree,system-ui,sans-serif}
+.sv-bar span{margin-right:auto}
+.sv-bar a{color:#F8EFE6;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(248,239,230,.5)}
+.sv-bar a.gold{background:#D6A84B;color:#3A1018;border-color:#D6A84B}
+html.vista .sv-bar{display:none}
+html.vista{scrollbar-width:none}
+
+.sv-toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,16px);opacity:0;background:#1F1B1A;color:#fff;padding:12px 18px;border-radius:12px;max-width:min(92vw,440px);font:15px/1.4 Figtree,system-ui,sans-serif;z-index:60;transition:.25s;pointer-events:none}
+.sv-toast.on{opacity:1;transform:translate(-50%,0)}
+
+.sv-sheet{border:0;border-radius:18px;padding:0;max-width:min(94vw,440px);width:100%;background:#fff;color:#1F1B1A;font:16px/1.5 Figtree,system-ui,sans-serif}
+.sv-sheet::backdrop{background:rgba(20,10,12,.55)}
+.sv-sheet header{background:#075E54;color:#fff;padding:14px 18px;font-weight:600}
+.sv-sheet .msg{margin:16px;padding:12px 14px;background:#DCF8C6;border-radius:12px 12px 2px 12px;white-space:pre-wrap;font-size:15px;max-height:46vh;overflow:auto}
+.sv-sheet p{margin:0 16px;font-size:14px;color:#555}
+.sv-sheet .acts{display:flex;gap:10px;justify-content:flex-end;padding:16px}
+.sv-sheet button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #bbb;background:#fff;font:600 15px Figtree,sans-serif;cursor:pointer;color:#1F1B1A}
+.sv-sheet button.main{background:#075E54;border-color:#075E54;color:#fff}
+.sv-sheet button:focus-visible,.sv-bar a:focus-visible{outline:3px solid #D6A84B;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.sv-toast{transition:none}}

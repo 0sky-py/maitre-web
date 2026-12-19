@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bruma, cafetería (demo)</title>
+<meta name="claude:search" content="Demo de menú QR para una cafetería ficticia llamada Bruma. Muestra una ilustración de una taza frente a volcanes entre neblina, el producto del día, categorías de café, bebidas frías, panadería y desayunos con precios en quetzales, y un botón para ver la carta en inglés. Fondo blanco con café y azul cielo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo.css">
+<style>
+/* Bruma: café tostado, blanco de taza y azul de cielo de altura. Siempre claro, es la marca del local. */
+:root{color-scheme:light;--bg:#FFFFFF;--coffee:#4A2C1D;--ink:#2E1C13;--mute:#6E5B50;--sky:#2F6FA8;--mist:#EAF1F6;--line:#E7DED7}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="sv-bar"><span>Demo de Servido. Bruma es una cafetería ficticia.</span><a href="../index.html#demos">Volver</a><a class="gold" href="../index.html#contacto">Quiero una así</a></div>
+
+<style>
+.top{position:relative;background:#C9D9E4;color:#fff;overflow:hidden}
+.top svg{display:block;width:100%;height:clamp(250px,42vh,380px)}
+.top .txt{position:absolute;left:0;right:0;top:0;padding:clamp(18px,4vw,40px) max(5vw,16px);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.top h1{font-size:clamp(52px,9vw,84px);color:var(--coffee)}
+.top .kind{color:var(--coffee);font-weight:600;margin-top:4px}
+.lang{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--coffee);background:#fff;color:var(--coffee);font:700 15px Figtree,sans-serif;cursor:pointer}
+.mesa{display:none;margin-top:12px;background:var(--coffee);color:#fff;border-radius:999px;padding:4px 14px;font-weight:600;font-size:15px;width:max-content}
+.mesa.on{display:block}
+.steam{animation:rise 4s ease-in-out infinite}
+@keyframes rise{0%{opacity:0;transform:translateY(8px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-18px)}}
+</style>
+<header class="top">
+  <svg viewBox="0 0 800 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9EC3DE"/><stop offset="1" stop-color="#E6EEF3"/></linearGradient>
+      <linearGradient id="cup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#F2EEEA"/><stop offset="1" stop-color="#D9D1CA"/></linearGradient>
+    </defs>
+    <rect width="800" height="380" fill="url(#sky)"/>
+    <path d="M330 300 L470 120 Q480 110 492 120 L640 300Z" fill="#B7CAD8"/>
+    <path d="M520 300 L640 160 Q650 150 660 160 L800 300Z" fill="#A6BCCD"/>
+    <path d="M0 300 C120 250 220 230 330 262 S560 240 800 270 L800 380 L0 380Z" fill="#E9F0F4" opacity=".9"/>
+    <path d="M-20 330 C140 300 300 320 420 300 S660 300 820 318 L820 380 L-20 380Z" fill="#7C9A7F"/>
+    <path d="M-20 350 C180 336 380 352 560 338 S760 340 820 346 L820 380 L-20 380Z" fill="#5E7E63"/>
+    <g transform="translate(440 228)">
+      <ellipse cx="60" cy="118" rx="96" ry="18" fill="#3A2416" opacity=".25"/>
+      <ellipse cx="60" cy="108" rx="92" ry="20" fill="#F4F0EC"/>
+      <ellipse cx="60" cy="104" rx="70" ry="12" fill="#E2DAD3"/>
+      <path d="M8 22 L112 22 Q110 96 60 100 Q10 96 8 22Z" fill="url(#cup)"/>
+      <path d="M112 36 C146 36 146 78 106 76" fill="none" stroke="#EDE7E1" stroke-width="10" stroke-linecap="round"/>
+      <ellipse cx="60" cy="22" rx="52" ry="10" fill="#6B3E22"/>
+      <ellipse cx="60" cy="22" rx="40" ry="6" fill="#8A5530"/>
+      <path class="steam" d="M44 4 C36 -10 54 -18 46 -34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <path class="steam" style="animation-delay:1.3s" d="M70 2 C62 -14 80 -22 72 -40" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <div class="txt">
+    <div>
+      <h1>Bruma</h1>
+      <p class="kind" data-es="Café de altura y pan de la casa" data-en="Highland coffee and house-baked bread">Café de altura y pan de la casa</p>
+      <p class="mesa" id="mesa"></p>
+    </div>
+    <button class="lang" id="lang" type="button" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<style>
+.special{display:flex;gap:16px;align-items:center;background:var(--mist);padding:18px max(5vw,16px)}
+.special b{display:block;font-family:"Young Serif",serif;font-weight:400;font-size:22px;color:var(--coffee)}
+.special .tag{background:var(--sky);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.special p{color:var(--mute);font-size:15px}
+nav.cats{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:none}
+nav.cats a{flex:none;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;text-decoration:none;color:var(--coffee);font-weight:600;border:1px solid var(--line)}
+nav.cats a.on{background:var(--coffee);color:#fff;border-color:var(--coffee)}
+</style>
+<div class="special">
+  <span class="tag" data-es="Hoy" data-en="Today">Hoy</span>
+  <div><b data-es="Pan de banano recién horneado" data-en="Fresh-baked banana bread">Pan de banano recién horneado</b><p data-es="Sale del horno a las 8:00 y a las 15:00. Q18 la rebanada." data-en="Out of the oven at 8:00 and 15:00. Q18 a slice.">Sale del horno a las 8:00 y a las 15:00. Q18 la rebanada.</p></div>
+</div>
+<nav class="cats" id="cats" aria-label="Categorías del menú"></nav>
+
+<style>
+main{padding:8px max(5vw,16px) 40px;max-width:900px;margin-inline:auto}
+main section{padding-top:28px}
+main h2{font-size:32px;color:var(--coffee);margin-bottom:8px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.it b{font-weight:600;font-size:18px}
+.it .p{font-weight:700;color:var(--coffee);grid-row:1/3;grid-column:2;align-self:center}
+.it small{color:var(--mute);font-size:15px}
+.note{color:var(--mute);font-size:14px;margin-top:22px}
+footer{background:var(--coffee);color:#F4ECE2;padding:28px max(5vw,16px)}
+footer .in{max-width:900px;margin-inline:auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
+footer a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;background:#fff;color:var(--coffee);font-weight:700;text-decoration:none}
+</style>
+<main id="menu"></main>
+<p class="note" style="max-width:900px;margin:0 auto;padding:0 max(5vw,16px) 30px" data-es="Menú de ejemplo para este demo. Precios en quetzales." data-en="Sample menu for this demo. Prices in quetzales.">Menú de ejemplo para este demo. Precios en quetzales.</p>
+<footer><div class="in"><span data-es="Abierto todos los días de 7:00 a 19:00" data-en="Open daily from 7:00 to 19:00">Abierto todos los días de 7:00 a 19:00</span><a href="#" data-demo-msg="En tu página, este botón abre WhatsApp con tu número." data-es="Escríbenos" data-en="Message us">Escríbenos</a></div></footer>
+
+<script src="demo.js"></script>
+<script>
+{
+  const cats = [
+    {id:'cafe', es:'Café', en:'Coffee', items:[
+      ['Espresso','Espresso','Doble carga, grano de Huehuetenango','Double shot, Huehuetenango beans',16],
+      ['Americano','Americano','Espresso con agua caliente','Espresso with hot water',18],
+      ['Capuchino','Cappuccino','Leche texturizada y espuma','Steamed milk and foam',24],
+      ['Latte','Latte','Con vainilla o caramelo por Q4 más','Add vanilla or caramel for Q4',26],
+      ['Café filtrado V60','V60 pour over','Pregunta por el grano de la semana','Ask for this week’s beans',30]]},
+    {id:'frias', es:'Bebidas frías', en:'Cold drinks', items:[
+      ['Cold brew','Cold brew','Reposado 18 horas','Steeped for 18 hours',28],
+      ['Frappé de café','Coffee frappé','Con crema batida','With whipped cream',32],
+      ['Limonada con hierbabuena','Mint lemonade','Limón recién exprimido','Freshly squeezed lime',20],
+      ['Licuado de banano','Banana smoothie','Con leche o bebida de avena','With milk or oat milk',22]]},
+    {id:'pan', es:'Panadería', en:'Bakery', items:[
+      ['Pan de banano','Banana bread','La rebanada','Per slice',18],
+      ['Croissant de mantequilla','Butter croissant','Horneado cada mañana','Baked every morning',20],
+      ['Rol de canela','Cinnamon roll','Con glaseado de queso crema','With cream cheese glaze',22],
+      ['Champurradas','Champurradas','Dos galletas tradicionales','Two traditional cookies',8]]},
+    {id:'desayunos', es:'Desayunos', en:'Breakfast', items:[
+      ['Desayuno chapín','Guatemalan breakfast','Huevos, frijoles, plátano, crema, queso y tortillas','Eggs, beans, plantain, cream, cheese and tortillas',48],
+      ['Tostadas con aguacate','Avocado toast','Pan de masa madre y huevo pochado','Sourdough and a poached egg',45],
+      ['Pancakes','Pancakes','Con miel y fruta de temporada','With honey and seasonal fruit',42],
+      ['Bowl de yogurt','Yogurt bowl','Granola de la casa y frutos rojos','House granola and berries',35]]}
+  ];
+  let lang = 'es';
+  try { if (localStorage.getItem('bruma-lang') === 'en') lang = 'en'; } catch (e) {}
+  const nav = document.getElementById('cats');
+  const main = document.getElementById('menu');
+  const btn = document.getElementById('lang');
+
+  const draw = () => {
+    const en = lang === 'en';
+    nav.innerHTML = cats.map(c => `<a href="#${c.id}">${en ? c.en : c.es}</a>`).join('');
+    main.innerHTML = cats.map(c => `
+      <section id="${c.id}"><h2>${en ? c.en : c.es}</h2>${c.items.map(i => `
+        <div class="it"><b>${en ? i[1] : i[0]}</b><span class="p">${Demo.money(i[4])}</span><small>${en ? i[3] : i[2]}</small></div>`).join('')}</section>`).join('');
+    document.querySelectorAll('[data-es]').forEach(el => { el.textContent = en ? el.dataset.en : el.dataset.es; });
+    btn.textContent = en ? 'Español' : 'English';
+    btn.setAttribute('aria-pressed', String(en));
+    document.documentElement.lang = lang;
+    watch();
+    mesa();
+  };
+
+  let io;
+  const watch = () => {
+    if (io) io.disconnect();
+    const links = [...nav.querySelectorAll('a')];
+    io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));
+      });
+    }, {rootMargin:'-30% 0px -60% 0px'});
+    main.querySelectorAll('section').forEach(s => io.observe(s));
+    links[0]?.classList.add('on');
+  };
+
+  const mesa = () => {
+    const m = location.hash.match(/^#mesa-(\d{1,3})$/);
+    const el = document.getElementById('mesa');
+    if (m) { el.textContent = (lang === 'en' ? 'Table ' : 'Mesa ') + m[1]; el.classList.add('on'); }
+    else el.classList.remove('on');
+  };
+
+  btn.addEventListener('click', () => {
+    lang = lang === 'es' ? 'en' : 'es';
+    try { localStorage.setItem('bruma-lang', lang); } catch (e) {}
+    draw();
+  });
+  addEventListener('hashchange', mesa);
+  draw();
+}
+</script>
+</body>
+</html>
