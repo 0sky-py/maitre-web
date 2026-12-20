@@ -80,7 +80,7 @@ html[data-media="ilustracion"] .combo .in{grid-template-columns:1fr}
 </style>
 <section class="combo" aria-labelledby="combo-t"><div class="in">
   <img class="ph-only" src="https://images.pexels.com/photos/16148038/pexels-photo-16148038.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" srcset="https://images.pexels.com/photos/16148038/pexels-photo-16148038.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/16148038/pexels-photo-16148038.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w" sizes="(max-width:720px) 92vw, 500px" alt="Hamburguesa doble con queso, papas fritas y tomates cherry" loading="lazy" decoding="async">
-  <div class="txt"><h2 id="combo-t">Combo doble</h2><p>Doble queso, papas fritas y gaseosa. Agréguelo con un toque.</p><b class="pr">Q92</b><button type="button" id="add-combo">Agregar combo</button></div>
+  <div class="txt"><h2 id="combo-t">Combo doble</h2><p>Doble queso, papas fritas y gaseosa. Agrégalo con un toque.</p><b class="pr">Q92</b><button type="button" id="add-combo">Agregar combo</button></div>
 </div></section>
 
 <style>
@@ -205,7 +205,7 @@ html[data-media="foto"] #item h2{padding-right:0}
     </fieldset>
     <label>Nombre<input type="text" id="o-nombre" autocomplete="name" placeholder="Tu nombre"></label>
     <label id="dir-wrap" hidden>Dirección de entrega<input type="text" id="o-dir" autocomplete="street-address" placeholder="Zona, calle, número y referencia"></label>
-    <label>Nota (opcional)<textarea id="o-nota" rows="2" placeholder="Sin cebolla, término de la carne..."></textarea></label>
+    <label>Nota (opcional)<textarea id="o-nota" rows="2" placeholder="Salsas aparte, sin hielo, referencias para llegar..."></textarea></label>
     <button class="send" type="submit">Enviar pedido por WhatsApp</button>
   </form>
 </dialog>
@@ -363,7 +363,7 @@ html[data-media="foto"] #item h2{padding-right:0}
     updateSheet();
     add(cur.id, cur.sel, cur.q);
     closeItem();
-    Demo.toast(`${all[cur.id].n} agregado a su pedido.`);
+    Demo.toast(`${all[cur.id].n} agregado a tu pedido.`);
   });
 
   document.addEventListener('click', e => {
@@ -375,7 +375,7 @@ html[data-media="foto"] #item h2{padding-right:0}
     else if (t.dataset.lsub) takeOne(lines[Number(t.dataset.lsub)]);
     else if (t.dataset.open) openItem(t.dataset.open);
   });
-  $('add-combo').addEventListener('click', () => { ['doble', 'papas', 'gaseosa'].forEach(id => add(id)); Demo.toast('Combo agregado a su pedido.'); });
+  $('add-combo').addEventListener('click', () => { ['doble', 'papas', 'gaseosa'].forEach(id => add(id)); Demo.toast('Combo agregado a tu pedido.'); });
   const dlg = $('pedido');
   $('open').addEventListener('click', () => { render(); dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', ''); });
   $('close').addEventListener('click', () => dlg.close());
