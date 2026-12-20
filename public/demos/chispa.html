@@ -89,11 +89,15 @@ html[data-media="ilustracion"] .combo .in{grid-template-columns:1fr}
 #menu section{scroll-margin-top:76px}
 #menu section+section{margin-top:40px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
-.food{background:#fff;border:2px solid var(--ink);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.food{position:relative;background:#fff;border:2px solid var(--ink);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .food img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-bottom:2px solid var(--ink);background:#F6DFA8}
 .food .fb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
 .food .nm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
-.food b{font-size:19px;font-weight:800}
+.food .open{all:unset;font-size:19px;font-weight:800;cursor:pointer}
+.food .open::after{content:"";position:absolute;inset:0;border-radius:14px}
+.food .open:focus-visible::after{outline:3px solid var(--ketchup);outline-offset:-4px}
+.food .qty{position:relative;z-index:1}
+.food:hover{box-shadow:4px 4px 0 var(--ink)}
 .food .tg{background:var(--mustard);border:2px solid var(--ink);border-radius:999px;padding:0 9px;font-size:13px;font-weight:800;line-height:22px}
 .food .tg.hot{background:var(--ketchup);color:#fff}
 .food small{color:var(--mute);font-size:15px}
@@ -109,7 +113,7 @@ html[data-media="ilustracion"] .combo .in{grid-template-columns:1fr}
   .food{display:grid;grid-template-columns:112px minmax(0,1fr)}
   .food img{width:100%;height:100%;aspect-ratio:auto;border-bottom:0;border-right:2px solid var(--ink)}
   .food .fb{padding:12px 12px 12px 14px;gap:4px}
-  .food b{font-size:17px}
+  .food .open{font-size:17px}
   .food small{font-size:14px}
   html[data-media="ilustracion"] .food{display:flex}
 }
@@ -145,6 +149,50 @@ dialog#pedido::backdrop{background:rgba(43,20,6,.55)}
 #ord fieldset input{min-height:0;width:20px;height:20px;accent-color:var(--ketchup)}
 #ord .send{min-height:54px;border:0;border-radius:14px;background:#25A244;color:#fff;font-weight:800;font-size:18px;cursor:pointer}
 </style>
+<style>
+html.locked{overflow:hidden}
+dialog#item{border:0;padding:0;width:min(100%,560px);max-width:100%;max-height:min(92vh,880px);margin:auto auto 0;border-radius:22px 22px 0 0;background:var(--paper);color:var(--ink);overflow:hidden}
+dialog#item[open]{display:flex;flex-direction:column}
+dialog#item::backdrop{background:rgba(43,20,6,.55)}
+@media(min-width:640px){dialog#item{margin:auto;border-radius:22px}}
+#item .scroll{overflow:auto;overscroll-behavior:contain;flex:1}
+#item .pic{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-bottom:2px solid var(--ink);background:#F6DFA8}
+#item .x{position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:22px;font-weight:800;cursor:pointer}
+#item .ib{padding:18px 18px 12px}
+#item h2{font-size:clamp(28px,7vw,36px);padding-right:52px}
+html[data-media="foto"] #item h2{padding-right:0}
+#item .ib>p{color:var(--mute);margin-top:4px}
+#item .base{font-weight:800;color:var(--ketchup);margin-top:6px}
+#item fieldset{border:0;padding:0;margin:18px 0 0}
+#item legend{font-weight:800;font-size:16px;margin-bottom:2px}
+#item legend span{font-weight:600;color:var(--mute);font-size:14px}
+#item label{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:#fff;margin-top:8px;cursor:pointer;font-weight:600}
+#item label:has(input:checked){border-color:var(--ink);background:#FFF4D6}
+#item label input{width:20px;height:20px;margin:0;accent-color:var(--ketchup);flex:none}
+#item label em{margin-left:auto;font-style:normal;color:var(--mute);font-weight:700}
+#item .foot{display:flex;gap:12px;align-items:center;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--ink);background:var(--paper)}
+#item .step{display:flex;align-items:center;gap:8px}
+#item .step button{width:44px;height:44px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:22px;font-weight:800;cursor:pointer}
+#item .step output{min-width:2ch;text-align:center;font-weight:800;font-size:18px}
+#item .add{flex:1;min-height:52px;border:0;border-radius:14px;background:var(--ketchup);color:#fff;font-weight:800;font-size:17px;cursor:pointer}
+.line small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+</style>
+<dialog id="item" aria-labelledby="it-name">
+  <button type="button" class="x" id="it-close" aria-label="Cerrar">×</button>
+  <div class="scroll">
+    <img class="pic ph-only" id="it-img" alt="">
+    <form class="ib" id="it-form" novalidate>
+      <h2 id="it-name"></h2>
+      <p id="it-desc"></p>
+      <p class="base" id="it-base"></p>
+      <div id="it-opts"></div>
+    </form>
+  </div>
+  <div class="foot">
+    <div class="step"><button type="button" id="it-less" aria-label="Uno menos">−</button><output id="it-q" aria-live="polite">1</output><button type="button" id="it-more" aria-label="Uno más">+</button></div>
+    <button type="submit" form="it-form" class="add" id="it-add">Agregar</button>
+  </div>
+</dialog>
 <div class="bar" id="bar"><button type="button" id="open"><span id="bar-n">Ver pedido</span><span id="bar-t">Q0</span></button></div>
 <dialog id="pedido" aria-labelledby="ped-t">
   <div class="ph"><h2 id="ped-t">Tu pedido</h2><button type="button" id="close" aria-label="Cerrar">×</button></div>
@@ -167,40 +215,63 @@ dialog#pedido::backdrop{background:rgba(43,20,6,.55)}
 {
   const menu = [
     {id:'hamburguesas', t:'Hamburguesas', items:[
-      {id:'clasica', n:'Clásica', d:'Carne de 1/4 lb, queso cheddar, lechuga, tomate y salsa de la casa', p:45, img:'u:1586190848861-99aa4a171e90'},
-      {id:'doble', n:'Doble queso', d:'Dos carnes, doble cheddar, pepinillos y cebolla', p:62, img:'u:1667329829058-ac191ba4a905', tag:'La más pedida'},
-      {id:'picante', n:'Chispa picante', d:'Jalapeños, queso pepper jack y mayonesa de chipotle', p:55, img:'u:1625683257212-116d74981941', tag:'Picante', hot:1},
-      {id:'bbq', n:'BBQ con tocino', d:'Tocino crujiente, aros de cebolla y salsa barbacoa ahumada', p:65, img:'u:1630278156268-12d56c2e135f'},
-      {id:'hongos', n:'Hongos y suizo', d:'Champiñones salteados, queso suizo y mayonesa de ajo', p:60, img:'u:1595531172949-30922c28a240', tag:'Nueva'},
-      {id:'pollo', n:'Pollo crujiente', d:'Pechuga empanizada, repollo y aderezo ranch', p:50, img:'u:1777634659945-fae3d53ea1dd'},
-      {id:'veggie', n:'Vegetariana', d:'Torta de frijol negro y quinoa, aguacate y pico de gallo', p:48, img:'u:1788601405384-c749fb2147f9', tag:'Sin carne'}]},
+      {id:'clasica', o:'res', n:'Clásica', d:'Carne de 1/4 lb, queso cheddar, lechuga, tomate y salsa de la casa', p:45, img:'u:1586190848861-99aa4a171e90'},
+      {id:'doble', o:'res', n:'Doble queso', d:'Dos carnes, doble cheddar, pepinillos y cebolla', p:62, img:'u:1667329829058-ac191ba4a905', tag:'La más pedida'},
+      {id:'picante', o:'res', n:'Chispa picante', d:'Jalapeños, queso pepper jack y mayonesa de chipotle', p:55, img:'u:1625683257212-116d74981941', tag:'Picante', hot:1},
+      {id:'bbq', o:'res', n:'BBQ con tocino', d:'Tocino crujiente, aros de cebolla y salsa barbacoa ahumada', p:65, img:'u:1630278156268-12d56c2e135f'},
+      {id:'hongos', o:'res', n:'Hongos y suizo', d:'Champiñones salteados, queso suizo y mayonesa de ajo', p:60, img:'u:1595531172949-30922c28a240', tag:'Nueva'},
+      {id:'pollo', o:'burger', n:'Pollo crujiente', d:'Pechuga empanizada, repollo y aderezo ranch', p:50, img:'u:1777634659945-fae3d53ea1dd'},
+      {id:'veggie', o:'burger', n:'Vegetariana', d:'Torta de frijol negro y quinoa, aguacate y pico de gallo', p:48, img:'u:1788601405384-c749fb2147f9', tag:'Sin carne'}]},
     {id:'combos', t:'Combos', items:[
-      {id:'comboc', n:'Combo clásico', d:'Clásica, papas fritas y gaseosa', p:68, img:'u:1767065703793-7012f5fced19'},
-      {id:'combof', n:'Combo familiar', d:'Cuatro clásicas, dos papas grandes y cuatro gaseosas', p:229, img:'u:1644447381290-85358ae625cb', tag:'Para 4'}]},
+      {id:'comboc', o:'combo', n:'Combo clásico', d:'Clásica, papas fritas y gaseosa', p:68, img:'u:1767065703793-7012f5fced19'},
+      {id:'combof', o:'combo', n:'Combo familiar', d:'Cuatro clásicas, dos papas grandes y cuatro gaseosas', p:229, img:'u:1644447381290-85358ae625cb', tag:'Para 4'}]},
     {id:'picar', t:'Para picar', items:[
-      {id:'alitas', n:'Alitas, 8 piezas', d:'BBQ, búfalo o mango habanero, con aderezo ranch', p:58, img:'p:29908653'},
-      {id:'tiras', n:'Tiras de pollo, 5 piezas', d:'Empanizadas, con salsa de miel y mostaza', p:48, img:'u:1768204039907-77a974159ef0'}]},
+      {id:'alitas', o:'alitas', n:'Alitas, 8 piezas', d:'BBQ, búfalo o mango habanero, con aderezo ranch', p:58, img:'p:29908653'},
+      {id:'tiras', o:'tiras', n:'Tiras de pollo, 5 piezas', d:'Empanizadas, con salsa de miel y mostaza', p:48, img:'u:1768204039907-77a974159ef0'}]},
     {id:'acompanantes', t:'Acompañantes', items:[
-      {id:'papas', n:'Papas fritas', d:'Cortadas en casa, con sal de mar', p:18, img:'u:1630384060421-cb20d0e0649d'},
-      {id:'gajos', n:'Papas en gajos', d:'Con paprika y aderezo de ajo', p:24, img:'u:1623238913973-21e45cced554'},
+      {id:'papas', o:'papas', n:'Papas fritas', d:'Cortadas en casa, con sal de mar', p:18, img:'u:1630384060421-cb20d0e0649d'},
+      {id:'gajos', o:'papas', n:'Papas en gajos', d:'Con paprika y aderezo de ajo', p:24, img:'u:1623238913973-21e45cced554'},
       {id:'aros', n:'Aros de cebolla', d:'Con salsa barbacoa', p:22, img:'u:1639024471283-03518883512d'}]},
     {id:'postres', t:'Postres', items:[
       {id:'brownie', n:'Brownie con helado', d:'Brownie tibio con helado de vainilla', p:28, img:'u:1654796605330-8a1248a2cb07'},
       {id:'sundae', n:'Sundae de chocolate', d:'Helado de vainilla, salsa de chocolate y galleta', p:22, img:'u:1594488506255-a8bbfdeedbaf'}]},
     {id:'bebidas', t:'Bebidas', items:[
-      {id:'gaseosa', n:'Gaseosa', d:'Lata de 355 ml', p:12, img:'u:1558122104-355edad709f6'},
-      {id:'limonada', n:'Limonada', d:'Natural o con fresa', p:15, img:'u:1523677011781-c91d1bbe2f9e'},
-      {id:'malteada', n:'Malteada', d:'Vainilla, chocolate o fresa, con crema batida', p:25, img:'u:1775708838877-a3b8d7383c31'}]}
+      {id:'gaseosa', o:'gaseosa', n:'Gaseosa', d:'Lata de 355 ml', p:12, img:'u:1558122104-355edad709f6'},
+      {id:'limonada', o:'limonada', n:'Limonada', d:'Natural o con fresa', p:15, img:'u:1523677011781-c91d1bbe2f9e'},
+      {id:'malteada', o:'malteada', n:'Malteada', d:'Vainilla, chocolate o fresa, con crema batida', p:25, img:'u:1775708838877-a3b8d7383c31'}]}
   ];
   const ENVIO = 15;
   const all = Object.fromEntries(menu.flatMap(s => s.items).map(i => [i.id, i]));
-  let cart = {};
   const $ = id => document.getElementById(id);
+
+  // Opciones: [nombre en pantalla, cómo se escribe en el pedido, precio extra]
+  const G = {
+    termino: {t:'Término de la carne', one:true, items:[['Medio', 'término medio'], ['Tres cuartos', 'término tres cuartos'], ['Bien cocido', 'bien cocida']]},
+    quitar: {t:'Quitar', items:[['Sin cebolla', 'sin cebolla'], ['Sin tomate', 'sin tomate'], ['Sin lechuga', 'sin lechuga'], ['Sin salsa de la casa', 'sin salsa']]},
+    extras: {t:'Extras', items:[['Tocino', 'con tocino', 10], ['Queso extra', 'con queso extra', 6], ['Aguacate', 'con aguacate', 8], ['Jalapeños', 'con jalapeños', 4], ['Carne extra', 'con carne extra', 18]]},
+    extrasLigeros: {t:'Extras', items:[['Queso extra', 'con queso extra', 6], ['Aguacate', 'con aguacate', 8], ['Jalapeños', 'con jalapeños', 4]]},
+    bebida: {t:'Bebida del combo', one:true, items:[['Gaseosa', 'con gaseosa'], ['Limonada', 'con limonada', 3]]},
+    salsaAlitas: {t:'Salsa', one:true, items:[['BBQ', 'salsa BBQ'], ['Búfalo', 'salsa búfalo'], ['Mango habanero', 'salsa mango habanero']]},
+    aderezo: {t:'Aderezo', one:true, items:[['Ranch', 'aderezo ranch'], ['Queso azul', 'aderezo de queso azul']]},
+    salsaTiras: {t:'Salsa', one:true, items:[['Miel y mostaza', 'salsa de miel y mostaza'], ['BBQ', 'salsa BBQ'], ['Ranch', 'aderezo ranch']]},
+    tamano: {t:'Tamaño', one:true, items:[['Normal', ''], ['Grande', 'grandes', 8]]},
+    extrasPapas: {t:'Extras', items:[['Queso cheddar', 'con queso cheddar', 8], ['Tocino', 'con tocino', 10]]},
+    saborMalteada: {t:'Sabor', one:true, items:[['Vainilla', 'de vainilla'], ['Chocolate', 'de chocolate'], ['Fresa', 'de fresa']]},
+    saborLimonada: {t:'Sabor', one:true, items:[['Natural', 'natural'], ['Con fresa', 'con fresa', 3], ['Con hierbabuena', 'con hierbabuena']]},
+    saborGaseosa: {t:'Sabor', one:true, items:[['Cola', 'cola'], ['Cola sin azúcar', 'cola sin azúcar'], ['Naranja', 'naranja'], ['Limón', 'limón']]}
+  };
+  const SETS = {res:['termino', 'quitar', 'extras'], burger:['quitar', 'extrasLigeros'], combo:['termino', 'bebida'], alitas:['salsaAlitas', 'aderezo'], tiras:['salsaTiras'], papas:['tamano', 'extrasPapas'], malteada:['saborMalteada'], limonada:['saborLimonada'], gaseosa:['saborGaseosa']};
+  const groupsOf = id => SETS[all[id].o] || [];
+  const defSel = id => Object.fromEntries(groupsOf(id).map(g => [g, G[g].one ? 0 : []]));
+  const unit = (id, sel) => all[id].p + Object.entries(sel).reduce((a, [g, v]) => a + (G[g].one ? (G[g].items[v][2] || 0) : v.reduce((b, i) => b + (G[g].items[i][2] || 0), 0)), 0);
+  const summary = sel => Object.entries(sel).flatMap(([g, v]) => G[g].one ? [G[g].items[v][1]] : v.map(i => G[g].items[i][1])).filter(Boolean).join(', ');
+  let lines = [];
+  const keyOf = (id, sel) => id + '|' + JSON.stringify(sel);
 
   $('cats').innerHTML = menu.map(s => `<a href="#${s.id}">${s.t}</a>`).join('');
   $('menu').innerHTML = menu.map(s => `<section id="${s.id}"><h2>${s.t}</h2><div class="grid">${s.items.map(i => `
     <article class="food">${Demo.img(i.img, 400, 250)}
-      <div class="fb"><div class="nm"><b>${i.n}</b>${i.tag ? `<span class="tg${i.hot ? ' hot' : ''}">${i.tag}</span>` : ''}</div><small>${i.d}</small>
+      <div class="fb"><div class="nm"><button type="button" class="open" data-open="${i.id}">${i.n}</button>${i.tag ? `<span class="tg${i.hot ? ' hot' : ''}">${i.tag}</span>` : ''}</div><small>${i.d}</small>
         <div class="buy"><span class="pr">${Demo.money(i.p)}</span>
           <div class="qty"><button type="button" class="minus" data-sub="${i.id}" aria-label="Quitar ${i.n}" hidden>−</button><output id="q-${i.id}" aria-live="polite"></output><button type="button" class="plus" data-add="${i.id}" aria-label="Agregar ${i.n}">+</button></div>
         </div>
@@ -216,23 +287,25 @@ dialog#pedido::backdrop{background:rgba(43,20,6,.55)}
   $('cats').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; lockUntil = Date.now() + 1200; links.forEach(l => l.classList.toggle('on', l === a)); });
   $('menu').querySelectorAll('section').forEach(sec => io.observe(sec));
 
-  const count = () => Object.values(cart).reduce((a, b) => a + b, 0);
-  const subtotal = () => Object.entries(cart).reduce((a, [id, q]) => a + all[id].p * q, 0);
+  const count = () => lines.reduce((a, l) => a + l.q, 0);
+  const subtotal = () => lines.reduce((a, l) => a + unit(l.id, l.sel) * l.q, 0);
+  const qtyOf = id => lines.filter(l => l.id === id).reduce((a, l) => a + l.q, 0);
   const dom = () => $('e-dom').checked;
 
   const render = () => {
     Object.keys(all).forEach(id => {
-      const q = cart[id] || 0;
+      const q = qtyOf(id);
       $('q-' + id).textContent = q ? q : '';
-      document.querySelector(`[data-sub="${id}"]`).hidden = !q;
+      document.querySelector(`#menu [data-sub="${id}"]`).hidden = !q;
     });
     const n = count();
     $('bar').classList.toggle('on', n > 0);
     $('bar-n').textContent = `Ver pedido (${n})`;
     $('bar-t').textContent = Demo.money(subtotal());
-    $('lines').innerHTML = n ? Object.entries(cart).map(([id, q]) => `
-      <div class="line"><span>${all[id].n}</span><span class="q"><button type="button" data-sub="${id}" aria-label="Quitar uno">−</button><b>${q}</b><button type="button" data-add="${id}" aria-label="Agregar uno">+</button></span><b>${Demo.money(all[id].p * q)}</b></div>`).join('')
-      : '<p style="padding:14px 0">Tu pedido está vacío. Agrega algo del menú.</p>';
+    $('lines').innerHTML = n ? lines.map((l, i) => {
+      const sm = summary(l.sel);
+      return `<div class="line"><span>${all[l.id].n}${sm ? `<small>${sm}</small>` : ''}</span><span class="q"><button type="button" data-lsub="${i}" aria-label="Quitar uno">−</button><b>${l.q}</b><button type="button" data-ladd="${i}" aria-label="Agregar uno">+</button></span><b>${Demo.money(unit(l.id, l.sel) * l.q)}</b></div>`;
+    }).join('') : '<p style="padding:14px 0">Tu pedido está vacío. Agrega algo del menú.</p>';
     const env = dom() ? ENVIO : 0;
     $('sum').innerHTML = `<div><span>Subtotal</span><span>${Demo.money(subtotal())}</span></div>` +
       (env ? `<div><span>Envío a domicilio</span><span>${Demo.money(env)}</span></div>` : '') +
@@ -241,14 +314,68 @@ dialog#pedido::backdrop{background:rgba(43,20,6,.55)}
     save();
   };
 
-  const save = () => window.claude?.hot?.snapshot?.(() => ({cart, e: dom() ? 'dom' : 'rec', nombre: $('o-nombre').value, dir: $('o-dir').value, nota: $('o-nota').value}));
+  const save = () => window.claude?.hot?.snapshot?.(() => ({lines, e: dom() ? 'dom' : 'rec', nombre: $('o-nombre').value, dir: $('o-dir').value, nota: $('o-nota').value}));
+
+  const add = (id, sel = defSel(id), q = 1) => {
+    const k = keyOf(id, sel), l = lines.find(x => x.k === k);
+    if (l) l.q += q; else lines.push({k, id, sel, q});
+    render();
+  };
+  const takeOne = l => { l.q--; if (l.q <= 0) lines = lines.filter(x => x !== l); render(); };
+  const takeProduct = id => { const l = [...lines].reverse().find(x => x.id === id); if (l) takeOne(l); };
+
+  // Ventana del producto
+  const sheet = $('item');
+  let cur = null;
+  const readSel = () => Object.fromEntries(groupsOf(cur.id).map(g => {
+    const ins = [...$('it-opts').querySelectorAll(`[name="${g}"]`)];
+    return [g, G[g].one ? Number(ins.find(i => i.checked)?.value || 0) : ins.filter(i => i.checked).map(i => Number(i.value))];
+  }));
+  const updateSheet = () => {
+    cur.sel = readSel();
+    $('it-q').textContent = cur.q;
+    $('it-add').textContent = `Agregar ${Demo.money(unit(cur.id, cur.sel) * cur.q)}`;
+  };
+  const openItem = id => {
+    const it = all[id];
+    cur = {id, q: 1, sel: defSel(id)};
+    const img = $('it-img');
+    img.src = Demo.pic(it.img, 640, 400);
+    img.srcset = `${Demo.pic(it.img, 640, 400)} 1x, ${Demo.pic(it.img, 1280, 800)} 2x`;
+    $('it-name').textContent = it.n;
+    $('it-desc').textContent = it.d;
+    $('it-base').textContent = Demo.money(it.p);
+    $('it-opts').innerHTML = groupsOf(id).map(g => `<fieldset><legend>${G[g].t}${G[g].one ? '' : ' <span>(opcional)</span>'}</legend>${G[g].items.map((x, i) => `<label><input type="${G[g].one ? 'radio' : 'checkbox'}" name="${g}" value="${i}"${G[g].one && i === 0 ? ' checked' : ''}><span>${x[0]}</span>${x[2] ? `<em>+${Demo.money(x[2])}</em>` : ''}</label>`).join('')}</fieldset>`).join('');
+    updateSheet();
+    sheet.querySelector('.scroll').scrollTop = 0;
+    document.documentElement.classList.add('locked');
+    if (typeof sheet.showModal === 'function') sheet.showModal(); else sheet.setAttribute('open', '');
+  };
+  const closeItem = () => { if (sheet.open) sheet.close(); };
+  sheet.addEventListener('close', () => document.documentElement.classList.remove('locked'));
+  sheet.addEventListener('click', e => { if (e.target === sheet) closeItem(); });
+  $('it-close').addEventListener('click', closeItem);
+  $('it-opts').addEventListener('change', updateSheet);
+  $('it-less').addEventListener('click', () => { cur.q = Math.max(1, cur.q - 1); updateSheet(); });
+  $('it-more').addEventListener('click', () => { cur.q = Math.min(20, cur.q + 1); updateSheet(); });
+  $('it-form').addEventListener('submit', e => {
+    e.preventDefault();
+    updateSheet();
+    add(cur.id, cur.sel, cur.q);
+    closeItem();
+    Demo.toast(`${all[cur.id].n} agregado a su pedido.`);
+  });
 
   document.addEventListener('click', e => {
-    const a = e.target.closest('[data-add]'), s = e.target.closest('[data-sub]');
-    if (a) { cart[a.dataset.add] = (cart[a.dataset.add] || 0) + 1; render(); }
-    if (s) { const id = s.dataset.sub; cart[id] = (cart[id] || 0) - 1; if (cart[id] <= 0) delete cart[id]; render(); }
+    const t = e.target.closest('[data-add],[data-sub],[data-ladd],[data-lsub],[data-open]');
+    if (!t) return;
+    if (t.dataset.add) add(t.dataset.add);
+    else if (t.dataset.sub) takeProduct(t.dataset.sub);
+    else if (t.dataset.ladd) { lines[Number(t.dataset.ladd)].q++; render(); }
+    else if (t.dataset.lsub) takeOne(lines[Number(t.dataset.lsub)]);
+    else if (t.dataset.open) openItem(t.dataset.open);
   });
-  $('add-combo').addEventListener('click', () => { ['doble', 'papas', 'gaseosa'].forEach(id => { cart[id] = (cart[id] || 0) + 1; }); render(); Demo.toast('Combo agregado a su pedido.'); });
+  $('add-combo').addEventListener('click', () => { ['doble', 'papas', 'gaseosa'].forEach(id => add(id)); Demo.toast('Combo agregado a su pedido.'); });
   const dlg = $('pedido');
   $('open').addEventListener('click', () => { render(); dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', ''); });
   $('close').addEventListener('click', () => dlg.close());
@@ -262,9 +389,9 @@ dialog#pedido::backdrop{background:rgba(43,20,6,.55)}
     if (!nombre) { Demo.toast('Escribe tu nombre para el pedido.'); $('o-nombre').focus(); return; }
     if (dom() && !$('o-dir').value.trim()) { Demo.toast('Escribe la dirección de entrega.'); $('o-dir').focus(); return; }
     const env = dom() ? ENVIO : 0;
-    const lines = Object.entries(cart).map(([id, q]) => `${q} x ${all[id].n}: ${Demo.money(all[id].p * q)}`).join('\n');
+    const list = lines.map(l => { const sm = summary(l.sel); return `${l.q} x ${all[l.id].n}${sm ? ` (${sm})` : ''}: ${Demo.money(unit(l.id, l.sel) * l.q)}`; }).join('\n');
     const nota = $('o-nota').value.trim();
-    const txt = `Hola Chispa, quiero hacer un pedido.\n\n${lines}\n` +
+    const txt = `Hola Chispa, quiero hacer un pedido.\n\n${list}\n` +
       (env ? `Envío: ${Demo.money(env)}\n` : '') +
       `Total: ${Demo.money(subtotal() + env)}\n\n` +
       `Nombre: ${nombre}\n` +
@@ -275,8 +402,9 @@ dialog#pedido::backdrop{background:rgba(43,20,6,.55)}
   });
 
   const start = d => {
-    if (d && d.cart) {
-      cart = Object.fromEntries(Object.entries(d.cart).filter(([id, q]) => all[id] && q > 0));
+    if (d && (d.lines || d.cart)) {
+      if (Array.isArray(d.lines)) lines = d.lines.filter(l => all[l.id] && l.q > 0).map(l => ({...l, sel: {...defSel(l.id), ...l.sel}, k: keyOf(l.id, {...defSel(l.id), ...l.sel})}));
+      else Object.entries(d.cart).forEach(([id, q]) => { if (all[id] && q > 0) lines.push({k: keyOf(id, defSel(id)), id, sel: defSel(id), q}); });
       if (d.e === 'dom') $('e-dom').checked = true;
       $('o-nombre').value = d.nombre || ''; $('o-dir').value = d.dir || ''; $('o-nota').value = d.nota || '';
     }

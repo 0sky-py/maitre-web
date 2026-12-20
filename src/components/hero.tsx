@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import { Check, Image as ImageIcon, ExternalLink, Lock, PenTool, ShieldCheck, Smartphone, Sparkles, Store } from "lucide-react"
+import { Check, Image as ImageIcon, ExternalLink, Lock, Pause, PenTool, Play, ShieldCheck, Smartphone, Sparkles, Store } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -62,8 +62,12 @@ export function Hero() {
 
 const heroDemo = demos[0]
 
+const prefersReducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
 // Foto del local, un plato y el demo abierto en un iPhone: su restaurante, su comida y su página.
+// El demo se recorre solo, como si alguien lo estuviera viendo; el botón lo pausa.
 function HeroVisual() {
+  const [playing, setPlaying] = useState(() => !prefersReducedMotion())
   return (
     <BlurFade delay={0.45} duration={0.7} offset={14} direction="up" className="mx-auto w-full max-w-[460px] lg:max-w-[540px]">
       <div className="relative aspect-[27/30]">
@@ -90,17 +94,86 @@ function HeroVisual() {
           aria-label={`Ver el demo de ${heroDemo.name} y los demás demos`}
           className="absolute bottom-0 left-0 w-[48%] rounded-[2.5rem] drop-shadow-[0_24px_36px_rgba(48,12,18,0.35)] lg:w-[44%]"
         >
-          <PhoneDemo url={`${demoUrl(heroDemo.id)}#vista-foto`} />
+          <PhoneDemo url={`${demoUrl(heroDemo.id)}#vista-foto`} playing={playing} />
         </a>
+        <button
+          type="button"
+          onClick={() => setPlaying((p) => !p)}
+          aria-label={playing ? "Pausar el recorrido del demo" : "Ver el recorrido del demo"}
+          className={cn(
+            "absolute bottom-[3%] left-[calc(48%+12px)] grid size-10 place-items-center rounded-full border text-foreground shadow-md transition-colors hover:bg-background lg:left-[calc(44%+12px)]",
+            glass
+          )}
+        >
+          {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
+        </button>
       </div>
     </BlurFade>
   )
 }
 
 // El demo se carga a 390 px de ancho, como en un celular real, y se escala para caber en la pantalla del iPhone.
-function PhoneDemo({ url }: { url: string }) {
+// Mientras se ve en pantalla, baja por la página a tirones cortos, como alguien deslizando con el dedo,
+// y al llegar al final vuelve arriba. Se detiene si la pestaña o el iPhone no están a la vista.
+function PhoneDemo({ url, playing }: { url: string; playing: boolean }) {
   const screenRef = useRef<HTMLDivElement>(null)
+  const frameRef = useRef<HTMLIFrameElement>(null)
   const [scale, setScale] = useState(0)
+
+  useEffect(() => {
+    const frame = frameRef.current
+    if (!frame || !playing) return
+    let raf = 0
+    let timer = 0
+    let visible = false
+    let stopped = false
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting }, { threshold: 0.25 })
+    io.observe(frame)
+    const win = () => {
+      try {
+        const w = frame.contentWindow
+        return w && w.document.readyState === "complete" && w.location.pathname.includes("/demos/") ? w : null
+      } catch {
+        return null
+      }
+    }
+    const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
+    const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+    const wait = (ms: number, next: () => void) => { timer = window.setTimeout(next, ms) }
+    const glide = (w: Window, to: number, ms: number, ease: (t: number) => number, done: () => void) => {
+      const from = w.scrollY
+      const t0 = performance.now()
+      const step = (now: number) => {
+        if (stopped) return
+        const t = Math.min(1, (now - t0) / ms)
+        w.scrollTo({ top: from + (to - from) * ease(t), behavior: "instant" })
+        if (t < 1) raf = requestAnimationFrame(step)
+        else done()
+      }
+      raf = requestAnimationFrame(step)
+    }
+    const tick = () => {
+      if (stopped) return
+      const w = win()
+      if (!w || !visible || document.hidden) return wait(700, tick)
+      const max = w.document.documentElement.scrollHeight - w.innerHeight
+      if (w.scrollY >= max - 4) {
+        return wait(1800, () => {
+          const top = win()
+          if (top) glide(top, 0, 1600, easeInOut, () => wait(2200, tick))
+          else wait(700, tick)
+        })
+      }
+      glide(w, Math.min(max, w.scrollY + w.innerHeight * 0.7), 800, easeOut, () => wait(1400, tick))
+    }
+    wait(2200, tick)
+    return () => {
+      stopped = true
+      cancelAnimationFrame(raf)
+      clearTimeout(timer)
+      io.disconnect()
+    }
+  }, [playing])
 
   useLayoutEffect(() => {
     const el = screenRef.current
@@ -117,11 +190,26 @@ function PhoneDemo({ url }: { url: string }) {
       tone="dark"
       screenRef={screenRef}
       screen={
-        <div inert style={{ width: 390, height: 844, transform: `scale(${scale})`, transformOrigin: "0 0" }}>
-          <iframe src={url} title={`Demo de ${heroDemo.name} en un celular`} width={390} height={844} loading="lazy" className="block border-0 bg-black" />
+        <div inert className="flex flex-col bg-black" style={{ width: 390, height: 844, transform: `scale(${scale})`, transformOrigin: "0 0" }}>
+          <StatusBar />
+          <iframe ref={frameRef} src={url} title={`Demo de ${heroDemo.name} en un celular`} width={390} height={790} loading="lazy" className="block border-0 bg-black" />
         </div>
       }
     />
+  )
+}
+
+// Barra de estado del iPhone (hora, señal, wifi y batería), para que el demo empiece debajo de la isla, como en un celular real.
+function StatusBar() {
+  return (
+    <div className="flex h-[54px] shrink-0 items-center justify-between px-9 text-[17px] font-semibold text-white" aria-hidden="true">
+      <span>9:41</span>
+      <span className="flex items-center gap-[7px]">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="white"><rect y="8" width="3" height="4" rx="1" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" /><rect x="10" y="3" width="3" height="9" rx="1" /><rect x="15" width="3" height="12" rx="1" /></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round"><path d="M1.5 4.5a9.5 9.5 0 0 1 13 0" /><path d="M4.2 7.3a5.6 5.6 0 0 1 7.6 0" /><circle cx="8" cy="10.2" r="1.3" fill="white" stroke="none" /></svg>
+        <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="white" strokeOpacity=".45" /><rect x="2.5" y="2.5" width="18" height="8" rx="2" fill="white" /><path d="M24.5 4.5v4c.9-.3 1.5-1.1 1.5-2s-.6-1.7-1.5-2z" fill="white" fillOpacity=".45" /></svg>
+      </span>
+    </div>
   )
 }
 
