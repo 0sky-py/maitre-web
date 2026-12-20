@@ -16,11 +16,11 @@ export function Hero() {
   return (
     <section id="inicio" className="px-4 pt-16 pb-10 sm:px-6 md:pt-24">
       <div className="mx-auto max-w-6xl text-center">
-        <Badge variant="outline" className={cn("rounded-full px-3 py-1 text-sm font-normal", glass)}>
+        <Badge variant="outline" className={cn("rounded-full px-3 py-1 text-sm font-normal max-[359px]:text-xs", glass)}>
           <span className="size-2 rounded-full bg-brass" />
           Páginas web para restaurantes en Guatemala
         </Badge>
-        <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl md:text-6xl">
+        <h1 className="mx-auto mt-6 max-w-3xl font-serif text-4xl font-medium tracking-[-0.01em] text-balance sm:text-5xl md:text-6xl">
           Páginas web profesionales para su restaurante
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg text-pretty text-muted-foreground">

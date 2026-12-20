@@ -21,7 +21,7 @@ export function Logo({ className }: { className?: string }) {
           <circle cx="16" cy="10" r="1.8" fill="currentColor" />
         </svg>
       </span>
-      <span className="text-lg">Maître</span>
+      <span className="font-serif text-lg font-medium uppercase tracking-[0.06em] sm:text-xl sm:tracking-[0.08em]">Maître</span>
     </a>
   )
 }
@@ -39,7 +39,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <Button asChild>
+          <Button asChild className="max-[359px]:hidden">
             <a href="#contacto">Solicitar propuesta</a>
           </Button>
           <Sheet>

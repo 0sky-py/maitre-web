@@ -58,7 +58,7 @@ export function Contact() {
           <div aria-hidden="true" className="pointer-events-none absolute -right-20 -bottom-28 size-72 rounded-full bg-brass/25 blur-3xl" />
           <div className="relative flex flex-col justify-between gap-8 p-6 sm:p-10">
             <div>
-              <h2 className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">Solicite una propuesta para su restaurante</h2>
+              <h2 className="font-serif text-3xl font-medium tracking-[-0.01em] text-balance md:text-4xl">Solicite una propuesta para su restaurante</h2>
               <p className="mt-4 text-lg text-pretty text-muted-foreground">
                 Cuéntenos sobre su restaurante y le enviamos una propuesta con el plan que mejor le queda. La conversación sigue por WhatsApp.
               </p>
