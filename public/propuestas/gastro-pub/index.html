@@ -162,6 +162,28 @@ main{padding-bottom:24px}
 .gains div{border-top:1px solid rgba(20,18,16,.16);padding-top:12px}
 .gains dt{font-weight:750;font-size:18px}
 .gains dd{margin-top:3px;color:var(--ink2);font-size:15.5px}
+.offer{margin-top:30px;padding-top:24px;border-top:2px solid var(--ink)}
+.offer h3{font:400 28px/1.1 Gloock,Georgia,serif}
+.offer-lead{margin-top:6px;color:var(--ink2);font-size:15.5px}
+.plans{display:grid;gap:14px;margin-top:18px}
+@media (min-width:760px){.plans{grid-template-columns:1fr 1fr}}
+.plan{border:1.5px solid rgba(20,18,16,.18);border-radius:10px;padding:18px 18px 16px}
+.plan.rec{border:2px solid var(--ink);background:rgba(255,255,255,.45)}
+.plan-tag{font-size:13.5px;font-weight:750;color:var(--ink2)}
+.plan.rec .plan-tag{color:#6E511C}
+.plan h4{margin:4px 0 0;font:400 30px/1 Gloock,Georgia,serif}
+.plan-price{margin-top:10px;font-size:15.5px;color:var(--ink2)}
+.plan-price b{font-size:23px;font-weight:800;color:var(--ink)}
+.plan ul{margin-top:12px;display:grid;gap:7px;font-size:15.5px}
+.plan li{position:relative;padding-left:18px}
+.plan li::before{content:"";position:absolute;left:3px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.invoice{margin-top:14px;padding:14px 16px;border-radius:10px;background:rgba(20,18,16,.07);font-size:15.5px;color:var(--ink2)}
+.invoice b{color:var(--ink)}
+.offer-note{margin-top:12px;font-size:14.5px;color:var(--ink2)}
+.btn.wa{margin-top:20px;width:100%;background:var(--ink);color:var(--paper)}
+.btn.wa:active{background:#2a2622}
+@media (min-width:760px){.btn.wa{width:auto;padding:0 28px}}
+.wa-num{margin-top:8px;font-size:14.5px;color:var(--ink2)}
 
 .foot{padding:60px var(--pad) 40px;text-align:center;color:var(--stone);font-size:15px}
 .slogan{font:400 clamp(28px,8vw,46px)/1.05 Gloock,Georgia,serif;margin-bottom:16px;text-wrap:balance;
@@ -313,6 +335,38 @@ dialog.dlg.open{background:rgba(0,0,0,.72)}
       <div><dt>Precios al día</dt><dd>Un precio nuevo se cambia en minutos, sin rehacer el PDF, y el QR de las mesas sigue siendo el mismo.</dd></div>
       <div><dt>Google la encuentra</dt><dd>Cada plato y precio es texto real, así que la carta puede aparecer cuando alguien busca dónde comer.</dd></div>
     </dl>
+    <div class="offer" aria-labelledby="offer-t">
+      <h3 id="offer-t">Planes para Gastro Pub</h3>
+      <p class="offer-lead">Un pago de instalación y una mensualidad. Usted elige con cuál empezar.</p>
+      <div class="plans">
+        <article class="plan rec">
+          <p class="plan-tag">Recomendado para Gastro Pub</p>
+          <h4>Firma</h4>
+          <p class="plan-price"><b class="num">Desde Q8,000</b> y <span class="num">Q599</span> al mes</p>
+          <ul>
+            <li>Esta carta tal como la ve, con un diseño hecho solo para Gastro Pub</li>
+            <li>Reservas con calendario</li>
+            <li>Página en español e inglés</li>
+            <li>Panel para cambiar platos y precios desde el celular</li>
+          </ul>
+        </article>
+        <article class="plan">
+          <p class="plan-tag">Para empezar</p>
+          <h4>Pedidos</h4>
+          <p class="plan-price"><b class="num">Q3,900</b> y <span class="num">Q399</span> al mes</p>
+          <ul>
+            <li>Carta con fotos, buscador y menú QR, sobre un diseño base de Maître</li>
+            <li>Pedidos en línea con carrito</li>
+            <li>Pagos en línea y carta en inglés</li>
+            <li>Panel para editar su menú</li>
+          </ul>
+        </article>
+      </div>
+      <p class="invoice"><b>Sistema de facturación.</b> También podemos crearle un sistema para facturar sus pedidos. Se cotiza aparte del plan y funciona sobre el plan Pedidos.</p>
+      <p class="offer-note">La mensualidad incluye hosting, dominio, certificado de seguridad y soporte por WhatsApp.</p>
+      <a class="btn wa" href="https://wa.me/50250148918?text=Hola%2C%20vi%20la%20propuesta%20de%20la%20carta%20en%20l%C3%ADnea%20para%20Gastro%20Pub%20y%20quiero%20m%C3%A1s%20informaci%C3%B3n." target="_blank" rel="noopener">Escribir a Maître por WhatsApp</a>
+      <p class="wa-num">+502 5014 8918</p>
+    </div>
   </section>
 </div>
 

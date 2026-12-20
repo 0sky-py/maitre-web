@@ -101,14 +101,14 @@ export function Pricing() {
           </Table>
         </Card>
 
-        <div className="mt-6 grid gap-5 md:grid-cols-3">
+        <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
           {extras.map((e) => (
             <Card key={e.name} className={cn("gap-3 py-5", glass)}>
               <CardHeader className="px-5">
                 <CardTitle className="text-base">{e.name}</CardTitle>
                 <CardDescription>{e.detail}</CardDescription>
               </CardHeader>
-              <CardFooter className="px-5">
+              <CardFooter className="mt-auto px-5">
                 <WaButton variant="link" className="h-auto px-0" message={`Hola, quiero cotizar: ${e.name.toLowerCase()}.`}>
                   Cotizar extra
                 </WaButton>

@@ -112,6 +112,7 @@ export const extras = [
   { name: "Placas QR para mesas", detail: "En madera, acrílico o metal" },
   { name: "Sesión de fotos y video", detail: "De sus platos y su local" },
   { name: "Sucursal adicional", detail: "Misma página, otra ubicación" },
+  { name: "Sistema de facturación", detail: "Cotización aparte. Funciona con el plan Pedidos" },
 ]
 
 export const steps = [
@@ -144,5 +145,9 @@ export const faqs = [
   {
     q: "¿Qué incluye la mensualidad?",
     a: "El hosting, el dominio, el certificado de seguridad, el soporte por WhatsApp y los cambios de menú de su plan.",
+  },
+  {
+    q: "¿Pueden hacer un sistema de facturación?",
+    a: "Sí. Lo cotizamos aparte del plan, según lo que necesite su negocio. Funciona sobre el plan Pedidos, porque factura los pedidos que entran por su página.",
   },
 ]
