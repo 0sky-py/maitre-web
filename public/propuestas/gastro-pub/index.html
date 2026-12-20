@@ -183,7 +183,7 @@ dialog.dlg{position:fixed;inset:0;width:100%;height:100%;max-width:100%;max-heig
 dialog.dlg::backdrop{background:transparent}
 dialog.dlg:not([open]){display:none}
 dialog.dlg.open{background:rgba(0,0,0,.72)}
-.panel{position:absolute;left:0;right:0;bottom:0;max-height:calc(100vh - 28px);max-height:calc(100svh - 28px);display:flex;flex-direction:column;background:var(--panel);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.5);transform:translateY(102%);transition:transform .32s cubic-bezier(.2,.8,.2,1);touch-action:auto}
+.panel{position:absolute;left:0;right:0;bottom:0;overflow:hidden;max-height:calc(100vh - 28px);max-height:calc(100svh - 28px);display:flex;flex-direction:column;background:var(--panel);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.5);transform:translateY(102%);transition:transform .32s cubic-bezier(.2,.8,.2,1);touch-action:auto}
 .dlg.open .panel{transform:none}
 .scroll{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .x{position:absolute;z-index:2;top:12px;right:12px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:var(--ivory);display:grid;place-items:center}
@@ -392,7 +392,7 @@ const PH = {
   steak:'u:1542365887-1149961dccc7', ribs:'u:1544025162-d76694265947', lomito:'u:1633862033814-180f66b0bf76',
   mac:'u:1708184528301-b0dad28dded5', cobb:'u:1631572844996-17ad95563270', caesar:'u:1782839577893-da9383e55c96',
   churros:'u:1505851498219-ee2449c18936', brownie:'u:1654796605330-8a1248a2cb07',
-  beer:'u:1640346060816-8e90d7df91b2', cocktail:'u:1556855810-ac404aa91e85', whisky:'u:1671713682331-98086e7b9804'
+  beer:'u:1608270586620-248524c67de9', cocktail:'u:1556855810-ac404aa91e85', whisky:'u:1671713682331-98086e7b9804'
 };
 /* Fotos de referencia de Unsplash y Pexels, recortadas por su propio servidor al tamaño exacto que se muestra */
 const pic = (key, w, h, dpr) => {
