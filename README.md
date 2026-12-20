@@ -22,6 +22,7 @@ npm run build    # genera la versión final en la carpeta dist
 - `src/components/`: las secciones de la página (encabezado, hero con demos, beneficios, planes, proceso, preguntas, contacto y pie).
 - `src/data.ts`: el contenido.
 - `public/demos/`: los demos de restaurantes (Ceniza, Bruma, Chispa y Asta). Son HTML independientes y se copian tal cual.
+- `public/propuestas/`: propuestas hechas para un restaurante en particular, como `gastro-pub/`. No se enlazan desde la página principal y tienen `noindex`, así que solo las ve quien recibe el link: `https://SU-USUARIO.github.io/NOMBRE-DEL-REPO/propuestas/gastro-pub/`.
 - `components.json`: configuración de shadcn, para agregar más componentes con `npx shadcn@latest add nombre`.
 
 ## Fotos de los demos
@@ -32,7 +33,7 @@ Para cambiar una foto, busque el número de la foto en Pexels (el que aparece al
 
 ## Publicar gratis con GitHub Pages
 
-1. Suba el repositorio a GitHub.
+1. Suba el repositorio a GitHub. Con una cuenta gratuita, el repositorio tiene que ser público para usar Pages (Settings > General > Danger Zone > Change visibility).
 2. En el repositorio: Settings > Pages > Source: **GitHub Actions**.
 3. Cada vez que suba cambios a `main`, el flujo `.github/workflows/deploy.yml` compila y publica la página.
 
