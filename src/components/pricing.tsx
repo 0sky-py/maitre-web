@@ -6,6 +6,7 @@ import { Separator } from "@/components/ui/separator"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { SectionHead } from "@/components/section-head"
 import { WaButton } from "@/components/wa-button"
+import { Photo } from "@/components/photo"
 import { comparison, extras, plans } from "@/data"
 import { cn, glass } from "@/lib/utils"
 
@@ -104,10 +105,13 @@ export function Pricing() {
         <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
           {extras.map((e) => (
             <Card key={e.name} className={cn("gap-3 py-5", glass)}>
-              <CardHeader className="px-5">
-                <CardTitle className="text-base">{e.name}</CardTitle>
-                <CardDescription>{e.detail}</CardDescription>
-              </CardHeader>
+              <div className="flex items-start gap-4 px-5">
+                <Photo id={e.photo} alt={e.alt} ratio={1} widths={[64, 128, 192]} sizes="64px" className="size-16 shrink-0 rounded-lg bg-muted object-cover" />
+                <div className="grid gap-1.5">
+                  <CardTitle className="text-base">{e.name}</CardTitle>
+                  <CardDescription>{e.detail}</CardDescription>
+                </div>
+              </div>
               <CardFooter className="mt-auto px-5">
                 <WaButton variant="link" className="h-auto px-0" message={`Hola, quiero cotizar: ${e.name.toLowerCase()}.`}>
                   Cotizar extra

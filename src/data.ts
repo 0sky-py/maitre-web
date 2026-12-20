@@ -108,11 +108,12 @@ export const comparison: { feature: string; values: (boolean | string)[] }[] = [
   { feature: "Diseño a la medida y animaciones", values: [false, false, false, true] },
 ]
 
+// photo: id de la foto en Unsplash (la parte después de "photo-" en su dirección).
 export const extras = [
-  { name: "Placas QR para mesas", detail: "En madera, acrílico o metal" },
-  { name: "Sesión de fotos y video", detail: "De sus platos y su local" },
-  { name: "Sucursal adicional", detail: "Misma página, otra ubicación" },
-  { name: "Sistema de facturación", detail: "Cotización aparte. Funciona con el plan Pedidos" },
+  { name: "Placas QR para mesas", detail: "En madera, acrílico o metal", photo: "1642019084045-26e516668025", alt: "Placa con el código QR del menú" },
+  { name: "Sesión de fotos y video", detail: "De sus platos y su local", photo: "1564697364552-7f25dd160f2f", alt: "Persona tomando una foto a un plato" },
+  { name: "Sucursal adicional", detail: "Misma página, otra ubicación", photo: "1752754331999-a20ee211ec20", alt: "Fachada de un local con toldo negro" },
+  { name: "Sistema de facturación", detail: "Cotización aparte. Funciona con el plan Pedidos", photo: "1634733988138-bf2c3a2a13fa", alt: "Terminal de pago imprimiendo un comprobante" },
 ]
 
 export const steps = [

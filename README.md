@@ -38,3 +38,8 @@ Para cambiar una foto, busque el número de la foto en Pexels (el que aparece al
 3. Cada vez que suba cambios a `main`, el flujo `.github/workflows/deploy.yml` compila y publica la página.
 
 La página queda en `https://SU-USUARIO.github.io/NOMBRE-DEL-REPO/`. Después puede conectar su propio dominio en la misma pantalla. Los códigos QR usan la dirección donde esté publicada, así que funcionan solos.
+
+## Animaciones y fotos
+
+- `src/components/magicui/`: componentes de [Magic UI](https://magicui.design) (licencia MIT) adaptados: el iPhone del inicio, la animación del título y la entrada suave de la imagen. Usan la librería `motion`, y respetan la opción de reducir movimiento del teléfono.
+- Las fotos vienen de Unsplash y se recortan a la medida con su CDN (`src/components/photo.tsx`). Para cambiar una foto, cambie su id (la parte después de `photo-` en la dirección de la imagen) en `src/components/hero.tsx`, `src/components/features.tsx` o en `extras` de `src/data.ts`.

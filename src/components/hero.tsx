@@ -1,10 +1,14 @@
-import { useEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Check, Image as ImageIcon, ExternalLink, Lock, PenTool, ShieldCheck, Smartphone, Sparkles, Store } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { BlurFade } from "@/components/magicui/blur-fade"
+import { Iphone } from "@/components/magicui/iphone"
+import { TextAnimate } from "@/components/magicui/text-animate"
+import { Photo } from "@/components/photo"
 import { QR } from "@/components/qr"
 import { WaButton } from "@/components/wa-button"
 import { demos, type Demo } from "@/data"
@@ -14,34 +18,110 @@ const demoUrl = (id: string) => new URL(`demos/${id}.html`, window.location.href
 
 export function Hero() {
   return (
-    <section id="inicio" className="px-4 pt-16 pb-10 sm:px-6 md:pt-24">
-      <div className="mx-auto max-w-6xl text-center">
-        <Badge variant="outline" className={cn("rounded-full px-3 py-1 text-sm font-normal max-[359px]:text-xs", glass)}>
-          <span className="size-2 rounded-full bg-brass" />
-          Páginas web para restaurantes en Guatemala
-        </Badge>
-        <h1 className="mx-auto mt-6 max-w-3xl font-serif text-4xl font-medium tracking-[-0.01em] text-balance sm:text-5xl md:text-6xl">
-          Páginas web profesionales para su restaurante
-        </h1>
-        <p className="mx-auto mt-5 max-w-2xl text-lg text-pretty text-muted-foreground">
-          Diseñamos, publicamos y mantenemos la página de su restaurante, con menú digital, reservas y pedidos por WhatsApp.
-          Hosting, dominio y soporte incluidos en una mensualidad.
-        </p>
-        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <Button size="lg" asChild>
-            <a href="#contacto">Solicitar propuesta</a>
-          </Button>
-          <Button size="lg" variant="outline" asChild className={glass}>
-            <a href="#planes">Ver planes y precios</a>
-          </Button>
+    <section id="inicio" className="px-4 pt-14 pb-16 sm:px-6 md:pt-20 lg:pb-24">
+      <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12">
+        <div className="text-center lg:text-left">
+          <Badge variant="outline" className={cn("rounded-full px-3 py-1 text-sm font-normal max-[359px]:text-xs", glass)}>
+            <span className="size-2 rounded-full bg-brass" />
+            Páginas web para restaurantes en Guatemala
+          </Badge>
+          <TextAnimate
+            as="h1"
+            by="word"
+            animation="blurInUp"
+            startOnView={false}
+            once
+            duration={0.7}
+            className="mx-auto mt-6 max-w-3xl font-serif text-4xl font-medium tracking-[-0.01em] text-balance sm:text-5xl md:text-6xl lg:mx-0"
+          >
+            Páginas web profesionales para su restaurante
+          </TextAnimate>
+          <p className="mx-auto mt-5 max-w-2xl text-lg text-pretty text-muted-foreground lg:mx-0">
+            Diseñamos, publicamos y mantenemos la página de su restaurante, con menú digital, reservas y pedidos por WhatsApp.
+            Hosting, dominio y soporte incluidos en una mensualidad.
+          </p>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+            <Button size="lg" asChild>
+              <a href="#contacto">Solicitar propuesta</a>
+            </Button>
+            <Button size="lg" variant="outline" asChild className={glass}>
+              <a href="#planes">Ver planes y precios</a>
+            </Button>
+          </div>
+          <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground lg:justify-start">
+            <li className="flex items-center gap-2"><ShieldCheck className="size-4 text-primary" />Dominio y hosting incluidos</li>
+            <li className="flex items-center gap-2"><Store className="size-4 text-primary" />Sin comisión por pedido</li>
+            <li className="flex items-center gap-2"><Smartphone className="size-4 text-primary" />Hecha para el celular</li>
+          </ul>
         </div>
-        <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-          <li className="flex items-center gap-2"><ShieldCheck className="size-4 text-primary" />Dominio y hosting incluidos</li>
-          <li className="flex items-center gap-2"><Store className="size-4 text-primary" />Sin comisión por pedido</li>
-          <li className="flex items-center gap-2"><Smartphone className="size-4 text-primary" />Hecha para el celular</li>
-        </ul>
+        <HeroVisual />
       </div>
     </section>
+  )
+}
+
+const heroDemo = demos[0]
+
+// Foto del local, un plato y el demo abierto en un iPhone: su restaurante, su comida y su página.
+function HeroVisual() {
+  return (
+    <BlurFade delay={0.45} duration={0.7} offset={14} direction="up" className="mx-auto w-full max-w-[460px] lg:max-w-[540px]">
+      <div className="relative aspect-[27/30]">
+        <Photo
+          id="1776763255189-3c8237aec808"
+          alt="Salón de un restaurante con mesas de madera y sillas de cuero"
+          ratio={0.9}
+          widths={[360, 480, 720, 960]}
+          sizes="(min-width: 1024px) 432px, 80vw"
+          priority
+          className="absolute top-0 right-0 h-[80%] w-[80%] rounded-3xl object-cover shadow-2xl shadow-primary/15"
+        />
+        <Photo
+          id="1542365887-1149961dccc7"
+          alt="Corte de carne a la parrilla sobre una tabla"
+          ratio={1}
+          widths={[160, 240, 400]}
+          sizes="(min-width: 1024px) 194px, 36vw"
+          priority
+          className="absolute right-0 bottom-[3%] aspect-square w-[36%] rounded-2xl object-cover shadow-xl ring-4 ring-background"
+        />
+        <a
+          href="#demos"
+          aria-label={`Ver el demo de ${heroDemo.name} y los demás demos`}
+          className="absolute bottom-0 left-0 w-[48%] rounded-[2.5rem] drop-shadow-[0_24px_36px_rgba(48,12,18,0.35)] lg:w-[44%]"
+        >
+          <PhoneDemo url={`${demoUrl(heroDemo.id)}#vista-foto`} />
+        </a>
+      </div>
+    </BlurFade>
+  )
+}
+
+// El demo se carga a 390 px de ancho, como en un celular real, y se escala para caber en la pantalla del iPhone.
+function PhoneDemo({ url }: { url: string }) {
+  const screenRef = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState(0)
+
+  useLayoutEffect(() => {
+    const el = screenRef.current
+    if (!el) return
+    const update = () => setScale(el.clientWidth / 390)
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  return (
+    <Iphone
+      tone="dark"
+      screenRef={screenRef}
+      screen={
+        <div inert style={{ width: 390, height: 844, transform: `scale(${scale})`, transformOrigin: "0 0" }}>
+          <iframe src={url} title={`Demo de ${heroDemo.name} en un celular`} width={390} height={844} loading="lazy" className="block border-0 bg-black" />
+        </div>
+      }
+    />
   )
 }
 

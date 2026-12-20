@@ -1,3 +1,5 @@
+import { MotionConfig } from "motion/react"
+
 import { Toaster } from "@/components/ui/sonner"
 import { SiteHeader } from "@/components/site-header"
 import { DemoShowcase, Hero } from "@/components/hero"
@@ -8,7 +10,7 @@ import { Contact, SiteFooter } from "@/components/contact"
 
 export default function App() {
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <div className="bg-decor" aria-hidden="true" />
       <SiteHeader />
       <main>
@@ -22,6 +24,6 @@ export default function App() {
       </main>
       <SiteFooter />
       <Toaster position="bottom-center" />
-    </>
+    </MotionConfig>
   )
 }
