@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bruma, cafetería (demo)</title>
-<meta name="claude:search" content="Demo de menú QR para una cafetería ficticia llamada Bruma. Muestra una ilustración de una taza frente a volcanes entre neblina, el producto del día, categorías de café, bebidas frías, panadería y desayunos con precios en quetzales, y un botón para ver la carta en inglés. Fondo blanco con café y azul cielo.">
+<meta name="claude:search" content="Demo de menú QR para una cafetería ficticia llamada Bruma. Muestra una ilustración de una taza frente a volcanes entre neblina, el producto del día y la carta con foto de cada producto: café, bebidas frías, chocolate y té, panadería, desayunos, sándwiches, postres y extras, con precios en quetzales y un botón para ver la carta en inglés. Fondo blanco con café y azul cielo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -96,10 +96,13 @@ nav.cats a.on{background:var(--coffee);color:#fff;border-color:var(--coffee)}
 main{padding:8px max(5vw,16px) 40px;max-width:900px;margin-inline:auto}
 main section{padding-top:28px}
 main h2{font-size:32px;color:var(--coffee);margin-bottom:8px}
-.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
-.it b{font-weight:600;font-size:18px}
-.it .p{font-weight:700;color:var(--coffee);grid-row:1/3;grid-column:2;align-self:center}
-.it small{color:var(--mute);font-size:15px}
+.it{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.it img{width:72px;height:72px;border-radius:14px;object-fit:cover;flex:none;background:var(--mist)}
+.it .t{flex:1;min-width:0}
+.it b{display:block;font-weight:600;font-size:18px}
+.it small{display:block;color:var(--mute);font-size:15px}
+.it .p{font-weight:700;color:var(--coffee);flex:none}
+main .cn{color:var(--mute);font-size:15px;margin:-2px 0 4px}
 .note{color:var(--mute);font-size:14px;margin-top:22px}
 footer{background:var(--coffee);color:#F4ECE2;padding:28px max(5vw,16px)}
 footer .in{max-width:900px;margin-inline:auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
@@ -107,33 +110,54 @@ footer a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;b
 </style>
 <main id="menu"></main>
 <p class="note" style="max-width:900px;margin:0 auto;padding:0 max(5vw,16px) 30px" data-es="Menú de ejemplo para este demo. Precios en quetzales." data-en="Sample menu for this demo. Prices in quetzales.">Menú de ejemplo para este demo. Precios en quetzales.</p>
-<footer><div class="in"><span><span data-es="Abierto todos los días de 7:00 a 19:00" data-en="Open daily from 7:00 to 19:00">Abierto todos los días de 7:00 a 19:00</span><br><span class="ph-credit ph-only" data-es="Fotos de Pexels." data-en="Photos from Pexels.">Fotos de Pexels.</span></span><a href="#" data-demo-msg="En tu página, este botón abre WhatsApp con tu número." data-es="Escríbenos" data-en="Message us">Escríbenos</a></div></footer>
+<footer><div class="in"><span><span data-es="Abierto todos los días de 7:00 a 19:00" data-en="Open daily from 7:00 to 19:00">Abierto todos los días de 7:00 a 19:00</span><br><span class="ph-credit ph-only" data-es="Fotos de Pexels y Unsplash." data-en="Photos from Pexels and Unsplash.">Fotos de Pexels y Unsplash.</span></span><a href="#" data-demo-msg="En tu página, este botón abre WhatsApp con tu número." data-es="Escríbenos" data-en="Message us">Escríbenos</a></div></footer>
 
 <script src="demo.js"></script>
 <script>
 {
+  // [español, inglés, descripción, description, precio, foto]
   const cats = [
     {id:'cafe', es:'Café', en:'Coffee', items:[
-      ['Espresso','Espresso','Doble carga, grano de Huehuetenango','Double shot, Huehuetenango beans',16],
-      ['Americano','Americano','Espresso con agua caliente','Espresso with hot water',18],
-      ['Capuchino','Cappuccino','Leche texturizada y espuma','Steamed milk and foam',24],
-      ['Latte','Latte','Con vainilla o caramelo por Q4 más','Add vanilla or caramel for Q4',26],
-      ['Café filtrado V60','V60 pour over','Pregunta por el grano de la semana','Ask for this week’s beans',30]]},
+      ['Espresso','Espresso','Doble carga, grano de Huehuetenango','Double shot, Huehuetenango beans',16,'u:1579992357154-faf4bde95b3d'],
+      ['Americano','Americano','Espresso con agua caliente','Espresso with hot water',18,'u:1514432324607-a09d9b4aefdd'],
+      ['Cortado','Cortado','Espresso con un poco de leche texturizada','Espresso cut with a little steamed milk',20,'u:1485808191679-5f86510681a2'],
+      ['Capuchino','Cappuccino','Leche texturizada y espuma','Steamed milk and foam',24,'u:1534778101976-62847782c213'],
+      ['Latte','Latte','Con vainilla o caramelo por Q4 más','Add vanilla or caramel for Q4',26,'u:1512568400610-62da28bc8a13'],
+      ['Mocha','Mocha','Espresso, chocolate guatemalteco y leche','Espresso, Guatemalan chocolate and milk',28,'u:1542990253-0d0f5be5f0ed'],
+      ['Café filtrado V60','V60 pour over','Pregunta por el grano de la semana','Ask for this week’s beans',30,'u:1759259639356-7c6e74eed1ec']]},
     {id:'frias', es:'Bebidas frías', en:'Cold drinks', items:[
-      ['Cold brew','Cold brew','Reposado 18 horas','Steeped for 18 hours',28],
-      ['Frappé de café','Coffee frappé','Con crema batida','With whipped cream',32],
-      ['Limonada con hierbabuena','Mint lemonade','Limón recién exprimido','Freshly squeezed lime',20],
-      ['Licuado de banano','Banana smoothie','Con leche o bebida de avena','With milk or oat milk',22]]},
+      ['Cold brew','Cold brew','Reposado 18 horas','Steeped for 18 hours',28,'u:1759259639356-6eee63241869'],
+      ['Latte frío','Iced latte','Espresso, leche fría y hielo','Espresso, cold milk and ice',28,'u:1461023058943-07fcbe16d735'],
+      ['Frappé de café','Coffee frappé','Con crema batida','With whipped cream',32,'u:1553787499-6f9133860278'],
+      ['Limonada con hierbabuena','Mint limeade','Limón recién exprimido','Freshly squeezed lime',20,'u:1507281549113-040fcfef650e'],
+      ['Licuado de fresa o banano','Strawberry or banana smoothie','Con leche o bebida de avena','With milk or oat milk',22,'u:1575159249868-df58bf5e09ec']]},
+    {id:'chocolate', es:'Chocolate y té', en:'Chocolate and tea', items:[
+      ['Chocolate caliente','Hot chocolate','Chocolate guatemalteco batido con leche','Guatemalan chocolate whisked with milk',22,'u:1762411245614-e0f145ba7183'],
+      ['Chai latte','Chai latte','Té negro con especias y leche','Spiced black tea with milk',26,'u:1608651057580-4a50b2fc2281'],
+      ['Té de la casa','House tea','Manzanilla, menta o té verde','Chamomile, mint or green tea',15]]},
     {id:'pan', es:'Panadería', en:'Bakery', items:[
-      ['Pan de banano','Banana bread','La rebanada','Per slice',18],
-      ['Croissant de mantequilla','Butter croissant','Horneado cada mañana','Baked every morning',20],
-      ['Rol de canela','Cinnamon roll','Con glaseado de queso crema','With cream cheese glaze',22],
+      ['Pan de banano','Banana bread','La rebanada','Per slice',18,'p:33739660'],
+      ['Croissant de mantequilla','Butter croissant','Horneado cada mañana','Baked every morning',20,'u:1555507036-ab1f4038808a'],
+      ['Rol de canela','Cinnamon roll','Con glaseado de queso crema','With cream cheese glaze',22,'u:1783058890700-4aee307c36a9'],
       ['Champurradas','Champurradas','Dos galletas tradicionales','Two traditional cookies',8]]},
-    {id:'desayunos', es:'Desayunos', en:'Breakfast', items:[
-      ['Desayuno chapín','Guatemalan breakfast','Huevos, frijoles, plátano, crema, queso y tortillas','Eggs, beans, plantain, cream, cheese and tortillas',48],
-      ['Tostadas con aguacate','Avocado toast','Pan de masa madre y huevo pochado','Sourdough and a poached egg',45],
-      ['Pancakes','Pancakes','Con miel y fruta de temporada','With honey and seasonal fruit',42],
-      ['Bowl de yogurt','Yogurt bowl','Granola de la casa y frutos rojos','House granola and berries',35]]}
+    {id:'desayunos', es:'Desayunos', en:'Breakfast', note:['Hasta las 12:00','Until 12:00'], items:[
+      ['Desayuno chapín','Guatemalan breakfast','Huevos, frijoles, plátano, crema, queso y tortillas','Eggs, beans, plantain, cream, cheese and tortillas',48,'u:1524182732116-a3ad2034503c'],
+      ['Tostadas con aguacate','Avocado toast','Pan de masa madre y huevo pochado','Sourdough and a poached egg',45,'u:1761027101486-d0403a229f88'],
+      ['Croissant con huevo y jamón','Egg and ham croissant','Huevo revuelto, jamón y queso','Scrambled egg, ham and cheese',38,'u:1550935770-d58cbf30c003'],
+      ['Pancakes','Pancakes','Con miel y fruta de temporada','With honey and seasonal fruit',42,'u:1554520735-0a6b8b6ce8b7'],
+      ['Bowl de yogurt','Yogurt bowl','Granola de la casa y frutos rojos','House granola and berries',35,'u:1501959915551-4e8d30928317']]},
+    {id:'sandwiches', es:'Sándwiches', en:'Sandwiches', note:['Desde las 11:00','From 11:00'], items:[
+      ['Panini caprese','Caprese panini','Tomate, mozzarella fresca y albahaca','Tomato, fresh mozzarella and basil',45,'u:1528736235302-52922df5c122'],
+      ['Club sándwich','Club sandwich','Pavo, tocino, lechuga y tomate en pan tostado','Turkey, bacon, lettuce and tomato on toast',52,'u:1540713434306-58505cf1b6fc'],
+      ['Pollo al pesto','Pesto chicken','En ciabatta, con tomate y arúgula','On ciabatta with tomato and arugula',48,'u:1655279562015-047c3da9a271']]},
+    {id:'postres', es:'Postres', en:'Desserts', items:[
+      ['Cheesecake de moras','Blueberry cheesecake','La porción','Per slice',30,'u:1533134242443-d4fd215305ad'],
+      ['Pastel de chocolate','Chocolate cake','Con ganache de chocolate oscuro','With dark chocolate ganache',28,'u:1700448293876-07dca826c161'],
+      ['Pastel de fresa','Strawberry cake','Bizcocho de vainilla con fresas y crema','Vanilla sponge with strawberries and cream',28,'u:1615735487485-e52b9af610c1']]},
+    {id:'extras', es:'Extras', en:'Add-ons', add:true, items:[
+      ['Leche de avena o almendra','Oat or almond milk','','',6],
+      ['Carga extra de espresso','Extra espresso shot','','',6],
+      ['Jarabe de vainilla, caramelo o avellana','Vanilla, caramel or hazelnut syrup','','',4]]}
   ];
   let lang = 'es';
   try { if (localStorage.getItem('bruma-lang') === 'en') lang = 'en'; } catch (e) {}
@@ -145,8 +169,10 @@ footer a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;b
     const en = lang === 'en';
     nav.innerHTML = cats.map(c => `<a href="#${c.id}">${en ? c.en : c.es}</a>`).join('');
     main.innerHTML = cats.map(c => `
-      <section id="${c.id}"><h2>${en ? c.en : c.es}</h2>${c.items.map(i => `
-        <div class="it"><b>${en ? i[1] : i[0]}</b><span class="p">${Demo.money(i[4])}</span><small>${en ? i[3] : i[2]}</small></div>`).join('')}</section>`).join('');
+      <section id="${c.id}"><h2>${en ? c.en : c.es}</h2>${c.note ? `<p class="cn">${en ? c.note[1] : c.note[0]}</p>` : ''}${c.items.map(i => {
+        const desc = en ? i[3] : i[2];
+        return `<div class="it">${i[5] ? Demo.img(i[5], 72, 72) : ''}<div class="t"><b>${en ? i[1] : i[0]}</b>${desc ? `<small>${desc}</small>` : ''}</div><span class="p">${c.add ? '+' : ''}${Demo.money(i[4])}</span></div>`;
+      }).join('')}</section>`).join('');
     document.querySelectorAll('[data-es]').forEach(el => { el.textContent = en ? el.dataset.en : el.dataset.es; });
     btn.textContent = en ? 'Español' : 'English';
     btn.setAttribute('aria-pressed', String(en));

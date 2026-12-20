@@ -35,7 +35,18 @@
       if (typeof sheet.showModal === 'function') sheet.showModal();
       else { sheet.setAttribute('open', ''); }
     },
-    money(n) { return 'Q' + n.toLocaleString('es-GT'); }
+    money(n) { return 'Q' + n.toLocaleString('es-GT'); },
+    // Fotos de platos: 'u:id' de Unsplash o 'p:id' de Pexels, recortadas por su CDN a la medida exacta.
+    pic(id, w, h) {
+      const [src, k] = id.split(':');
+      return src === 'p'
+        ? `https://images.pexels.com/photos/${k}/pexels-photo-${k}.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=${w}&h=${h}`
+        : `https://images.unsplash.com/photo-${k}?auto=format&fit=crop&w=${w}&h=${h}&q=70`;
+    },
+    // Las fotos llevan ph-only: en la vista de ilustración se ocultan y queda el texto.
+    img(id, w, h, alt = '', cls = '') {
+      return `<img class="ph-only ${cls}" src="${Demo.pic(id, w, h)}" srcset="${Demo.pic(id, w, h)} 1x, ${Demo.pic(id, w * 2, h * 2)} 2x" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`;
+    }
   };
 
 

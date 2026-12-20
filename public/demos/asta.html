@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Asta, casa de cortes (demo)</title>
-<meta name="claude:search" content="Demo premium de página web para una casa de cortes campestre ficticia llamada Asta. Fondo negro con logo de venado que se dibuja al abrir, brasas animadas, paisaje de campo con parallax, carta interactiva sobre un diagrama de res con selector de término de cocción, cava de vinos en carrusel y reservas con días, horas y zona. Estilo elegante negro, hueso y cuero.">
+<meta name="claude:search" content="Demo premium de página web para una casa de cortes campestre ficticia llamada Asta. Fondo negro con logo de venado que se dibuja al abrir, brasas animadas, paisaje de campo con parallax, carta interactiva sobre un diagrama de res con foto de cada corte y selector de término de cocción, entradas, guarniciones y postres con fotos, cava de once vinos en carrusel y reservas con días, horas y zona. Estilo elegante negro, hueso y cuero.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
@@ -162,6 +162,7 @@ nav.top a:hover{color:var(--leather)}
 .chips button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:transparent;color:var(--bone);font:500 14px Cinzel,serif;letter-spacing:.06em;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--leather);border-color:var(--leather);color:#120A04}
 .card{border:1px solid var(--line);padding:clamp(22px,3vw,34px);background:#0C0B0A}
+.card img.cut-ph{display:block;width:100%;height:auto;aspect-ratio:13/8;object-fit:cover;margin-bottom:20px;border:1px solid var(--line);background:#1A1714}
 .card h3{font-size:clamp(30px,3.4vw,40px)}
 .card .desc{font-style:italic;color:#DCCDB4;margin:8px 0 18px}
 .card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:0 0 20px}
@@ -203,6 +204,37 @@ nav.top a:hover{color:var(--leather)}
       <div class="card" id="card" aria-live="polite"></div>
     </div>
     <p class="sample" style="margin-top:22px">Cortes y precios de ejemplo para este demo, en quetzales.</p>
+  </div>
+</section>
+
+<style>
+#mesa{background:var(--black)}
+#mesa .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:30px}
+#mesa .head p{color:var(--mute);max-width:46ch}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.feat article{border:1px solid var(--line);background:#0C0B0A;display:flex;flex-direction:column}
+.feat img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:#1A1714}
+.feat .tx{padding:16px 18px 20px;display:grid;gap:4px}
+.feat h3{font-size:22px}
+.feat p{color:var(--mute);font-size:17px}
+.feat .pr{font:600 20px Cinzel,serif;color:var(--leather);margin-top:4px}
+.lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:40px}
+.lists h3{font-size:20px;letter-spacing:.08em;color:#DCCDB4;border-bottom:1px solid var(--line);padding-bottom:10px;margin:0 0 4px}
+.lists ul{list-style:none;margin:0;padding:0}
+.lists li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:11px 0;border-bottom:1px solid rgba(237,230,214,.08)}
+.lists li small{display:block;color:var(--mute);font-size:15px}
+.lists li b{font-weight:500;white-space:nowrap;color:var(--bone)}
+@media(max-width:860px){.feat,.lists{grid-template-columns:1fr}}
+</style>
+<section id="mesa" class="band">
+  <div class="wrap">
+    <div class="head">
+      <h2>Para completar la mesa</h2>
+      <p>Entradas, guarniciones y postres que salen de la misma cocina de leña.</p>
+    </div>
+    <div class="feat" id="feat"></div>
+    <div class="lists" id="lists"></div>
+    <p class="sample" style="margin-top:22px">Platos y precios de ejemplo para este demo.</p>
   </div>
 </section>
 
@@ -312,7 +344,7 @@ footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--m
     <p class="sample" style="margin-top:26px">Dirección y horario de ejemplo para este demo.</p>
   </div>
 </section>
-<footer>Asta, casa de cortes. Restaurante ficticio creado como demo premium por Maître. <span class="ph-credit ph-only">Fotos de <a href="https://www.pexels.com" rel="noopener">Pexels</a>.</span></footer>
+<footer>Asta, casa de cortes. Restaurante ficticio creado como demo premium por Maître. <span class="ph-credit ph-only">Fotos de <a href="https://www.pexels.com" rel="noopener">Pexels</a> y <a href="https://unsplash.com" rel="noopener">Unsplash</a>.</span></footer>
 
 <script src="demo.js"></script>
 <script>
@@ -365,12 +397,12 @@ footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--m
 
   // Carta de cortes
   const cuts = [
-    {id:'aguja', zone:'aguja', n:'Aguja', d:'Corte de la paleta, jugoso y con mucho sabor.', w:'14 oz', m:'21 días', v:'Malbec', p:215},
-    {id:'ribeye', zone:'costilla', n:'Rib eye', d:'El favorito de la casa, con su vena de grasa que se derrite en la leña.', w:'16 oz', m:'35 días', v:'Cabernet Sauvignon', p:395},
-    {id:'tomahawk', zone:'costilla', n:'Tomahawk', d:'Rib eye con el hueso completo, para compartir entre dos.', w:'34 oz', m:'35 días', v:'Cabernet Sauvignon', p:720},
-    {id:'newyork', zone:'lomo', n:'New York', d:'Firme y magro, con borde de grasa crujiente.', w:'14 oz', m:'28 días', v:'Tempranillo', p:345},
-    {id:'filete', zone:'filete', n:'Filete', d:'El corte más suave de la res.', w:'10 oz', m:'21 días', v:'Pinot Noir', p:330},
-    {id:'picana', zone:'picana', n:'Picaña', d:'Con su capa de grasa entera, sellada a fuego alto.', w:'12 oz', m:'21 días', v:'Malbec', p:275}
+    {id:'aguja', img:'u:1702288824213-58b8b47732b0', zone:'aguja', n:'Aguja', d:'Corte de la paleta, jugoso y con mucho sabor.', w:'14 oz', m:'21 días', v:'Malbec', p:215},
+    {id:'ribeye', img:'u:1772285466464-8ccda2c3be92', zone:'costilla', n:'Rib eye', d:'El favorito de la casa, con su vena de grasa que se derrite en la leña.', w:'16 oz', m:'35 días', v:'Cabernet Sauvignon', p:395},
+    {id:'tomahawk', img:'u:1788178941299-b206d3f4c4c6', zone:'costilla', n:'Tomahawk', d:'Rib eye con el hueso completo, para compartir entre dos.', w:'34 oz', m:'35 días', v:'Cabernet Sauvignon', p:720},
+    {id:'newyork', img:'u:1690983329845-638ec321647d', zone:'lomo', n:'New York', d:'Firme y magro, con borde de grasa crujiente.', w:'14 oz', m:'28 días', v:'Tempranillo', p:345},
+    {id:'filete', img:'u:1588168333986-5078d3ae3976', zone:'filete', n:'Filete', d:'El corte más suave de la res.', w:'10 oz', m:'21 días', v:'Pinot Noir', p:330},
+    {id:'picana', img:'u:1702288824191-3003d32484b1', zone:'picana', n:'Picaña', d:'Con su capa de grasa entera, sellada a fuego alto.', w:'12 oz', m:'21 días', v:'Malbec', p:275}
   ];
   const zones = [
     {id:'aguja', x:128, y:40, w:110, h:140, lx:184, ly:132, label:'Aguja'},
@@ -397,7 +429,7 @@ footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--m
     const c = cuts.find(x => x.id === id);
     document.querySelectorAll('#steer .cut').forEach(r => r.classList.toggle('on', r.dataset.zone === c.zone));
     document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cut === id)));
-    $('card').innerHTML = `
+    $('card').innerHTML = `${Demo.img(c.img, 520, 320, '', 'cut-ph')}
       <h3>${c.n}</h3>
       <p class="desc">${c.d}</p>
       <dl><dt>Peso</dt><dd>${c.w}</dd><dt>Maduración</dt><dd>${c.m}</dd><dt>Va bien con</dt><dd>${c.v}</dd></dl>
@@ -419,6 +451,20 @@ footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--m
   $('chips').addEventListener('click', e => { const b = e.target.closest('[data-cut]'); if (b) select(b.dataset.cut); });
   select(current);
 
+  // Entradas, guarniciones y postres
+  const feat = [
+    ['Empanadas de la casa', 'De res cortada a cuchillo, en horno de leña', 75, 'u:1767065626217-5c0fc1c1c9b3'],
+    ['Vegetales a la leña', 'Elote, chile pimiento y cebolla con mantequilla de hierbas', 65, 'u:1660338620055-eab03d197e57'],
+    ['Flan de la abuela', 'Con caramelo de panela', 55, 'u:1780798465831-de1e4d58ee46']
+  ];
+  $('feat').innerHTML = feat.map(f => `<article>${Demo.img(f[3], 420, 315)}<div class="tx"><h3>${f[0]}</h3><p>${f[1]}</p><span class="pr">${Demo.money(f[2])}</span></div></article>`).join('');
+  const lists = [
+    ['Entradas', [['Provoleta a la leña', 'Con orégano y chile seco', 85], ['Chorizo de la finca', 'Con chimichurri', 80], ['Mollejas crocantes', 'Limón y sal de grano', 115], ['Tuétano asado', 'Con pan de masa madre', 95]]],
+    ['Guarniciones', [['Papa al rescoldo', 'Con mantequilla de hierbas', 40], ['Puré de papa con trufa', 'Aceite de trufa negra', 55], ['Ensalada de la huerta', 'Hojas, rábano y vinagreta de limón', 45], ['Frijoles volteados', 'Con queso seco', 30]]],
+    ['Postres', [['Panqueque con dulce de leche', 'Flambeado en la mesa', 60], ['Volcán de chocolate', 'Con helado de vainilla', 65], ['Queso fresco con miel', 'Miel de la finca y nueces', 50], ['Helados artesanales', 'Vainilla, café o maracuyá', 40]]]
+  ];
+  $('lists').innerHTML = lists.map(([t, items]) => `<div><h3>${t}</h3><ul>${items.map(i => `<li><span>${i[0]}<small>${i[1]}</small></span><b>${Demo.money(i[2])}</b></li>`).join('')}</ul></div>`).join('');
+
   // Cava
   const wines = [
     {n:'Malbec Reserva', o:'Mendoza, Argentina', g:70, b:380, c:'#3B0A14'},
@@ -426,7 +472,12 @@ footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--m
     {n:'Tempranillo Crianza', o:'Rioja, España', g:0, b:460, c:'#45101A'},
     {n:'Pinot Noir', o:'Valle de Casablanca, Chile', g:75, b:410, c:'#4F1420'},
     {n:'Syrah', o:'Valle de Colchagua, Chile', g:0, b:390, c:'#300810'},
-    {n:'Chardonnay', o:'Valle de Uco, Argentina', g:60, b:320, c:'#B8A04A'}
+    {n:'Chardonnay', o:'Valle de Uco, Argentina', g:60, b:320, c:'#B8A04A'},
+    {n:'Carménère', o:'Valle de Colchagua, Chile', g:65, b:360, c:'#3A0B16'},
+    {n:'Bonarda', o:'Mendoza, Argentina', g:0, b:340, c:'#420E1A'},
+    {n:'Sauvignon Blanc', o:'Valle de Casablanca, Chile', g:60, b:310, c:'#C9B867'},
+    {n:'Rosado de Garnacha', o:'Navarra, España', g:60, b:300, c:'#D9867E'},
+    {n:'Espumante Brut', o:'Valle de Uco, Argentina', g:0, b:420, c:'#D8C98A'}
   ];
   const bottle = (c, label) => `<svg viewBox="0 0 70 220" aria-hidden="true"><path d="M27 6 h16 v48 c0 14 18 22 18 44 v108 c0 6 -4 10 -10 10 h-32 c-6 0 -10 -4 -10 -10 v-108 c0 -22 18 -30 18 -44z" fill="${c}"/><rect x="27" y="4" width="16" height="22" fill="#1A1412"/><rect x="13" y="120" width="44" height="54" fill="#EDE6D6"/><path d="M20 134 h30 M24 146 h22 M22 158 h26" stroke="#5A4A3A" stroke-width="2"/><path d="M50 90 c4 8 5 20 5 40" stroke="rgba(255,255,255,.18)" stroke-width="4" fill="none"/><text x="35" y="130" text-anchor="middle" font-family="Cinzel,serif" font-size="7" fill="#3A2A1C">${label}</text></svg>`;
   $('rack').innerHTML = wines.map(w => `

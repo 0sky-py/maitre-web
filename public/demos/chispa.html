@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chispa, hamburguesas (demo)</title>
-<meta name="claude:search" content="Demo de página de pedidos para una hamburguesería ficticia llamada Chispa. Tiene una ilustración grande de hamburguesa, menú de hamburguesas, acompañantes y bebidas con botones para sumar y restar, un carrito con total en quetzales y un formulario que arma el pedido para enviarlo por WhatsApp, para recoger o a domicilio. Colores mostaza y rojo kétchup.">
+<meta name="claude:search" content="Demo de página de pedidos para una hamburguesería ficticia llamada Chispa. Tiene una ilustración grande de hamburguesa, una barra de categorías y un menú con foto de cada producto (hamburguesas, combos, alitas, acompañantes, postres y bebidas) con botones para sumar y restar, un carrito con total en quetzales y un formulario que arma el pedido para enviarlo por WhatsApp, para recoger o a domicilio. Colores mostaza y rojo kétchup.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -85,20 +85,39 @@ html[data-media="ilustracion"] .combo .in{grid-template-columns:1fr}
 
 <style>
 #menu{max-width:1100px;margin-inline:auto;padding:clamp(28px,4vw,56px) max(5vw,16px)}
-#menu h2{font-size:clamp(34px,5vw,46px);margin:28px 0 14px}
-#menu h2:first-child{margin-top:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
-.food{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+#menu h2{font-size:clamp(34px,5vw,46px);margin:0 0 14px}
+#menu section{scroll-margin-top:76px}
+#menu section+section{margin-top:40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.food{background:#fff;border:2px solid var(--ink);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.food img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-bottom:2px solid var(--ink);background:#F6DFA8}
+.food .fb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.food .nm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
 .food b{font-size:19px;font-weight:800}
-.food small{color:var(--mute);font-size:15px;grid-column:1}
-.food .pr{font-weight:800;font-size:18px;color:var(--ketchup)}
-.qty{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;align-items:center;gap:4px}
+.food .tg{background:var(--mustard);border:2px solid var(--ink);border-radius:999px;padding:0 9px;font-size:13px;font-weight:800;line-height:22px}
+.food .tg.hot{background:var(--ketchup);color:#fff}
+.food small{color:var(--mute);font-size:15px}
+.food .buy{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:8px}
+.food .pr{font-weight:800;font-size:19px;color:var(--ketchup)}
+.qty{display:flex;align-items:center;gap:8px}
 .qty button{width:44px;height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--mustard);font-weight:800;font-size:22px;color:var(--ink);cursor:pointer;line-height:1}
 .qty button.minus{background:#fff}
 .qty button[hidden]{display:none}
 .qty output{font-weight:800;min-width:2ch;text-align:center}
 .demo-note{color:var(--mute);font-size:14px;margin-top:24px}
+@media(max-width:560px){
+  .food{display:grid;grid-template-columns:112px minmax(0,1fr)}
+  .food img{width:100%;height:100%;aspect-ratio:auto;border-bottom:0;border-right:2px solid var(--ink)}
+  .food .fb{padding:12px 12px 12px 14px;gap:4px}
+  .food b{font-size:17px}
+  .food small{font-size:14px}
+  html[data-media="ilustracion"] .food{display:flex}
+}
+nav.cats{position:sticky;top:0;z-index:15;display:flex;gap:8px;overflow-x:auto;margin-top:clamp(20px,3vw,32px);padding:10px max(5vw,16px);background:var(--paper);border-bottom:2px solid var(--ink);scrollbar-width:none}
+nav.cats a{flex:none;min-height:42px;display:inline-flex;align-items:center;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:800;text-decoration:none}
+nav.cats a.on{background:var(--ink);color:#fff}
 </style>
+<nav class="cats" id="cats" aria-label="Categorías del menú"></nav>
 <main id="menu"></main>
 
 <style>
@@ -147,29 +166,55 @@ dialog#pedido::backdrop{background:rgba(43,20,6,.55)}
 <script>
 {
   const menu = [
-    {t:'Hamburguesas', items:[
-      {id:'clasica', n:'Clásica', d:'Carne de 1/4 lb, queso cheddar, lechuga, tomate y salsa de la casa', p:45},
-      {id:'doble', n:'Doble queso', d:'Dos carnes, doble cheddar, pepinillos y cebolla', p:62},
-      {id:'picante', n:'Chispa picante', d:'Jalapeños, queso pepper jack y mayonesa de chipotle', p:55},
-      {id:'pollo', n:'Pollo crujiente', d:'Pechuga empanizada, repollo y aderezo ranch', p:50}]},
-    {t:'Acompañantes', items:[
-      {id:'papas', n:'Papas fritas', d:'Cortadas en casa, con sal de mar', p:18},
-      {id:'papasq', n:'Papas con queso y tocino', d:'Salsa de queso cheddar y tocino crujiente', p:28},
-      {id:'aros', n:'Aros de cebolla', d:'Con salsa barbacoa', p:22}]},
-    {t:'Bebidas', items:[
-      {id:'gaseosa', n:'Gaseosa', d:'Lata de 355 ml', p:12},
-      {id:'limonada', n:'Limonada', d:'Natural o con fresa', p:15},
-      {id:'malteada', n:'Malteada de vainilla', d:'Con crema batida', p:25}]}
+    {id:'hamburguesas', t:'Hamburguesas', items:[
+      {id:'clasica', n:'Clásica', d:'Carne de 1/4 lb, queso cheddar, lechuga, tomate y salsa de la casa', p:45, img:'u:1586190848861-99aa4a171e90'},
+      {id:'doble', n:'Doble queso', d:'Dos carnes, doble cheddar, pepinillos y cebolla', p:62, img:'u:1667329829058-ac191ba4a905', tag:'La más pedida'},
+      {id:'picante', n:'Chispa picante', d:'Jalapeños, queso pepper jack y mayonesa de chipotle', p:55, img:'u:1625683257212-116d74981941', tag:'Picante', hot:1},
+      {id:'bbq', n:'BBQ con tocino', d:'Tocino crujiente, aros de cebolla y salsa barbacoa ahumada', p:65, img:'u:1630278156268-12d56c2e135f'},
+      {id:'hongos', n:'Hongos y suizo', d:'Champiñones salteados, queso suizo y mayonesa de ajo', p:60, img:'u:1595531172949-30922c28a240', tag:'Nueva'},
+      {id:'pollo', n:'Pollo crujiente', d:'Pechuga empanizada, repollo y aderezo ranch', p:50, img:'u:1777634659945-fae3d53ea1dd'},
+      {id:'veggie', n:'Vegetariana', d:'Torta de frijol negro y quinoa, aguacate y pico de gallo', p:48, img:'u:1788601405384-c749fb2147f9', tag:'Sin carne'}]},
+    {id:'combos', t:'Combos', items:[
+      {id:'comboc', n:'Combo clásico', d:'Clásica, papas fritas y gaseosa', p:68, img:'u:1767065703793-7012f5fced19'},
+      {id:'combof', n:'Combo familiar', d:'Cuatro clásicas, dos papas grandes y cuatro gaseosas', p:229, img:'u:1644447381290-85358ae625cb', tag:'Para 4'}]},
+    {id:'picar', t:'Para picar', items:[
+      {id:'alitas', n:'Alitas, 8 piezas', d:'BBQ, búfalo o mango habanero, con aderezo ranch', p:58, img:'p:29908653'},
+      {id:'tiras', n:'Tiras de pollo, 5 piezas', d:'Empanizadas, con salsa de miel y mostaza', p:48, img:'u:1768204039907-77a974159ef0'}]},
+    {id:'acompanantes', t:'Acompañantes', items:[
+      {id:'papas', n:'Papas fritas', d:'Cortadas en casa, con sal de mar', p:18, img:'u:1630384060421-cb20d0e0649d'},
+      {id:'gajos', n:'Papas en gajos', d:'Con paprika y aderezo de ajo', p:24, img:'u:1623238913973-21e45cced554'},
+      {id:'aros', n:'Aros de cebolla', d:'Con salsa barbacoa', p:22, img:'u:1639024471283-03518883512d'}]},
+    {id:'postres', t:'Postres', items:[
+      {id:'brownie', n:'Brownie con helado', d:'Brownie tibio con helado de vainilla', p:28, img:'u:1654796605330-8a1248a2cb07'},
+      {id:'sundae', n:'Sundae de chocolate', d:'Helado de vainilla, salsa de chocolate y galleta', p:22, img:'u:1594488506255-a8bbfdeedbaf'}]},
+    {id:'bebidas', t:'Bebidas', items:[
+      {id:'gaseosa', n:'Gaseosa', d:'Lata de 355 ml', p:12, img:'u:1558122104-355edad709f6'},
+      {id:'limonada', n:'Limonada', d:'Natural o con fresa', p:15, img:'u:1523677011781-c91d1bbe2f9e'},
+      {id:'malteada', n:'Malteada', d:'Vainilla, chocolate o fresa, con crema batida', p:25, img:'u:1775708838877-a3b8d7383c31'}]}
   ];
   const ENVIO = 15;
   const all = Object.fromEntries(menu.flatMap(s => s.items).map(i => [i.id, i]));
   let cart = {};
   const $ = id => document.getElementById(id);
 
-  $('menu').innerHTML = menu.map(s => `<h2>${s.t}</h2><div class="grid">${s.items.map(i => `
-    <div class="food"><b>${i.n}</b><small>${i.d}</small><span class="pr">${Demo.money(i.p)}</span>
-      <div class="qty"><button type="button" class="plus" data-add="${i.id}" aria-label="Agregar ${i.n}">+</button><output id="q-${i.id}" aria-live="polite"></output><button type="button" class="minus" data-sub="${i.id}" aria-label="Quitar ${i.n}" hidden>−</button></div>
-    </div>`).join('')}</div>`).join('') + '<p class="demo-note">Menú y precios de ejemplo para este demo, en quetzales.<span class="ph-only"> Fotos de Pexels.</span></p>';
+  $('cats').innerHTML = menu.map(s => `<a href="#${s.id}">${s.t}</a>`).join('');
+  $('menu').innerHTML = menu.map(s => `<section id="${s.id}"><h2>${s.t}</h2><div class="grid">${s.items.map(i => `
+    <article class="food">${Demo.img(i.img, 400, 250)}
+      <div class="fb"><div class="nm"><b>${i.n}</b>${i.tag ? `<span class="tg${i.hot ? ' hot' : ''}">${i.tag}</span>` : ''}</div><small>${i.d}</small>
+        <div class="buy"><span class="pr">${Demo.money(i.p)}</span>
+          <div class="qty"><button type="button" class="minus" data-sub="${i.id}" aria-label="Quitar ${i.n}" hidden>−</button><output id="q-${i.id}" aria-live="polite"></output><button type="button" class="plus" data-add="${i.id}" aria-label="Agregar ${i.n}">+</button></div>
+        </div>
+      </div>
+    </article>`).join('')}</div></section>`).join('') + '<p class="demo-note">Menú y precios de ejemplo para este demo, en quetzales.<span class="ph-only"> Fotos de Pexels y Unsplash.</span></p>';
+
+  // La categoría que se está viendo queda marcada en la barra.
+  const links = [...$('cats').querySelectorAll('a')];
+  const seen = new Set();
+  const mark = () => { const first = menu.find(s => seen.has(s.id)); if (first) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + first.id)); };
+  let lockUntil = 0;
+  const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id)); if (Date.now() > lockUntil) mark(); }, {rootMargin: '-90px 0px -55% 0px'});
+  $('cats').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; lockUntil = Date.now() + 1200; links.forEach(l => l.classList.toggle('on', l === a)); });
+  $('menu').querySelectorAll('section').forEach(sec => io.observe(sec));
 
   const count = () => Object.values(cart).reduce((a, b) => a + b, 0);
   const subtotal = () => Object.entries(cart).reduce((a, [id, q]) => a + all[id].p * q, 0);
