@@ -132,7 +132,10 @@ function PhoneDemo({ url, playing }: { url: string; playing: boolean }) {
     const win = () => {
       try {
         const w = frame.contentWindow
-        return w && w.document.readyState === "complete" && w.location.pathname.includes("/demos/") ? w : null
+        if (!w || w.document.readyState !== "complete" || !w.location.pathname.includes("/demos/")) return null
+        // Los demos usan scroll suave para sus anclas; aquí cada paso del recorrido se aplica directo.
+        w.document.documentElement.style.scrollBehavior = "auto"
+        return w
       } catch {
         return null
       }
@@ -146,7 +149,7 @@ function PhoneDemo({ url, playing }: { url: string; playing: boolean }) {
       const step = (now: number) => {
         if (stopped) return
         const t = Math.min(1, (now - t0) / ms)
-        w.scrollTo({ top: from + (to - from) * ease(t), behavior: "instant" })
+        w.scrollTo(0, from + (to - from) * ease(t))
         if (t < 1) raf = requestAnimationFrame(step)
         else done()
       }
