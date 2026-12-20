@@ -187,7 +187,9 @@ footer a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;b
     const links = [...nav.querySelectorAll('a')];
     io = new IntersectionObserver(entries => {
       entries.forEach(en => {
-        if (en.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));
+        if (!en.isIntersecting) return;
+        links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));
+        Demo.keepVisible(nav, links.find(a => a.classList.contains('on')));
       });
     }, {rootMargin:'-30% 0px -60% 0px'});
     main.querySelectorAll('section').forEach(s => io.observe(s));

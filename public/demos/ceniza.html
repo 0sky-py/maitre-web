@@ -280,7 +280,9 @@ footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--s
     es.forEach(e => e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id));
     if (Date.now() < lockUntil) return;
     const first = menu.find(s => seen.has(s.id));
-    if (first) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + first.id));
+    if (!first) return;
+    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + first.id));
+    Demo.keepVisible(document.getElementById('cats'), links.find(a => a.classList.contains('on')));
   }, {rootMargin: '-90px 0px -55% 0px'});
   document.querySelectorAll('#menu .sec').forEach(sec => io.observe(sec));
 

@@ -43,6 +43,13 @@
         ? `https://images.pexels.com/photos/${k}/pexels-photo-${k}.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=${w}&h=${h}`
         : `https://images.unsplash.com/photo-${k}?auto=format&fit=crop&w=${w}&h=${h}&q=70`;
     },
+    // Mueve la barra de categorías (solo de lado) para que la categoría marcada se vea.
+    keepVisible(nav, a) {
+      if (!nav || !a) return;
+      const left = a.offsetLeft - 16;
+      if (left < nav.scrollLeft || a.offsetLeft + a.offsetWidth > nav.scrollLeft + nav.clientWidth)
+        nav.scrollTo({left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    },
     // Las fotos llevan ph-only: en la vista de ilustración se ocultan y queda el texto.
     img(id, w, h, alt = '', cls = '') {
       return `<img class="ph-only ${cls}" src="${Demo.pic(id, w, h)}" srcset="${Demo.pic(id, w, h)} 1x, ${Demo.pic(id, w * 2, h * 2)} 2x" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`;
