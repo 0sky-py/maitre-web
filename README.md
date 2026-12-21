@@ -51,5 +51,10 @@ Está en `https://SU-USUARIO.github.io/NOMBRE-DEL-REPO/armar/`. Hoy funciona sin
 
 - **Lo que arma cada restaurante se guarda en su propio celular o computadora** (almacenamiento del navegador). En **Mis páginas** puede volver a abrirla, verla o borrarla. Si borra los datos del navegador, se pierde.
 - **Enlace para compartir**: la página viaja completa dentro del enlace (comprimida), así usted la abre tal como la armaron. Las fotos que suben no caben en el enlace; esas se mandan aparte por WhatsApp.
-- **Dominios**: los `.com` se revisan en vivo con el registro oficial (RDAP de Verisign). Los `.gt` y `.com.gt` no se pueden consultar desde otra página, así que el botón abre el resultado en el registro de Guatemala (www.gt). Los precios del `.gt` están en `src/armar/dominios.ts`.
-- **Siguiente paso**: para que cada restaurante tenga una cuenta con correo y contraseña y vea su página en cualquier dispositivo, hace falta una base de datos (por ejemplo, un proyecto gratuito de Supabase). Para revisar los `.gt` sin salir de la página, una función pequeña en un servidor (por ejemplo, Cloudflare Workers).
+- **Dominios**: todo se revisa dentro de la página (`src/armar/dominios.ts`).
+  - `.com`: en vivo con el registro oficial (RDAP de Verisign).
+  - `.gt` y `.com.gt`: el registro de Guatemala (www.gt) no responde a otras páginas, así que su respuesta se lee con [Jina Reader](https://jina.ai/reader), un servicio gratuito que abre la página del registro y la devuelve como texto. Si no responde, se revisa el DNS (Google o Cloudflare): si el dominio ya funciona en internet sale **Ocupado**; si no, **Parece libre**, y se confirma antes de registrarlo.
+  - Para no depender de un servicio gratuito, publique su propio verificador: `servidor/verificar-dominio.js` trae los pasos para Cloudflare Workers (gratis). Luego ponga su dirección en `verificadorDominios` de `public/config.js` y el armador lo usa primero.
+  - Para probar una sola forma de revisar, agregue `?fuentes=registro` o `?fuentes=dns` a la dirección del armador.
+- **Planes**: el último paso muestra lo que incluye cada plan, con los mismos textos de `src/data.ts` (ahí están de "usted"; el armador los lee de "tú").
+- **Siguiente paso**: para que cada restaurante tenga una cuenta con correo y contraseña y vea su página en cualquier dispositivo, hace falta una base de datos (por ejemplo, un proyecto gratuito de Supabase).

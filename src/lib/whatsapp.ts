@@ -1,6 +1,6 @@
 declare global {
   interface Window {
-    MAITRE?: { whatsapp?: string; mensaje?: string }
+    MAITRE?: { whatsapp?: string; mensaje?: string; verificadorDominios?: string }
   }
 }
 

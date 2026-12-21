@@ -1,49 +1,71 @@
-import { useEffect, useRef, useState } from "react"
-import { Check, ExternalLink, Loader2, Search } from "lucide-react"
+import { useEffect, useId, useRef, useState } from "react"
+import { AlertCircle, Check, Loader2, Search } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { Bloque, Campo } from "./campos"
-import { PRECIOS_GT, nombreDominio, revisarCom, urlRegistroGt, valido, type Estado } from "./dominios"
+import { nombreDominio, revisarCom, revisarGt, valido, type Resultado } from "./dominios"
 import type { Sitio } from "./tipos"
 
 type Props = { sitio: Sitio; cambiar: (fn: (s: Sitio) => Sitio) => void }
 
 const sinTerminacion = (d: string) => d.replace(/\.(com\.gt|gt|com)$/, "")
+const CARGANDO: Resultado = { estado: "cargando" }
 
 export function PasoDominio({ sitio, cambiar }: Props) {
   const elegido = sitio.dominio ?? ""
   const [texto, setTexto] = useState(() => (elegido ? sinTerminacion(elegido) : nombreDominio(sitio.nombre)))
   const [buscado, setBuscado] = useState("")
-  const [com, setCom] = useState<Estado>("cargando")
+  const [estados, setEstados] = useState<Record<string, Resultado>>({})
+  const [aviso, setAviso] = useState("")
   const [propio, setPropio] = useState(() => !!elegido && !/\.(com\.gt|gt|com)$/.test(elegido))
-  const control = useRef<AbortController | null>(null)
+  const actual = useRef("")
 
   const buscar = (valor = texto) => {
     const n = nombreDominio(valor)
     setTexto(n)
     if (!valido(n)) return
+    actual.current = n
     setBuscado(n)
-    setCom("cargando")
-    control.current?.abort()
-    control.current = new AbortController()
-    revisarCom(n, control.current.signal).then((e) => {
-      if (!control.current?.signal.aborted) setCom(e)
-    })
+    setAviso("")
+    const dominios = [`${n}.gt`, `${n}.com.gt`, `${n}.com`]
+    setEstados(Object.fromEntries(dominios.map((d) => [d, CARGANDO])))
+    const poner = (d: string) => (r: Resultado) => {
+      if (actual.current === n) setEstados((e) => ({ ...e, [d]: r }))
+    }
+    revisarGt(`${n}.gt`).then(poner(`${n}.gt`))
+    revisarGt(`${n}.com.gt`).then(poner(`${n}.com.gt`))
+    revisarCom(n).then(poner(`${n}.com`))
   }
 
-  // Al llegar al paso, busca el nombre del restaurante de una vez.
+  // Al llegar al paso, busca de una vez el dominio elegido o el nombre del restaurante.
   useEffect(() => {
     if (texto && valido(nombreDominio(texto))) buscar(texto)
-    return () => control.current?.abort()
+    return () => {
+      actual.current = ""
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Si el dominio que habías elegido resulta ocupado, se quita y se avisa.
+  useEffect(() => {
+    if (elegido && estados[elegido]?.estado === "ocupado") {
+      setAviso(`${elegido} ya está ocupado. Elige otra opción o prueba con otro nombre.`)
+      cambiar((s) => ({ ...s, dominio: "" }))
+    }
+  }, [elegido, estados, cambiar])
+
   const elegir = (d: string) => {
     setPropio(false)
+    setAviso("")
     cambiar((s) => ({ ...s, dominio: s.dominio === d ? "" : d }))
   }
+
+  const gt = buscado ? [estados[`${buscado}.gt`], estados[`${buscado}.com.gt`]] : []
+  const revisando = gt.some((r) => r?.estado === "cargando")
+  // Un "ocupado" del DNS es seguro; lo que se aclara es un "parece libre" o un "sin confirmar".
+  const sinRegistro = !revisando && gt.some((r) => r?.estado === "parece-libre" || r?.estado === "revisar")
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
@@ -78,28 +100,23 @@ export function PasoDominio({ sitio, cambiar }: Props) {
         </form>
 
         {buscado && (
-          <div role="radiogroup" aria-label="Dominios disponibles" className="grid gap-3">
-            <Opcion
-              dominio={`${buscado}.gt`}
-              detalle={PRECIOS_GT.gt}
-              estado="revisar"
-              enlace={urlRegistroGt(`${buscado}.gt`)}
-              elegido={elegido === `${buscado}.gt`}
-              elegir={elegir}
-            />
-            <Opcion
-              dominio={`${buscado}.com.gt`}
-              detalle={PRECIOS_GT.comgt}
-              estado="revisar"
-              enlace={urlRegistroGt(`${buscado}.com.gt`)}
-              elegido={elegido === `${buscado}.com.gt`}
-              elegir={elegir}
-            />
-            <Opcion dominio={`${buscado}.com`} detalle="Dominio internacional" estado={com} elegido={elegido === `${buscado}.com`} elegir={elegir} />
+          <div role="radiogroup" aria-label="Dominios" aria-busy={revisando} className="grid gap-3">
+            <Opcion dominio={`${buscado}.gt`} detalle="Dominio de Guatemala" r={estados[`${buscado}.gt`]} elegido={elegido === `${buscado}.gt`} elegir={elegir} />
+            <Opcion dominio={`${buscado}.com.gt`} detalle="Dominio de Guatemala" r={estados[`${buscado}.com.gt`]} elegido={elegido === `${buscado}.com.gt`} elegir={elegir} />
+            <Opcion dominio={`${buscado}.com`} detalle="Dominio internacional" r={estados[`${buscado}.com`]} elegido={elegido === `${buscado}.com`} elegir={elegir} />
           </div>
         )}
-        <p className="text-sm text-muted-foreground">
-          Los precios del .gt son los del registro oficial de Guatemala. Ese registro no deja consultarlo desde otras páginas, así que el botón abre su sitio con la respuesta. Tú eliges y nosotros lo registramos a nombre de tu restaurante, para que sea tuyo.
+        {aviso && (
+          <p role="status" className="flex gap-2 text-sm font-medium text-amber-800">
+            <AlertCircle className="mt-0.5 size-4 shrink-0" />
+            {aviso}
+          </p>
+        )}
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {sinRegistro
+            ? "El registro de Guatemala no respondió en este momento, así que esa revisión es rápida: lo confirmamos antes de registrar tu dominio. "
+            : "Los .gt se revisan en el registro oficial de Guatemala. "}
+          El dominio va incluido en tu mensualidad: lo registramos a nombre de tu restaurante, para que sea tuyo.
         </p>
       </Bloque>
 
@@ -135,22 +152,17 @@ export function PasoDominio({ sitio, cambiar }: Props) {
   )
 }
 
-function Opcion({
-  dominio,
-  detalle,
-  estado,
-  enlace,
-  elegido,
-  elegir,
-}: {
-  dominio: string
-  detalle: string
-  estado: Estado
-  enlace?: string
-  elegido: boolean
-  elegir: (d: string) => void
-}) {
-  const ocupado = estado === "ocupado"
+const ETIQUETA: Record<Resultado["estado"], string> = {
+  cargando: "Revisando",
+  libre: "Libre",
+  "parece-libre": "Parece libre",
+  ocupado: "Ocupado",
+  revisar: "Sin confirmar",
+}
+
+function Opcion({ dominio, detalle, r = CARGANDO, elegido, elegir }: { dominio: string; detalle: string; r?: Resultado; elegido: boolean; elegir: (d: string) => void }) {
+  const estadoId = useId()
+  const ocupado = r.estado === "ocupado"
   return (
     <div
       className={cn(
@@ -163,6 +175,7 @@ function Opcion({
         type="button"
         role="radio"
         aria-checked={elegido}
+        aria-describedby={estadoId}
         disabled={ocupado}
         onClick={() => elegir(dominio)}
         className="flex min-w-0 flex-1 items-center gap-3 text-left outline-none disabled:cursor-not-allowed"
@@ -171,28 +184,29 @@ function Opcion({
           {elegido && <Check className="size-3.5" />}
         </span>
         <span className="min-w-0">
-          <span className="block font-medium break-all">{dominio}</span>
+          <span className={cn("block font-medium break-all", ocupado && "line-through decoration-muted-foreground/60")}>{dominio}</span>
           <span className="block text-sm text-muted-foreground">{detalle}</span>
         </span>
       </button>
-      <span className="ml-8 flex shrink-0 items-center gap-2 sm:ml-0">
-        {estado === "cargando" && (
+      <span id={estadoId} className="ml-8 flex shrink-0 items-center sm:ml-0">
+        {r.estado === "cargando" ? (
           <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
             <Loader2 className="size-4 animate-spin" />
             Revisando
           </span>
+        ) : (
+          <span
+            className={cn(
+              "rounded-full px-2.5 py-1 text-xs font-medium",
+              r.estado === "libre" && "bg-emerald-100 text-emerald-800",
+              r.estado === "parece-libre" && "border border-emerald-300 bg-emerald-50 text-emerald-800",
+              ocupado && "bg-muted text-muted-foreground",
+              r.estado === "revisar" && "bg-amber-100 text-amber-900"
+            )}
+          >
+            {ETIQUETA[r.estado]}
+          </span>
         )}
-        {estado === "libre" && <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-800">Libre</span>}
-        {ocupado && <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">Ocupado</span>}
-        {estado === "revisar" && enlace && (
-          <Button asChild variant="outline" size="sm">
-            <a href={enlace} target="_blank" rel="noopener">
-              Ver si está libre
-              <ExternalLink />
-            </a>
-          </Button>
-        )}
-        {estado === "revisar" && !enlace && <span className="text-sm text-muted-foreground">No se pudo revisar</span>}
       </span>
     </div>
   )

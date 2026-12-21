@@ -31,7 +31,7 @@ export const PLANTILLAS: InfoPlantilla[] = [
     para: "Cafés, panaderías y heladerías",
     desc: "Menú con foto de cada producto, producto recomendado y horario. Ideal para el QR de las mesas.",
     foto: "1534778101976-62847782c213",
-    plan: "Presencia",
+    plan: "Reservas",
     destacar: "Se muestra como recomendado, arriba del menú.",
   },
   {

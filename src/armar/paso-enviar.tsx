@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react"
-import { AlertCircle, Copy, ExternalLink, Send } from "lucide-react"
+import { useEffect, useId, useMemo, useState } from "react"
+import { AlertCircle, Check, Copy, ExternalLink, Send } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -15,6 +15,14 @@ type Props = { sitio: Sitio; datos: DatosPlantilla | null; id: string; cambiar: 
 
 const PLANES = plans.filter((p) => !p.premium)
 const MAX_LINK = 3000
+
+/** Los textos de los planes están de "usted" en la página de Maître; aquí se leen de "tú". */
+const aTu = (t: string) =>
+  t
+    .replace(/\bsus\b/g, "tus")
+    .replace(/\bsu\b/g, "tu")
+    .replace(/\bSus\b/g, "Tus")
+    .replace(/\bSu\b/g, "Tu")
 
 export function PasoEnviar({ sitio, datos, id, cambiar, irA }: Props) {
   const info = infoDe(sitio.plantilla)
@@ -71,31 +79,20 @@ export function PasoEnviar({ sitio, datos, id, cambiar, irA }: Props) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <Bloque titulo="Plan">
-        <div role="radiogroup" aria-label="Plan" className="grid gap-3 sm:grid-cols-3">
-          {PLANES.map((p) => {
-            const sel = plan === p.name
-            return (
-              <button
-                key={p.name}
-                type="button"
-                role="radio"
-                aria-checked={sel}
-                onClick={() => cambiar((s) => ({ ...s, plan: p.name }))}
-                className={cn(
-                  "grid content-start gap-1 rounded-xl border bg-card p-4 text-left transition outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                  sel ? "border-primary ring-1 ring-primary" : "hover:border-foreground/30"
-                )}
-              >
-                <span className="flex items-center justify-between gap-2">
-                  <span className="font-semibold">{p.name}</span>
-                  {p.name === info.plan && <span className="rounded-full bg-brass/20 px-2 py-0.5 text-xs font-medium">Para este estilo</span>}
-                </span>
-                <span className="text-lg font-semibold tabular-nums">{p.price}</span>
-                <span className="text-sm text-muted-foreground">de instalación, más {p.monthly} al mes</span>
-              </button>
-            )
-          })}
+        <div role="radiogroup" aria-label="Plan" className="grid gap-3 md:grid-cols-3">
+          {PLANES.map((p) => (
+            <TarjetaPlan
+              key={p.name}
+              plan={p}
+              sugerido={p.name === info.plan}
+              elegido={plan === p.name}
+              elegir={() => cambiar((s) => ({ ...s, plan: p.name }))}
+            />
+          ))}
         </div>
+        <p className="text-sm text-muted-foreground">
+          Precios en quetzales. La mensualidad incluye hosting, dominio, certificado de seguridad, soporte por WhatsApp y los cambios de menú de tu plan.
+        </p>
       </Bloque>
 
       <Bloque titulo="Resumen">
@@ -165,6 +162,45 @@ export function PasoEnviar({ sitio, datos, id, cambiar, irA }: Props) {
           ))}
         </ol>
       </Bloque>
+    </div>
+  )
+}
+
+function TarjetaPlan({ plan: p, sugerido, elegido, elegir }: { plan: (typeof PLANES)[number]; sugerido: boolean; elegido: boolean; elegir: () => void }) {
+  const detalleId = useId()
+  return (
+    <div
+      className={cn(
+        "relative grid content-start gap-3 rounded-xl border bg-card p-4 transition has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50",
+        elegido ? "border-primary ring-1 ring-primary" : "hover:border-foreground/30"
+      )}
+    >
+      <button
+        type="button"
+        role="radio"
+        aria-checked={elegido}
+        aria-describedby={detalleId}
+        onClick={elegir}
+        className="grid gap-1 text-left outline-none after:absolute after:inset-0 after:rounded-xl after:content-['']"
+      >
+        <span className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-semibold">{p.name}</span>
+          {sugerido && <span className="rounded-full bg-brass/20 px-2 py-0.5 text-xs font-medium">Para este estilo</span>}
+        </span>
+        <span className="text-lg font-semibold tabular-nums">{p.price}</span>
+        <span className="text-sm text-muted-foreground">de instalación, más {p.monthly} al mes</span>
+      </button>
+      <div id={detalleId} className="grid gap-3 border-t pt-3 text-sm">
+        <p className="text-pretty text-muted-foreground">{aTu(p.desc)}</p>
+        <ul className="grid gap-1.5">
+          {p.features.map((f) => (
+            <li key={f} className="flex gap-2">
+              <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+              <span>{aTu(f)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   )
 }
