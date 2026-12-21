@@ -49,11 +49,12 @@ export function leerRegistro(texto: string): "libre" | "ocupado" | null {
   return null
 }
 
-/** Qué fuentes usar. ?fuentes=registro o ?fuentes=dns en la dirección sirve para probar una sola. */
+/** Qué fuentes usar. ?fuentes=registro o ?fuentes=dns en la dirección sirve para probar una sola.
+ *  Se lee al abrir la página, antes de que el armador cambie la dirección a ?id=... */
+const PEDIDAS = new URLSearchParams(location.search).get("fuentes")
 function fuentes() {
-  const pedidas = new URLSearchParams(location.search).get("fuentes")
   const todas = ["propio", "registro", "dns"]
-  return pedidas ? todas.filter((f) => pedidas.split(",").includes(f)) : todas
+  return PEDIDAS ? todas.filter((f) => PEDIDAS.split(",").includes(f)) : todas
 }
 
 async function porVerificadorPropio(dominio: string): Promise<"libre" | "ocupado" | null> {
