@@ -29,7 +29,9 @@ p{margin:0}
 .top{position:relative;background:#C9D9E4;color:#fff;overflow:hidden}
 .top svg{display:block;width:100%;height:clamp(250px,42vh,380px)}
 .top .txt{position:absolute;left:0;right:0;top:0;padding:clamp(18px,4vw,40px) max(5vw,16px);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.top h1{font-size:clamp(52px,9vw,84px);color:var(--coffee)}
+.top h1{font-size:clamp(52px,9vw,84px);color:var(--coffee);overflow-wrap:anywhere}
+html[data-largo="medio"] .top h1{font-size:clamp(40px,7vw,64px)}
+html[data-largo="largo"] .top h1{font-size:clamp(30px,5.5vw,48px)}
 .top .kind{color:var(--coffee);font-weight:600;margin-top:4px}
 .lang{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--coffee);background:#fff;color:var(--coffee);font:700 15px Figtree,sans-serif;cursor:pointer}
 .mesa{display:none;margin-top:12px;background:var(--coffee);color:#fff;border-radius:999px;padding:4px 14px;font-weight:600;font-size:15px;width:max-content}
@@ -38,11 +40,12 @@ p{margin:0}
 html[data-media="foto"] .top{background:#2E1C13}
 html[data-media="foto"] .top h1,html[data-media="foto"] .top .kind{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.45)}
 .sp-ph{width:76px;height:76px;border-radius:14px;object-fit:cover;flex:none}
+.top .logo{display:block;max-height:64px;max-width:180px;width:auto;object-fit:contain;margin-bottom:8px}
 .steam{animation:rise 4s ease-in-out infinite}
 @keyframes rise{0%{opacity:0;transform:translateY(8px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-18px)}}
 </style>
 <header class="top">
-  <img class="ph-only" src="https://images.pexels.com/photos/2096840/pexels-photo-2096840.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" srcset="https://images.pexels.com/photos/2096840/pexels-photo-2096840.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/2096840/pexels-photo-2096840.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w" sizes="100vw" alt="Capuchino con arte latte sobre una mesa de madera" fetchpriority="high" decoding="async">
+  <img class="ph-only" data-s="portada" src="https://images.pexels.com/photos/2096840/pexels-photo-2096840.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" srcset="https://images.pexels.com/photos/2096840/pexels-photo-2096840.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/2096840/pexels-photo-2096840.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w" sizes="100vw" alt="Capuchino con arte latte sobre una mesa de madera" fetchpriority="high" decoding="async">
   <svg class="il-only" viewBox="0 0 800 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
       <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9EC3DE"/><stop offset="1" stop-color="#E6EEF3"/></linearGradient>
@@ -68,8 +71,9 @@ html[data-media="foto"] .top h1,html[data-media="foto"] .top .kind{color:#fff;te
   </svg>
   <div class="txt">
     <div>
-      <h1>Bruma</h1>
-      <p class="kind" data-es="Café de altura y pan de la casa" data-en="Highland coffee and house-baked bread">Café de altura y pan de la casa</p>
+      <img class="logo" data-s="logo" alt="" hidden>
+      <h1 data-s="nombre">Bruma</h1>
+      <p class="kind" id="eslogan">Café de altura y pan de la casa</p>
       <p class="mesa" id="mesa"></p>
     </div>
     <button class="lang" id="lang" type="button" aria-pressed="false">English</button>
@@ -78,18 +82,16 @@ html[data-media="foto"] .top h1,html[data-media="foto"] .top .kind{color:#fff;te
 
 <style>
 .special{display:flex;gap:16px;align-items:center;background:var(--mist);padding:18px max(5vw,16px)}
+.special>div{min-width:0;overflow-wrap:anywhere}
 .special b{display:block;font-family:"Young Serif",serif;font-weight:400;font-size:22px;color:var(--coffee)}
-.special .tag{background:var(--sky);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.special .tag{background:var(--sky);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;white-space:nowrap;flex:none}
 .special p{color:var(--mute);font-size:15px}
 nav.cats{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:none}
-nav.cats a{flex:none;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;text-decoration:none;color:var(--coffee);font-weight:600;border:1px solid var(--line)}
+nav.cats a{flex:none;max-width:min(80vw,420px);min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;text-decoration:none;color:var(--coffee);font-weight:600;border:1px solid var(--line)}
+nav.cats a span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav.cats a.on{background:var(--coffee);color:#fff;border-color:var(--coffee)}
 </style>
-<div class="special">
-  <img class="ph-only sp-ph" src="https://images.pexels.com/photos/33739660/pexels-photo-33739660.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" srcset="https://images.pexels.com/photos/33739660/pexels-photo-33739660.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/33739660/pexels-photo-33739660.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w" sizes="76px" alt="Pan de banano rebanado sobre tabla de madera" loading="lazy" decoding="async">
-  <span class="tag" data-es="Hoy" data-en="Today">Hoy</span>
-  <div><b data-es="Pan de banano recién horneado" data-en="Fresh-baked banana bread">Pan de banano recién horneado</b><p data-es="Sale del horno a las 8:00 y a las 15:00. Q18 la rebanada." data-en="Out of the oven at 8:00 and 15:00. Q18 a slice.">Sale del horno a las 8:00 y a las 15:00. Q18 la rebanada.</p></div>
-</div>
+<div class="special" id="especial"></div>
 <nav class="cats" id="cats" aria-label="Categorías del menú"></nav>
 
 <style>
@@ -107,73 +109,59 @@ main .cn{color:var(--mute);font-size:15px;margin:-2px 0 4px}
 footer{background:var(--coffee);color:#F4ECE2;padding:28px max(5vw,16px)}
 footer .in{max-width:900px;margin-inline:auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
 footer a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;background:#fff;color:var(--coffee);font-weight:700;text-decoration:none}
+footer .acts{display:flex;flex-wrap:wrap;gap:10px}
+#donde{opacity:.85}
 </style>
 <main id="menu"></main>
-<p class="note" style="max-width:900px;margin:0 auto;padding:0 max(5vw,16px) 30px" data-es="Menú de ejemplo para este demo. Precios en quetzales." data-en="Sample menu for this demo. Prices in quetzales.">Menú de ejemplo para este demo. Precios en quetzales.</p>
-<footer><div class="in"><span><span data-es="Abierto todos los días de 7:00 a 19:00" data-en="Open daily from 7:00 to 19:00">Abierto todos los días de 7:00 a 19:00</span><br><span class="ph-credit ph-only" data-es="Fotos de Pexels y Unsplash." data-en="Photos from Pexels and Unsplash.">Fotos de Pexels y Unsplash.</span></span><a href="#" data-demo-msg="En tu página, este botón abre WhatsApp con tu número." data-es="Escríbenos" data-en="Message us">Escríbenos</a></div></footer>
+<p class="note" style="max-width:900px;margin:0 auto;padding:0 max(5vw,16px) 30px" id="nota">Menú de ejemplo para este demo. Precios en quetzales.</p>
+<footer><div class="in"><span><span id="abierto">Abierto todos los días de 7:00 a 19:00</span><br><span id="donde"></span><span class="ph-credit ph-only" id="credito"><br>Fotos de Pexels y Unsplash.</span></span><span class="acts" id="pie-acts"></span></div></footer>
 
 <script src="demo.js"></script>
+<script src="datos/bruma.js"></script>
 <script>
 {
-  // [español, inglés, descripción, description, precio, foto]
-  const cats = [
-    {id:'cafe', es:'Café', en:'Coffee', items:[
-      ['Espresso','Espresso','Doble carga, grano de Huehuetenango','Double shot, Huehuetenango beans',16,'u:1579992357154-faf4bde95b3d'],
-      ['Americano','Americano','Espresso con agua caliente','Espresso with hot water',18,'u:1514432324607-a09d9b4aefdd'],
-      ['Cortado','Cortado','Espresso con un poco de leche texturizada','Espresso cut with a little steamed milk',20,'u:1485808191679-5f86510681a2'],
-      ['Capuchino','Cappuccino','Leche texturizada y espuma','Steamed milk and foam',24,'u:1534778101976-62847782c213'],
-      ['Latte','Latte','Con vainilla o caramelo por Q4 más','Add vanilla or caramel for Q4',26,'u:1512568400610-62da28bc8a13'],
-      ['Mocha','Mocha','Espresso, chocolate guatemalteco y leche','Espresso, Guatemalan chocolate and milk',28,'u:1542990253-0d0f5be5f0ed'],
-      ['Café filtrado V60','V60 pour over','Pregunta por el grano de la semana','Ask for this week’s beans',30,'u:1759259639356-7c6e74eed1ec']]},
-    {id:'frias', es:'Bebidas frías', en:'Cold drinks', items:[
-      ['Cold brew','Cold brew','Reposado 18 horas','Steeped for 18 hours',28,'u:1759259639356-6eee63241869'],
-      ['Latte frío','Iced latte','Espresso, leche fría y hielo','Espresso, cold milk and ice',28,'u:1461023058943-07fcbe16d735'],
-      ['Frappé de café','Coffee frappé','Con crema batida','With whipped cream',32,'u:1553787499-6f9133860278'],
-      ['Limonada con hierbabuena','Mint limeade','Limón recién exprimido','Freshly squeezed lime',20,'u:1507281549113-040fcfef650e'],
-      ['Licuado de fresa o banano','Strawberry or banana smoothie','Con leche o bebida de avena','With milk or oat milk',22,'u:1575159249868-df58bf5e09ec']]},
-    {id:'chocolate', es:'Chocolate y té', en:'Chocolate and tea', items:[
-      ['Chocolate caliente','Hot chocolate','Chocolate guatemalteco batido con leche','Guatemalan chocolate whisked with milk',22,'u:1762411245614-e0f145ba7183'],
-      ['Chai latte','Chai latte','Té negro con especias y leche','Spiced black tea with milk',26,'u:1608651057580-4a50b2fc2281'],
-      ['Té de la casa','House tea','Manzanilla, menta o té verde','Chamomile, mint or green tea',15]]},
-    {id:'pan', es:'Panadería', en:'Bakery', items:[
-      ['Pan de banano','Banana bread','La rebanada','Per slice',18,'p:33739660'],
-      ['Croissant de mantequilla','Butter croissant','Horneado cada mañana','Baked every morning',20,'u:1555507036-ab1f4038808a'],
-      ['Rol de canela','Cinnamon roll','Con glaseado de queso crema','With cream cheese glaze',22,'u:1783058890700-4aee307c36a9'],
-      ['Champurradas','Champurradas','Dos galletas tradicionales','Two traditional cookies',8]]},
-    {id:'desayunos', es:'Desayunos', en:'Breakfast', note:['Hasta las 12:00','Until 12:00'], items:[
-      ['Desayuno chapín','Guatemalan breakfast','Huevos, frijoles, plátano, crema, queso y tortillas','Eggs, beans, plantain, cream, cheese and tortillas',48,'u:1524182732116-a3ad2034503c'],
-      ['Tostadas con aguacate','Avocado toast','Pan de masa madre y huevo pochado','Sourdough and a poached egg',45,'u:1761027101486-d0403a229f88'],
-      ['Croissant con huevo y jamón','Egg and ham croissant','Huevo revuelto, jamón y queso','Scrambled egg, ham and cheese',38,'u:1550935770-d58cbf30c003'],
-      ['Pancakes','Pancakes','Con miel y fruta de temporada','With honey and seasonal fruit',42,'u:1554520735-0a6b8b6ce8b7'],
-      ['Bowl de yogurt','Yogurt bowl','Granola de la casa y frutos rojos','House granola and berries',35,'u:1501959915551-4e8d30928317']]},
-    {id:'sandwiches', es:'Sándwiches', en:'Sandwiches', note:['Desde las 11:00','From 11:00'], items:[
-      ['Panini caprese','Caprese panini','Tomate, mozzarella fresca y albahaca','Tomato, fresh mozzarella and basil',45,'u:1528736235302-52922df5c122'],
-      ['Club sándwich','Club sandwich','Pavo, tocino, lechuga y tomate en pan tostado','Turkey, bacon, lettuce and tomato on toast',52,'u:1540713434306-58505cf1b6fc'],
-      ['Pollo al pesto','Pesto chicken','En ciabatta, con tomate y arúgula','On ciabatta with tomato and arugula',48,'u:1655279562015-047c3da9a271']]},
-    {id:'postres', es:'Postres', en:'Desserts', items:[
-      ['Cheesecake de moras','Blueberry cheesecake','La porción','Per slice',30,'u:1533134242443-d4fd215305ad'],
-      ['Pastel de chocolate','Chocolate cake','Con ganache de chocolate oscuro','With dark chocolate ganache',28,'u:1700448293876-07dca826c161'],
-      ['Pastel de fresa','Strawberry cake','Bizcocho de vainilla con fresas y crema','Vanilla sponge with strawberries and cream',28,'u:1615735487485-e52b9af610c1']]},
-    {id:'extras', es:'Extras', en:'Add-ons', add:true, items:[
-      ['Leche de avena o almendra','Oat or almond milk','','',6],
-      ['Carga extra de espresso','Extra espresso shot','','',6],
-      ['Jarabe de vainilla, caramelo o avellana','Vanilla, caramel or hazelnut syrup','','',4]]}
-  ];
-  let lang = 'es';
+  const P = MaitrePlantillas.bruma;
+  const $ = id => document.getElementById(id);
+  const esc = Demo.esc;
+  let sitio = P.sitio, custom = false, lang = 'es';
   try { if (localStorage.getItem('bruma-lang') === 'en') lang = 'en'; } catch (e) {}
-  const nav = document.getElementById('cats');
-  const main = document.getElementById('menu');
-  const btn = document.getElementById('lang');
+  const nav = $('cats');
+  const main = $('menu');
+  const btn = $('lang');
+  const t = (es, en) => lang === 'en' && en ? en : es;
 
   const draw = () => {
+    const s = sitio;
     const en = lang === 'en';
-    nav.innerHTML = cats.map(c => `<a href="#${c.id}">${en ? c.en : c.es}</a>`).join('');
+    btn.hidden = custom || !s.ingles;
+    $('eslogan').textContent = t(s.eslogan, s.eslogan_en);
+    const platos = s.menu.flatMap(c => c.items);
+
+    const d = platos.find(i => i.destacado);
+    $('especial').hidden = !d;
+    if (d) $('especial').innerHTML = `${Demo.img(d.foto, 76, 76, '', 'sp-ph')}<span class="tag">${custom ? 'Recomendado' : t('Hoy', 'Today')}</span><div><b>${esc(t(d.nombre, d.en))}</b><p>${esc(t(d.desc, d.desc_en))}${d.desc ? '. ' : ''}${Demo.money(d.precio)}</p></div>`;
+
+    const cats = s.menu.filter(c => c.items.length);
+    nav.innerHTML = cats.map(c => `<a href="#${c.id}"><span>${esc(t(c.nombre, c.en))}</span></a>`).join('');
     main.innerHTML = cats.map(c => `
-      <section id="${c.id}"><h2>${en ? c.en : c.es}</h2>${c.note ? `<p class="cn">${en ? c.note[1] : c.note[0]}</p>` : ''}${c.items.map(i => {
-        const desc = en ? i[3] : i[2];
-        return `<div class="it">${i[5] ? Demo.img(i[5], 72, 72) : ''}<div class="t"><b>${en ? i[1] : i[0]}</b>${desc ? `<small>${desc}</small>` : ''}</div><span class="p">${c.add ? '+' : ''}${Demo.money(i[4])}</span></div>`;
+      <section id="${c.id}"><h2>${esc(t(c.nombre, c.en))}</h2>${c.nota ? `<p class="cn">${esc(t(c.nota, c.nota_en))}</p>` : ''}${c.items.map(i => {
+        const desc = t(i.desc, i.desc_en);
+        return `<div class="it">${Demo.img(i.foto, 72, 72)}<div class="t"><b>${esc(t(i.nombre, i.en))}</b>${desc ? `<small>${esc(desc)}</small>` : ''}</div><span class="p">${c.extras ? '+' : ''}${Demo.money(i.precio)}</span></div>`;
       }).join('')}</section>`).join('');
-    document.querySelectorAll('[data-es]').forEach(el => { el.textContent = en ? el.dataset.en : el.dataset.es; });
+
+    $('nota').textContent = custom ? 'Precios en quetzales.' : t('Menú de ejemplo para este demo. Precios en quetzales.', 'Sample menu for this demo. Prices in quetzales.');
+    const g = Demo.grupos(s.horario);
+    const h0 = s.horario[0];
+    $('abierto').textContent = g.length === 1 && !g[0].cerrado
+      ? (en ? `Open daily from ${Demo.hora(h0.a)} to ${Demo.hora(h0.z)}` : `Abierto todos los días de ${Demo.hora(h0.a)} a ${Demo.hora(h0.z)}`)
+      : g.map(x => `${x.dias}: ${x.horas}`).join('. ') + '.';
+    $('donde').textContent = en ? '' : [s.direccion, s.referencia].filter(Boolean).join('. ');
+    const wa = custom && s.whatsapp ? Demo.waHref(s.whatsapp, `Hola ${s.nombre}, quiero hacer una consulta.`) : '';
+    $('pie-acts').innerHTML = Demo.boton(t('Escríbenos', 'Message us'), wa, 'En tu página, este botón abre WhatsApp con tu número.', '') +
+      (custom && s.mapa ? Demo.boton('Cómo llegar', s.mapa, '', '') : '') +
+      Demo.redes(s).map(r => Demo.boton(r.nombre, r.href, '', '')).join('');
+    $('credito').hidden = !(!s.portada || platos.some(i => /^[up]:/.test(i.foto)));
+
     btn.textContent = en ? 'Español' : 'English';
     btn.setAttribute('aria-pressed', String(en));
     document.documentElement.lang = lang;
@@ -198,7 +186,7 @@ footer a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;b
 
   const mesa = () => {
     const m = location.hash.match(/^#mesa-(\d{1,3})$/);
-    const el = document.getElementById('mesa');
+    const el = $('mesa');
     if (m) { el.textContent = (lang === 'en' ? 'Table ' : 'Mesa ') + m[1]; el.classList.add('on'); }
     else el.classList.remove('on');
   };
@@ -209,7 +197,13 @@ footer a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;b
     draw();
   });
   addEventListener('hashchange', mesa);
-  draw();
+
+  Demo.iniciar(P, (s, c) => {
+    sitio = s;
+    custom = c;
+    if (c || !s.ingles) lang = 'es';
+    draw();
+  });
 }
 </script>
 </body>

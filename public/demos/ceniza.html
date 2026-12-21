@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="demo.css">
 <style>
 /* Ceniza: ceniza tibia, hueso y rojo brasa. Siempre oscuro, es la marca del local. */
-:root{color-scheme:dark;--ash:#33312F;--ash2:#3E3B38;--bone:#ECE5DA;--smoke:#B9B0A4;--ember:#C24A33;--line:#57524C}
+:root{color-scheme:dark;--ash:#33312F;--ash2:#3E3B38;--bone:#ECE5DA;--smoke:#B9B0A4;--ember:#C24A33;--line:#57524C;--hi:#F1D9C2;--deep:#1E1C1B}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--ash);color:var(--bone);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -31,19 +31,22 @@ p{margin:0}
 <div class="sv-bar"><span>Demo de Maître. Ceniza es un restaurante ficticio.</span><a href="../index.html#demos">Volver</a><a class="gold" href="../index.html#contacto">Quiero una así</a></div>
 
 <style>
-.hero{position:relative;min-height:min(78vh,720px);display:grid;align-items:end;background:#1E1C1B;overflow:hidden}
+.hero{position:relative;min-height:min(78vh,720px);display:grid;align-items:end;background:var(--deep);overflow:hidden}
 .hero svg{position:absolute;inset:0;width:100%;height:100%}
-.hero .txt{position:relative;padding:60px max(5vw,16px) clamp(36px,6vw,72px);width:100%;background:linear-gradient(rgba(30,28,27,0),rgba(30,28,27,.82) 45%)}
+.hero .txt{position:relative;padding:60px max(5vw,16px) clamp(36px,6vw,72px);width:100%;background:linear-gradient(transparent,color-mix(in srgb,var(--deep) 82%,transparent) 45%)}
 .hero .txt>*{max-width:1100px;margin-inline:auto}
-.hero h1{font-size:clamp(76px,15vw,150px);letter-spacing:.02em;text-shadow:0 2px 30px rgba(0,0,0,.6)}
-.hero .sub{font-size:clamp(18px,2.2vw,22px);color:#F1D9C2;margin:6px 0 26px}
+.hero h1{font-size:clamp(76px,15vw,150px);letter-spacing:.02em;text-shadow:0 2px 30px rgba(0,0,0,.6);overflow-wrap:anywhere}
+html[data-largo="medio"] .hero h1{font-size:clamp(56px,10.5vw,112px)}
+html[data-largo="largo"] .hero h1{font-size:clamp(42px,7.5vw,80px)}
+.hero .sub{font-size:clamp(18px,2.2vw,22px);color:var(--hi);margin:6px 0 26px}
+.hero .logo{display:block;max-height:88px;max-width:220px;width:auto;object-fit:contain;margin-bottom:14px}
 .hero .cta{display:flex;flex-wrap:wrap;gap:12px}
 .hero img.ph-only{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;filter:brightness(.62)}
 .hero .glow{animation:breathe 3.5s ease-in-out infinite alternate}
 @keyframes breathe{from{opacity:.75}to{opacity:1}}
 </style>
 <section class="hero" id="top">
-  <img class="ph-only" src="https://images.pexels.com/photos/36734932/pexels-photo-36734932.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" srcset="https://images.pexels.com/photos/36734932/pexels-photo-36734932.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/36734932/pexels-photo-36734932.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w" sizes="100vw" alt="Tomahawk dorándose sobre la parrilla, entre humo" fetchpriority="high" decoding="async">
+  <img class="ph-only" data-s="portada" src="https://images.pexels.com/photos/36734932/pexels-photo-36734932.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" srcset="https://images.pexels.com/photos/36734932/pexels-photo-36734932.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/36734932/pexels-photo-36734932.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w" sizes="100vw" alt="Tomahawk dorándose sobre la parrilla, entre humo" fetchpriority="high" decoding="async">
   <svg class="il-only" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
       <radialGradient id="g1" cx="50%" cy="100%" r="75%"><stop offset="0" stop-color="#FF9A3C"/><stop offset=".35" stop-color="#C2391F"/><stop offset=".75" stop-color="#3A1610"/><stop offset="1" stop-color="#1E1C1B"/></radialGradient>
@@ -74,8 +77,9 @@ p{margin:0}
     </g>
   </svg>
   <div class="txt">
-    <h1>Ceniza</h1>
-    <p class="sub">Asador a la leña en zona 10. Cortes madurados y vinos de Argentina, Chile y España.</p>
+    <img class="logo" data-s="logo" alt="" hidden>
+    <h1 data-s="nombre">Ceniza</h1>
+    <p class="sub" data-s="eslogan">Asador a la leña en zona 10. Cortes madurados y vinos de Argentina, Chile y España.</p>
     <div class="cta"><a class="btn fire" href="#reservar">Reservar mesa</a><a class="btn" href="#carta">Ver la carta</a></div>
   </div>
 </section>
@@ -83,16 +87,16 @@ p{margin:0}
 <style>
 #casa .lede{color:var(--smoke);margin-top:10px;max-width:52ch}
 .dishes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,22px);margin-top:28px}
-.dish img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#2A2826}
+.dish img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:var(--ash2)}
 .dish h3{font-size:28px;margin-top:14px}
 .dish p{color:var(--smoke);font-size:15px;margin-top:4px}
-.dish .p{color:#F1D9C2;font-weight:600;font-size:16px;margin-top:6px}
+.dish .p{color:var(--hi);font-weight:600;font-size:16px;margin-top:6px}
 @media(max-width:860px){.dishes{grid-template-columns:repeat(2,minmax(0,1fr))}.dish h3{font-size:24px}}
 </style>
 <section id="casa" class="band">
   <div class="wrap">
     <h2>De la casa</h2>
-    <p class="lede">Lo que más se pide en Ceniza, recién salido de la parrilla.</p>
+    <p class="lede" id="casa-lede">Lo que más se pide en Ceniza, recién salido de la parrilla.</p>
     <div class="dishes" id="dishes"></div>
   </div>
 </section>
@@ -102,9 +106,10 @@ p{margin:0}
 #carta .cols{columns:2;column-gap:clamp(28px,5vw,72px);margin-top:28px}
 .sec{break-inside:avoid;margin-bottom:30px;scroll-margin-top:84px}
 #carta nav.cats{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;margin:24px calc(-1 * max(5vw,16px)) 0;padding:10px max(5vw,16px);background:var(--ash);border-bottom:1px solid var(--line);scrollbar-width:none}
-#carta nav.cats a{flex:none;min-height:42px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid var(--line);border-radius:2px;color:var(--bone);text-decoration:none;font-size:15px}
+#carta nav.cats a{flex:none;max-width:min(80vw,420px);min-height:42px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid var(--line);border-radius:2px;color:var(--bone);text-decoration:none;font-size:15px}
+#carta nav.cats a span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #carta nav.cats a.on{background:var(--bone);color:var(--ash);border-color:var(--bone)}
-.sec h3{font-size:32px;color:#F1D9C2;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
+.sec h3{font-size:32px;color:var(--hi);border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
 .item{padding:12px 0}
 .item .row{display:flex;align-items:baseline;gap:10px}
 .item b{font-weight:600}
@@ -116,7 +121,7 @@ p{margin:0}
 <section id="carta" class="band">
   <div class="wrap">
     <h2>La carta</h2>
-    <p style="color:var(--smoke);margin-top:10px">Precios en quetzales, propina no incluida. Carta de ejemplo para este demo.</p>
+    <p style="color:var(--smoke);margin-top:10px" id="carta-nota">Precios en quetzales, propina no incluida. Carta de ejemplo para este demo.</p>
     <nav class="cats" id="cats" aria-label="Secciones de la carta"></nav>
     <div class="cols" id="menu"></div>
   </div>
@@ -128,16 +133,17 @@ p{margin:0}
 .gal .big{grid-row:span 2}
 .gal img{display:block;width:100%;height:100%;object-fit:cover}
 .gal .big img{object-position:50% 55%}
-.gal figcaption{position:absolute;left:18px;right:18px;bottom:16px;color:#F1D9C2;font-size:15px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
-@media(max-width:720px){.gal{grid-template-columns:1fr 1fr;grid-auto-rows:clamp(120px,38vw,190px)}.gal .big{grid-column:1/-1}}
+.gal figcaption{position:absolute;left:18px;right:18px;bottom:16px;color:var(--hi);font-size:15px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.gal[data-n="1"]{grid-template-columns:1fr;grid-auto-rows:clamp(220px,40vw,440px)}
+.gal[data-n="2"]{grid-template-columns:1fr 1fr;grid-auto-rows:clamp(200px,30vw,360px)}
+.gal[data-n="3"]{grid-template-columns:2fr 1fr}
+.gal[data-n="1"] .big,.gal[data-n="2"] .big{grid-row:auto}
+.gal[data-n="4"] figure:last-child{grid-column:span 2}
+@media(max-width:720px){.gal{grid-template-columns:1fr 1fr;grid-auto-rows:clamp(120px,38vw,190px)}.gal .big{grid-column:1/-1;grid-row:auto}
+  .gal[data-n="1"],.gal[data-n="2"],.gal[data-n="3"]{grid-template-columns:1fr 1fr}
+  .gal[data-n="2"] figure:last-child,.gal[data-n="4"] figure:last-child{grid-column:1/-1}}
 </style>
-<section class="gal ph-only" aria-label="Fotos del lugar">
-  <figure class="big"><img src="https://images.pexels.com/photos/36683008/pexels-photo-36683008.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" srcset="https://images.pexels.com/photos/36683008/pexels-photo-36683008.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/36683008/pexels-photo-36683008.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w" sizes="(max-width:720px) 100vw, 50vw" alt="Corte recién salido de la parrilla, servido en tabla de madera" loading="lazy" decoding="async"><figcaption>Cada corte llega a la mesa en tabla de madera, listo para compartir.</figcaption></figure>
-  <figure><img src="https://images.unsplash.com/photo-1625300105749-77d295c0f278?auto=format&amp;fit=crop&amp;w=400&amp;h=300&amp;q=70" srcset="https://images.unsplash.com/photo-1625300105749-77d295c0f278?auto=format&amp;fit=crop&amp;w=400&amp;h=300&amp;q=70 1x, https://images.unsplash.com/photo-1625300105749-77d295c0f278?auto=format&amp;fit=crop&amp;w=800&amp;h=600&amp;q=70 2x" width="400" height="300" alt="Fuego de leña de encino en la parrilla" loading="lazy" decoding="async"></figure>
-  <figure><img src="https://images.unsplash.com/photo-1765021097487-6da56c1ce412?auto=format&amp;fit=crop&amp;w=400&amp;h=300&amp;q=70" srcset="https://images.unsplash.com/photo-1765021097487-6da56c1ce412?auto=format&amp;fit=crop&amp;w=400&amp;h=300&amp;q=70 1x, https://images.unsplash.com/photo-1765021097487-6da56c1ce412?auto=format&amp;fit=crop&amp;w=800&amp;h=600&amp;q=70 2x" width="400" height="300" alt="Salón con luz cálida y mesas de madera" loading="lazy" decoding="async"></figure>
-  <figure><img src="https://images.unsplash.com/photo-1553361371-9b22f78e8b1d?auto=format&amp;fit=crop&amp;w=400&amp;h=300&amp;q=70" srcset="https://images.unsplash.com/photo-1553361371-9b22f78e8b1d?auto=format&amp;fit=crop&amp;w=400&amp;h=300&amp;q=70 1x, https://images.unsplash.com/photo-1553361371-9b22f78e8b1d?auto=format&amp;fit=crop&amp;w=800&amp;h=600&amp;q=70 2x" width="400" height="300" alt="Copa de vino tinto servida en la mesa" loading="lazy" decoding="async"></figure>
-  <figure><img src="https://images.unsplash.com/photo-1644704265419-96ddaf628e71?auto=format&amp;fit=crop&amp;w=400&amp;h=300&amp;q=70" srcset="https://images.unsplash.com/photo-1644704265419-96ddaf628e71?auto=format&amp;fit=crop&amp;w=400&amp;h=300&amp;q=70 1x, https://images.unsplash.com/photo-1644704265419-96ddaf628e71?auto=format&amp;fit=crop&amp;w=800&amp;h=600&amp;q=70 2x" width="400" height="300" alt="Corte con vegetales y una copa de vino" loading="lazy" decoding="async"></figure>
-</section>
+<section class="gal ph-only" id="gal" aria-label="Fotos del lugar"></section>
 
 <style>
 #reservar{background:var(--ash2)}
@@ -173,7 +179,7 @@ form .btn{grid-column:1/-1;justify-self:start}
 #visita .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px);margin-top:30px}
 .hours{list-style:none;padding:0;margin:0}
 .hours li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.hours li.today{color:#F1D9C2;font-weight:600}
+.hours li.today{color:var(--hi);font-weight:600}
 .addr p{color:var(--smoke);margin:8px 0 22px}
 .addr .btns{display:flex;flex-wrap:wrap;gap:12px}
 footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--smoke);font-size:14px}
@@ -183,138 +189,130 @@ footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--s
   <div class="wrap">
     <h2>Horario y ubicación</h2>
     <div class="grid">
-      <ul class="hours" id="hours">
-        <li data-d="1"><span>Lunes</span><span>Cerrado</span></li>
-        <li data-d="2"><span>Martes a jueves</span><span>13:00 a 22:30</span></li>
-        <li data-d="5"><span>Viernes y sábado</span><span>13:00 a 23:30</span></li>
-        <li data-d="0"><span>Domingo</span><span>12:00 a 17:00</span></li>
-      </ul>
+      <ul class="hours" id="hours"></ul>
       <div class="addr">
-        <h3 style="font-size:30px">Zona 10, Ciudad de Guatemala</h3>
-        <p>Parqueo con valet. Dirección de ejemplo para este demo.</p>
-        <div class="btns">
-          <a class="btn" href="#" data-demo-msg="En tu página, este botón abre tu ubicación en Google Maps o Waze.">Cómo llegar</a>
-          <a class="btn" href="#" data-demo-msg="En tu página, este botón abre WhatsApp con tu número.">Escribir por WhatsApp</a>
-        </div>
+        <h3 style="font-size:30px" id="dir">Zona 10, Ciudad de Guatemala</h3>
+        <p id="ref">Parqueo con valet. Dirección de ejemplo para este demo.</p>
+        <div class="btns" id="btns"></div>
       </div>
     </div>
   </div>
 </section>
-<footer>Ceniza, asador. Restaurante ficticio creado como demo por Maître. <span class="ph-credit ph-only">Fotos de <a href="https://www.pexels.com" rel="noopener">Pexels</a> y <a href="https://unsplash.com" rel="noopener">Unsplash</a>.</span></footer>
+<footer><span id="pie">Ceniza, asador. Restaurante ficticio creado como demo por Maître.</span> <span class="ph-credit ph-only" id="credito">Fotos de <a href="https://www.pexels.com" rel="noopener">Pexels</a> y <a href="https://unsplash.com" rel="noopener">Unsplash</a>.</span></footer>
 
 <script src="demo.js"></script>
+<script src="datos/ceniza.js"></script>
 <script>
 {
-  const casa = [
-    ['Rib eye madurado','28 días de maduración, a la leña de encino',385,'u:1546964124-0cce460f38ef'],
-    ['Picaña','Con su capa de grasa y sal de grano',265,'u:1625937329935-287441889bce'],
-    ['Chorizo artesanal','Hecho en casa, con chimichurri',75,'u:1750461325721-4dea035dc0e1'],
-    ['Volcán de chocolate','Con helado de vainilla',55,'u:1762631934868-745b3258d7f9']
-  ];
-  document.getElementById('dishes').innerHTML = casa.map(d => `
-    <article class="dish">${Demo.img(d[3], 300, 375)}<h3>${d[0]}</h3><p>${d[1]}</p><p class="p">${Demo.money(d[2])}</p></article>`).join('');
+  const P = MaitrePlantillas.ceniza;
+  const $ = id => document.getElementById(id);
+  const esc = Demo.esc;
+  let horario = P.sitio.horario;
 
-  const menu = [
-    {id:'empezar', t:'Para empezar', items:[
-      ['Chorizo artesanal','Con chimichurri de la casa',75],
-      ['Provoleta','Queso provolone a la parrilla con orégano',85],
-      ['Empanadas de res, 2','Carne cortada a cuchillo, en horno de leña',70],
-      ['Mollejas a la parrilla','Con limón y sal de grano',110],
-      ['Tuétano asado','Con pan tostado y sal de mar',95],
-      ['Guacamol de la casa','Con tortillas tostadas',55]]},
-    {id:'cortes', t:'Cortes', items:[
-      ['Rib eye, 16 oz','Madurado 28 días, a la leña de encino',385],
-      ['Picaña, 12 oz','Con su capa de grasa, sal de grano',265],
-      ['Filete, 10 oz','El corte más suave, término sugerido medio',320],
-      ['New York, 14 oz','Firme, con borde de grasa crujiente',335],
-      ['Entraña, 12 oz','Jugosa y con mucho sabor',245],
-      ['Churrasco, 12 oz','Con chirmol y frijoles volteados',195],
-      ['Tomahawk, 32 oz','Para compartir entre dos',690]]},
-    {id:'parrilla', t:'De la parrilla', items:[
-      ['Medio pollo a la leña','Marinado en achiote y naranja agria',145],
-      ['Costillas de cerdo','Glaseadas con la salsa de la casa',185],
-      ['Salmón a la parrilla','Con mantequilla de hierbas y limón',210],
-      ['Portobello a la parrilla','Relleno de queso y chimichurri, sin carne',115]]},
-    {id:'guarniciones', t:'Guarniciones', items:[
-      ['Papa al rescoldo','Cocida entre las brasas, con mantequilla',35],
-      ['Elote asado','Con mantequilla de chile guaque',35],
-      ['Papas fritas de la casa','Con sal de romero',35],
-      ['Puré de papa con trufa','Con aceite de trufa negra',45],
-      ['Vegetales a la leña','Zucchini, cebolla y chile pimiento',40],
-      ['Ensalada verde','Lechugas, pepino y vinagreta de limón',40]]},
-    {id:'postres', t:'Postres', items:[
-      ['Volcán de chocolate','Con helado de vainilla',55],
-      ['Flan de la casa','Con dulce de leche',45],
-      ['Panqueques con dulce de leche','Flambeados en la mesa',50],
-      ['Helado artesanal','Dos bolas: vainilla, chocolate o maracuyá',35]]},
-    {id:'bebidas', t:'Bebidas', items:[
-      ['Limonada con hierbabuena','Natural, recién hecha',25],
-      ['Rosa de Jamaica','Natural, poco dulce',22],
-      ['Agua mineral','Con o sin gas',18],
-      ['Cerveza artesanal','Pregunte por la de temporada',45]]},
-    {id:'cocteles', t:'Cócteles', items:[
-      ['Old fashioned de la casa','Ron añejo guatemalteco, amargo y naranja',75],
-      ['Negroni','Gin, vermut rojo y Campari',70],
-      ['Mojito','Ron blanco, hierbabuena y limón',60]]},
-    {id:'vinos', t:'Vinos', items:[
-      ['Malbec, Mendoza','Copa Q65',340],
-      ['Cabernet Sauvignon, Valle Central','Copa Q60',310],
-      ['Carménère, Colchagua','Copa Q60',320],
-      ['Pinot Noir, Casablanca','Solo botella',395],
-      ['Tempranillo, Rioja','Solo botella',420],
-      ['Sauvignon Blanc, Casablanca','Copa Q55',290],
-      ['Rosado, Navarra','Copa Q55',280],
-      ['Espumante brut, Mendoza','Solo botella',360]]}
-  ];
-  document.getElementById('cats').innerHTML = menu.map(s => `<a href="#${s.id}">${s.t}</a>`).join('');
-  document.getElementById('menu').innerHTML = menu.map(s => `
-    <div class="sec" id="${s.id}"><h3>${s.t}</h3>${s.items.map(i => `
-      <div class="item"><div class="row"><b>${i[0]}</b><span class="dots"></span><span class="p">${s.id==='vinos'?'Botella ':''}${Demo.money(i[2])}</span></div><small>${i[1]}</small></div>`).join('')}</div>`).join('');
-
-  // La sección que se está viendo queda marcada en la barra de la carta.
-  const links = [...document.querySelectorAll('#cats a')];
-  const seen = new Set();
-  let lockUntil = 0;
-  document.getElementById('cats').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; lockUntil = Date.now() + 1200; links.forEach(l => l.classList.toggle('on', l === a)); });
-  const io = new IntersectionObserver(es => {
-    es.forEach(e => e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id));
-    if (Date.now() < lockUntil) return;
-    const first = menu.find(s => seen.has(s.id));
-    if (!first) return;
-    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + first.id));
-    Demo.keepVisible(document.getElementById('cats'), links.find(a => a.classList.contains('on')));
-  }, {rootMargin: '-90px 0px -55% 0px'});
-  document.querySelectorAll('#menu .sec').forEach(sec => io.observe(sec));
-
-  const hora = document.getElementById('r-hora');
-  const horas = [];
-  for (let h = 13; h <= 22; h++) { horas.push(`${h}:00`); if (h < 22) horas.push(`${h}:30`); }
-  hora.innerHTML = horas.map(h => `<option${h==='20:00'?' selected':''}>${h}</option>`).join('');
-  const pers = document.getElementById('r-pers');
+  const hora = $('r-hora');
+  const pers = $('r-pers');
   pers.innerHTML = Array.from({length:12}, (_, i) => `<option value="${i+1}"${i===1?' selected':''}>${i+1} ${i===0?'persona':'personas'}</option>`).join('');
-
   const pad = n => String(n).padStart(2, '0');
   const now = new Date();
-  const fecha = document.getElementById('r-fecha');
+  const fecha = $('r-fecha');
   fecha.min = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
 
-  const day = now.getDay();
-  const which = day === 1 ? '1' : day === 0 ? '0' : (day === 5 || day === 6) ? '5' : '2';
-  document.querySelector(`#hours li[data-d="${which}"]`)?.classList.add('today');
+  // Las horas para reservar salen del horario: desde que abre hasta una hora antes de cerrar.
+  const aMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const cierre = d => { const a = aMin(d.a); let z = aMin(d.z); if (z <= a) z += 1440; return z; };
+  const deMin = m => `${Math.floor(m / 60) % 24}:${pad(m % 60)}`;
+  const llenarHoras = () => {
+    const abiertos = horario.filter(d => !d.c);
+    if (!abiertos.length) { hora.innerHTML = ''; return; }
+    const ini = Math.ceil(Math.min(...abiertos.map(d => aMin(d.a))) / 30) * 30;
+    const fin = Math.min(Math.max(...abiertos.map(cierre)) - 60, 1410);
+    const hs = [];
+    for (let m = ini; m <= Math.max(ini, fin); m += 30) hs.push(deMin(m));
+    const antes = hora.value;
+    const sel = hs.includes(antes) ? antes : hs.includes('20:00') ? '20:00' : hs[Math.floor(hs.length * 0.6)];
+    hora.innerHTML = hs.map(h => `<option${h === sel ? ' selected' : ''}>${h}</option>`).join('');
+  };
 
-  document.getElementById('res-form').addEventListener('submit', e => {
+  // La sección que se está viendo queda marcada en la barra de la carta.
+  let io, lockUntil = 0;
+  $('cats').addEventListener('click', e => {
+    const a = e.target.closest('a'); if (!a) return;
+    lockUntil = Date.now() + 1200;
+    $('cats').querySelectorAll('a').forEach(l => l.classList.toggle('on', l === a));
+  });
+  const vigilar = cats => {
+    if (io) io.disconnect();
+    const links = [...$('cats').querySelectorAll('a')];
+    const seen = new Set();
+    io = new IntersectionObserver(es => {
+      es.forEach(e => e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id));
+      if (Date.now() < lockUntil) return;
+      const first = cats.find(c => seen.has(c.id));
+      if (!first) return;
+      links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + first.id));
+      Demo.keepVisible($('cats'), links.find(a => a.classList.contains('on')));
+    }, {rootMargin: '-90px 0px -55% 0px'});
+    $('menu').querySelectorAll('.sec').forEach(sec => io.observe(sec));
+  };
+
+  const pintar = (s, custom) => {
+    horario = s.horario;
+    const platos = s.menu.flatMap(c => c.items);
+
+    const dest = platos.filter(i => i.destacado && i.foto).slice(0, 4);
+    $('casa').hidden = !dest.length;
+    $('casa-lede').textContent = custom ? `Lo que más se pide en ${s.nombre}.` : 'Lo que más se pide en Ceniza, recién salido de la parrilla.';
+    $('dishes').innerHTML = dest.map(d => `
+      <article class="dish">${Demo.img(d.foto, 300, 375, d.nombre)}<h3>${esc(d.nombre)}</h3>${d.desc ? `<p>${esc(d.desc)}</p>` : ''}<p class="p">${Demo.money(d.precio)}</p></article>`).join('');
+
+    $('carta-nota').textContent = 'Precios en quetzales, propina no incluida.' + (custom ? '' : ' Carta de ejemplo para este demo.');
+    const cats = s.menu.filter(c => c.items.length);
+    $('cats').innerHTML = cats.map(c => `<a href="#${c.id}"><span>${esc(c.nombre)}</span></a>`).join('');
+    $('menu').innerHTML = cats.map(c => `
+      <div class="sec" id="${c.id}"><h3>${esc(c.nombre)}</h3>${c.items.map(i => `
+        <div class="item"><div class="row"><b>${esc(i.nombre)}</b><span class="dots"></span><span class="p">${esc(c.prefijo)}${Demo.money(i.precio)}</span></div>${i.desc ? `<small>${esc(i.desc)}</small>` : ''}</div>`).join('')}</div>`).join('');
+    vigilar(cats);
+
+    const gal = (s.galeria || []).slice(0, 5);
+    $('gal').hidden = !gal.length;
+    $('gal').dataset.n = gal.length;
+    $('gal').innerHTML = gal.map((g, i) => `<figure${i === 0 ? ' class="big"' : ''}>${i === 0 ? Demo.img(g.foto, 1000, 750, g.alt) : Demo.img(g.foto, 400, 300, g.alt)}${g.texto ? `<figcaption>${esc(g.texto)}</figcaption>` : ''}</figure>`).join('');
+
+    llenarHoras();
+    const hoy = Demo.hoy();
+    $('hours').innerHTML = Demo.grupos(s.horario).map(g => `<li${hoy >= g.ini && hoy <= g.fin ? ' class="today"' : ''}><span>${g.dias}</span><span>${g.horas}</span></li>`).join('');
+    $('dir').textContent = s.direccion;
+    $('ref').textContent = s.referencia;
+    $('ref').hidden = !s.referencia;
+    const wa = custom && s.whatsapp ? Demo.waHref(s.whatsapp, `Hola ${s.nombre}, quiero hacer una consulta.`) : '';
+    $('btns').innerHTML = Demo.boton('Cómo llegar', custom && s.mapa, 'En tu página, este botón abre tu ubicación en Google Maps o Waze.') +
+      Demo.boton('Escribir por WhatsApp', wa, 'En tu página, este botón abre WhatsApp con tu número.') +
+      Demo.redes(s).map(r => Demo.boton(r.nombre, r.href, '')).join('');
+
+    $('pie').textContent = custom ? `${s.nombre}. Página hecha con Maître.` : 'Ceniza, asador. Restaurante ficticio creado como demo por Maître.';
+    const stock = !s.portada || platos.some(i => /^[up]:/.test(i.foto)) || gal.some(g => /^[up]:/.test(g.foto));
+    $('credito').hidden = !stock;
+  };
+
+  const plural = d => /o$/.test(d) ? d + 's' : d;
+  $('res-form').addEventListener('submit', e => {
     e.preventDefault();
-    const nombre = document.getElementById('r-nombre').value.trim();
+    const nombre = $('r-nombre').value.trim();
     if (!fecha.value) { Demo.toast('Elige la fecha de tu reserva.'); fecha.focus(); return; }
-    if (!nombre) { Demo.toast('Escribe tu nombre para la reserva.'); document.getElementById('r-nombre').focus(); return; }
+    if (!nombre) { Demo.toast('Escribe tu nombre para la reserva.'); $('r-nombre').focus(); return; }
     const [y, m, d] = fecha.value.split('-').map(Number);
     const f = new Date(y, m - 1, d);
-    if (f.getDay() === 1) { Demo.toast('Los lunes estamos cerrados. Elige otro día.'); fecha.focus(); return; }
+    const dia = horario[(f.getDay() + 6) % 7];
+    if (dia.c) { Demo.toast(`Los ${plural(Demo.dia((f.getDay() + 6) % 7))} estamos cerrados. Elige otro día.`); fecha.focus(); return; }
+    const t = aMin(hora.value);
+    if (t < aMin(dia.a) || t > cierre(dia) - 60) { Demo.toast(`Ese día atendemos de ${Demo.hora(dia.a)} a ${Demo.hora(dia.z)}. Elige otra hora.`); hora.focus(); return; }
     const larga = f.toLocaleDateString('es-GT', {weekday:'long', day:'numeric', month:'long'});
-    const nota = document.getElementById('r-nota').value.trim();
-    const txt = `Hola, quiero reservar en Ceniza.\nNombre: ${nombre}\nFecha: ${larga}\nHora: ${hora.value}\nPersonas: ${pers.value}` + (nota ? `\nNota: ${nota}` : '');
+    const nota = $('r-nota').value.trim();
+    const txt = `Hola, quiero reservar en ${Demo.sitio.nombre}.\nNombre: ${nombre}\nFecha: ${larga}\nHora: ${hora.value}\nPersonas: ${pers.value}` + (nota ? `\nNota: ${nota}` : '');
     Demo.whatsapp(txt);
   });
+
+  Demo.iniciar(P, pintar);
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

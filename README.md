@@ -21,7 +21,8 @@ npm run build    # genera la versión final en la carpeta dist
 - `src/components/ui/`: componentes de shadcn/ui (Button, Card, Badge, Tabs, Accordion, Table, Sheet, Input, Textarea, Label, Separator, Sonner).
 - `src/components/`: las secciones de la página (encabezado, hero con demos, beneficios, planes, proceso, preguntas, contacto y pie).
 - `src/data.ts`: el contenido.
-- `public/demos/`: los demos de restaurantes (Ceniza, Bruma, Chispa y Asta). Son HTML independientes y se copian tal cual.
+- `public/demos/`: los demos de restaurantes (Ceniza, Bruma, Chispa y Asta). Son HTML independientes y se copian tal cual. Ceniza, Bruma y Chispa son además plantillas: su contenido (menú, horario, colores, fotos) está en `public/demos/datos/` y el armador lo reemplaza con el de cada restaurante.
+- `armar/` y `src/armar/`: **Arma tu página**, el armador donde un restaurante elige estilo y colores, escribe su menú, contacto y horario, busca su dominio y le manda la página a Maître por WhatsApp. Ve los cambios en vivo en un iPhone.
 - `public/propuestas/`: propuestas hechas para un restaurante en particular, como `gastro-pub/`. No se enlazan desde la página principal y tienen `noindex`, así que solo las ve quien recibe el link: `https://SU-USUARIO.github.io/NOMBRE-DEL-REPO/propuestas/gastro-pub/`.
 - `components.json`: configuración de shadcn, para agregar más componentes con `npx shadcn@latest add nombre`.
 
@@ -43,3 +44,12 @@ La página queda en `https://SU-USUARIO.github.io/NOMBRE-DEL-REPO/`. Después pu
 
 - `src/components/magicui/`: componentes de [Magic UI](https://magicui.design) (licencia MIT) adaptados: el iPhone del inicio, la animación del título y la entrada suave de la imagen. Usan la librería `motion`, y respetan la opción de reducir movimiento del teléfono.
 - Las fotos vienen de Unsplash y se recortan a la medida con su CDN (`src/components/photo.tsx`). Para cambiar una foto, cambie su id (la parte después de `photo-` en la dirección de la imagen) en `src/components/hero.tsx`, `src/components/features.tsx` o en `extras` de `src/data.ts`.
+
+## Arma tu página
+
+Está en `https://SU-USUARIO.github.io/NOMBRE-DEL-REPO/armar/`. Hoy funciona sin servidor:
+
+- **Lo que arma cada restaurante se guarda en su propio celular o computadora** (almacenamiento del navegador). En **Mis páginas** puede volver a abrirla, verla o borrarla. Si borra los datos del navegador, se pierde.
+- **Enlace para compartir**: la página viaja completa dentro del enlace (comprimida), así usted la abre tal como la armaron. Las fotos que suben no caben en el enlace; esas se mandan aparte por WhatsApp.
+- **Dominios**: los `.com` se revisan en vivo con el registro oficial (RDAP de Verisign). Los `.gt` y `.com.gt` no se pueden consultar desde otra página, así que el botón abre el resultado en el registro de Guatemala (www.gt). Los precios del `.gt` están en `src/armar/dominios.ts`.
+- **Siguiente paso**: para que cada restaurante tenga una cuenta con correo y contraseña y vea su página en cualquier dispositivo, hace falta una base de datos (por ejemplo, un proyecto gratuito de Supabase). Para revisar los `.gt` sin salir de la página, una función pequeña en un servidor (por ejemplo, Cloudflare Workers).

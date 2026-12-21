@@ -33,10 +33,12 @@ export interface IphoneProps extends HTMLAttributes<HTMLDivElement> {
   screen?: ReactNode
   /** Ref del recuadro de la pantalla, para medir su ancho. */
   screenRef?: Ref<HTMLDivElement>
+  /** Deja tocar y desplazar lo que se muestra en la pantalla. */
+  interactive?: boolean
   tone?: keyof typeof tones
 }
 
-export function Iphone({ src, videoSrc, screen, screenRef, tone = "light", className, style, ...props }: IphoneProps) {
+export function Iphone({ src, videoSrc, screen, screenRef, interactive = false, tone = "light", className, style, ...props }: IphoneProps) {
   const uid = useId().replace(/:/g, "")
   const maskId = `screenPunch-${uid}`
   const c = tones[tone]
@@ -57,7 +59,7 @@ export function Iphone({ src, videoSrc, screen, screenRef, tone = "light", class
       {...props}
     >
       {hasMedia && (
-        <div ref={screenRef} className="pointer-events-none absolute z-0 overflow-hidden" style={{ ...screenBox, background: "#000" }}>
+        <div ref={screenRef} className={cn("absolute z-0 overflow-hidden", !interactive && "pointer-events-none")} style={{ ...screenBox, background: "#000" }}>
           {videoSrc ? (
             <video className="block size-full object-cover" src={videoSrc} autoPlay loop muted playsInline preload="metadata" />
           ) : src ? (

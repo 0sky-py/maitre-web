@@ -9,11 +9,12 @@ const links = [
   { href: "#beneficios", label: "Beneficios" },
   { href: "#planes", label: "Planes" },
   { href: "#preguntas", label: "Preguntas" },
+  { href: "armar/", label: "Armar mi página" },
 ]
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, href = "#inicio" }: { className?: string; href?: string }) {
   return (
-    <a href="#inicio" className={cn("flex items-center gap-2 font-semibold tracking-tight", className)} aria-label="Maître, inicio">
+    <a href={href} className={cn("flex items-center gap-2 font-semibold tracking-tight", className)} aria-label="Maître, inicio">
       <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
         <svg viewBox="0 0 32 32" className="size-5" aria-hidden="true">
           <path d="M5 22h22" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />

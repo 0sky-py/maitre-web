@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="demo.css">
 <style>
 /* Chispa: mostaza, kétchup y pan tostado. Siempre claro, es la marca del local. */
-:root{color-scheme:light;--mustard:#F4B400;--ketchup:#D7261E;--ink:#2B1406;--bun:#E08E2B;--paper:#FFFBF0;--line:#EAD9B5;--mute:#6B5236}
+:root{color-scheme:light;--mustard:#F4B400;--ketchup:#D7261E;--ink:#2B1406;--bun:#E08E2B;--paper:#FFFBF0;--line:#EAD9B5;--mute:#6B5236;--soft:#F6DFA8;--sel:#FFF4D6}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
@@ -29,24 +29,28 @@ button{font-family:Figtree,sans-serif}
 <style>
 .hero{background:var(--mustard);padding:clamp(24px,4vw,48px) max(5vw,16px) 0;overflow:hidden}
 .hero .in{max-width:1100px;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:end}
-.hero h1{font-size:clamp(72px,13vw,140px);color:var(--ketchup);text-shadow:4px 4px 0 var(--ink)}
+.hero h1{font-size:clamp(72px,13vw,140px);color:var(--ketchup);text-shadow:4px 4px 0 var(--ink);overflow-wrap:anywhere}
+html[data-largo="medio"] .hero h1{font-size:clamp(52px,9vw,96px)}
+html[data-largo="largo"] .hero h1{font-size:clamp(38px,6.5vw,64px)}
 .hero .sub{font-weight:700;font-size:clamp(18px,2.4vw,24px);margin:8px 0 22px;max-width:24ch}
 .hero .go{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;text-decoration:none;margin-bottom:clamp(24px,4vw,48px)}
 .hero svg{width:100%;max-width:520px;justify-self:center;display:block;margin-bottom:-8px}
 .hero img.ph-only{width:100%;max-width:520px;justify-self:center;aspect-ratio:3/2;object-fit:cover;border:3px solid var(--ink);border-radius:20px;box-shadow:8px 8px 0 var(--ink);margin-bottom:clamp(24px,4vw,48px)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .chips span{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
+.hero .logo{display:block;max-height:80px;max-width:200px;width:auto;object-fit:contain;margin-bottom:10px}
 @media(max-width:720px){.hero .in{grid-template-columns:1fr}.hero svg{max-width:340px}}
 </style>
 <section class="hero">
   <div class="in">
     <div>
-      <h1>Chispa</h1>
-      <p class="sub">Hamburguesas a la plancha, papas recién cortadas.</p>
-      <div class="chips"><span>Para recoger</span><span>A domicilio</span></div>
+      <img class="logo" data-s="logo" alt="" hidden>
+      <h1 data-s="nombre">Chispa</h1>
+      <p class="sub" data-s="eslogan">Hamburguesas a la plancha, papas recién cortadas.</p>
+      <div class="chips" id="chips"><span>Para recoger</span><span>A domicilio</span></div>
       <a class="go" href="#menu">Armar mi pedido</a>
     </div>
-    <img class="ph-only" src="https://images.pexels.com/photos/19247575/pexels-photo-19247575.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" srcset="https://images.pexels.com/photos/19247575/pexels-photo-19247575.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/19247575/pexels-photo-19247575.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w" sizes="(max-width:720px) 92vw, 520px" alt="Hamburguesa con queso cheddar, tomate, cebolla morada y lechuga" fetchpriority="high" decoding="async">
+    <img class="ph-only" data-s="portada" src="https://images.pexels.com/photos/19247575/pexels-photo-19247575.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" srcset="https://images.pexels.com/photos/19247575/pexels-photo-19247575.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/19247575/pexels-photo-19247575.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w" sizes="(max-width:720px) 92vw, 520px" alt="Hamburguesa con queso cheddar, tomate, cebolla morada y lechuga" fetchpriority="high" decoding="async">
     <svg class="il-only" viewBox="0 0 400 300" aria-hidden="true">
       <ellipse cx="200" cy="292" rx="170" ry="14" fill="#2B1406" opacity=".2"/>
       <path d="M50 250 Q50 288 200 288 Q350 288 350 250 Z" fill="#D2832A"/>
@@ -69,7 +73,7 @@ button{font-family:Figtree,sans-serif}
 <style>
 .combo{max-width:1100px;margin:clamp(28px,4vw,48px) auto 0;padding:0 max(5vw,16px)}
 .combo .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);background:var(--ink);color:#fff;border-radius:20px;overflow:hidden}
-html[data-media="ilustracion"] .combo .in{grid-template-columns:1fr}
+html[data-media="ilustracion"] .combo .in,.combo .in.sin-foto{grid-template-columns:1fr}
 .combo img{width:100%;height:100%;min-height:240px;object-fit:cover;display:block}
 .combo .txt{padding:clamp(22px,3vw,36px);display:grid;gap:10px;align-content:center}
 .combo h2{font-size:clamp(30px,4vw,42px);color:var(--mustard)}
@@ -78,10 +82,7 @@ html[data-media="ilustracion"] .combo .in{grid-template-columns:1fr}
 .combo button{justify-self:start;min-height:50px;padding:0 24px;border:0;border-radius:14px;background:var(--ketchup);color:#fff;font-weight:800;font-size:17px;cursor:pointer}
 @media(max-width:720px){.combo .in{grid-template-columns:1fr}.combo img{height:220px;min-height:0}}
 </style>
-<section class="combo" aria-labelledby="combo-t"><div class="in">
-  <img class="ph-only" src="https://images.pexels.com/photos/16148038/pexels-photo-16148038.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600" srcset="https://images.pexels.com/photos/16148038/pexels-photo-16148038.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/16148038/pexels-photo-16148038.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1600 1600w" sizes="(max-width:720px) 92vw, 500px" alt="Hamburguesa doble con queso, papas fritas y tomates cherry" loading="lazy" decoding="async">
-  <div class="txt"><h2 id="combo-t">Combo doble</h2><p>Doble queso, papas fritas y gaseosa. Agrégalo con un toque.</p><b class="pr">Q92</b><button type="button" id="add-combo">Agregar combo</button></div>
-</div></section>
+<section class="combo" id="combo" aria-labelledby="combo-t"><div class="in" id="combo-in"></div></section>
 
 <style>
 #menu{max-width:1100px;margin-inline:auto;padding:clamp(28px,4vw,56px) max(5vw,16px)}
@@ -90,7 +91,8 @@ html[data-media="ilustracion"] .combo .in{grid-template-columns:1fr}
 #menu section+section{margin-top:40px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
 .food{position:relative;background:#fff;border:2px solid var(--ink);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.food img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-bottom:2px solid var(--ink);background:#F6DFA8}
+.food img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-bottom:2px solid var(--ink);background:var(--soft)}
+.food .nofoto{display:grid;place-items:center;aspect-ratio:8/5;background:var(--soft);border-bottom:2px solid var(--ink);font:400 56px/1 "Lilita One",sans-serif;color:var(--ketchup)}
 .food .fb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
 .food .nm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
 .food .open{all:unset;font-size:19px;font-weight:800;cursor:pointer}
@@ -111,18 +113,34 @@ html[data-media="ilustracion"] .combo .in{grid-template-columns:1fr}
 .demo-note{color:var(--mute);font-size:14px;margin-top:24px}
 @media(max-width:560px){
   .food{display:grid;grid-template-columns:112px minmax(0,1fr)}
-  .food img{width:100%;height:100%;aspect-ratio:auto;border-bottom:0;border-right:2px solid var(--ink)}
+  .food img,.food .nofoto{width:100%;height:100%;aspect-ratio:auto;border-bottom:0;border-right:2px solid var(--ink)}
+  .food .nofoto{font-size:44px}
   .food .fb{padding:12px 12px 12px 14px;gap:4px}
   .food .open{font-size:17px}
   .food small{font-size:14px}
   html[data-media="ilustracion"] .food{display:flex}
 }
 nav.cats{position:sticky;top:0;z-index:15;display:flex;gap:8px;overflow-x:auto;margin-top:clamp(20px,3vw,32px);padding:10px max(5vw,16px);background:var(--paper);border-bottom:2px solid var(--ink);scrollbar-width:none}
-nav.cats a{flex:none;min-height:42px;display:inline-flex;align-items:center;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:800;text-decoration:none}
+nav.cats a{flex:none;max-width:min(80vw,420px);min-height:42px;display:inline-flex;align-items:center;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:800;text-decoration:none}
+nav.cats a span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav.cats a.on{background:var(--ink);color:#fff}
 </style>
 <nav class="cats" id="cats" aria-label="Categorías del menú"></nav>
 <main id="menu"></main>
+
+<style>
+.info{background:var(--ink);color:#fff;padding:clamp(28px,4vw,44px) max(5vw,16px)}
+.info .in{max-width:1100px;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.info h2{font-size:clamp(34px,5vw,46px);color:var(--mustard)}
+.info p{color:#F4E6CF;margin-top:6px}
+.horas{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:2px;max-width:380px}
+.horas li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.25);color:#F4E6CF}
+.horas li.today{color:#fff;font-weight:800}
+.info .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.info .acts a{min-height:48px;display:inline-flex;align-items:center;padding:0 18px;border-radius:14px;background:var(--mustard);color:var(--ink);font-weight:800;text-decoration:none}
+@media(max-width:720px){.info .in{grid-template-columns:1fr}.info .acts{justify-content:flex-start}}
+</style>
+<footer class="info"><div class="in"><div><h2 data-s="nombre">Chispa</h2><p id="info-dir"></p><ul class="horas" id="info-horas"></ul></div><div class="acts" id="info-acts"></div></div></footer>
 
 <style>
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px max(4vw,12px) calc(12px + env(safe-area-inset-bottom,0px));background:var(--ink);transform:translateY(110%);visibility:hidden;transition:transform .25s,visibility .25s}
@@ -157,18 +175,18 @@ dialog#item[open]{display:flex;flex-direction:column}
 dialog#item::backdrop{background:rgba(43,20,6,.55)}
 @media(min-width:640px){dialog#item{margin:auto;border-radius:22px}}
 #item .scroll{overflow:auto;overscroll-behavior:contain;flex:1}
-#item .pic{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-bottom:2px solid var(--ink);background:#F6DFA8}
+#item .pic{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-bottom:2px solid var(--ink);background:var(--soft)}
 #item .x{position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:22px;font-weight:800;cursor:pointer}
 #item .ib{padding:18px 18px 12px}
 #item h2{font-size:clamp(28px,7vw,36px);padding-right:52px}
-html[data-media="foto"] #item h2{padding-right:0}
+html[data-media="foto"] #item:not(.sin-foto) h2{padding-right:0}
 #item .ib>p{color:var(--mute);margin-top:4px}
 #item .base{font-weight:800;color:var(--ketchup);margin-top:6px}
 #item fieldset{border:0;padding:0;margin:18px 0 0}
 #item legend{font-weight:800;font-size:16px;margin-bottom:2px}
 #item legend span{font-weight:600;color:var(--mute);font-size:14px}
 #item label{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:#fff;margin-top:8px;cursor:pointer;font-weight:600}
-#item label:has(input:checked){border-color:var(--ink);background:#FFF4D6}
+#item label:has(input:checked){border-color:var(--ink);background:var(--sel)}
 #item label input{width:20px;height:20px;margin:0;accent-color:var(--ketchup);flex:none}
 #item label em{margin-left:auto;font-style:normal;color:var(--mute);font-weight:700}
 #item .foot{display:flex;gap:12px;align-items:center;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--ink);background:var(--paper)}
@@ -212,38 +230,13 @@ html[data-media="foto"] #item h2{padding-right:0}
 </dialog>
 
 <script src="demo.js"></script>
+<script src="datos/chispa.js"></script>
 <script>
 {
-  const menu = [
-    {id:'hamburguesas', t:'Hamburguesas', items:[
-      {id:'clasica', o:'res', n:'Clásica', d:'Carne de 1/4 lb, queso cheddar, lechuga, tomate y salsa de la casa', p:45, img:'u:1586190848861-99aa4a171e90'},
-      {id:'doble', o:'res', n:'Doble queso', d:'Dos carnes, doble cheddar, pepinillos y cebolla', p:62, img:'u:1667329829058-ac191ba4a905', tag:'La más pedida'},
-      {id:'picante', o:'res', n:'Chispa picante', d:'Jalapeños, queso pepper jack y mayonesa de chipotle', p:55, img:'u:1625683257212-116d74981941', tag:'Picante', hot:1},
-      {id:'bbq', o:'res', n:'BBQ con tocino', d:'Tocino crujiente, aros de cebolla y salsa barbacoa ahumada', p:65, img:'u:1630278156268-12d56c2e135f'},
-      {id:'hongos', o:'res', n:'Hongos y suizo', d:'Champiñones salteados, queso suizo y mayonesa de ajo', p:60, img:'u:1595531172949-30922c28a240', tag:'Nueva'},
-      {id:'pollo', o:'burger', n:'Pollo crujiente', d:'Pechuga empanizada, repollo y aderezo ranch', p:50, img:'u:1777634659945-fae3d53ea1dd'},
-      {id:'veggie', o:'burger', n:'Vegetariana', d:'Torta de frijol negro y quinoa, aguacate y pico de gallo', p:48, img:'u:1788601405384-c749fb2147f9', tag:'Sin carne'}]},
-    {id:'combos', t:'Combos', items:[
-      {id:'comboc', o:'combo', n:'Combo clásico', d:'Clásica, papas fritas y gaseosa', p:68, img:'u:1767065703793-7012f5fced19'},
-      {id:'combof', o:'combo', n:'Combo familiar', d:'Cuatro clásicas, dos papas grandes y cuatro gaseosas', p:229, img:'u:1644447381290-85358ae625cb', tag:'Para 4'}]},
-    {id:'picar', t:'Para picar', items:[
-      {id:'alitas', o:'alitas', n:'Alitas, 8 piezas', d:'BBQ, búfalo o mango habanero, con aderezo ranch', p:58, img:'p:29908653'},
-      {id:'tiras', o:'tiras', n:'Tiras de pollo, 5 piezas', d:'Empanizadas, con salsa de miel y mostaza', p:48, img:'u:1768204039907-77a974159ef0'}]},
-    {id:'acompanantes', t:'Acompañantes', items:[
-      {id:'papas', o:'papas', n:'Papas fritas', d:'Cortadas en casa, con sal de mar', p:18, img:'u:1630384060421-cb20d0e0649d'},
-      {id:'gajos', o:'papas', n:'Papas en gajos', d:'Con paprika y aderezo de ajo', p:24, img:'u:1623238913973-21e45cced554'},
-      {id:'aros', n:'Aros de cebolla', d:'Con salsa barbacoa', p:22, img:'u:1639024471283-03518883512d'}]},
-    {id:'postres', t:'Postres', items:[
-      {id:'brownie', n:'Brownie con helado', d:'Brownie tibio con helado de vainilla', p:28, img:'u:1654796605330-8a1248a2cb07'},
-      {id:'sundae', n:'Sundae de chocolate', d:'Helado de vainilla, salsa de chocolate y galleta', p:22, img:'u:1594488506255-a8bbfdeedbaf'}]},
-    {id:'bebidas', t:'Bebidas', items:[
-      {id:'gaseosa', o:'gaseosa', n:'Gaseosa', d:'Lata de 355 ml', p:12, img:'u:1558122104-355edad709f6'},
-      {id:'limonada', o:'limonada', n:'Limonada', d:'Natural o con fresa', p:15, img:'u:1523677011781-c91d1bbe2f9e'},
-      {id:'malteada', o:'malteada', n:'Malteada', d:'Vainilla, chocolate o fresa, con crema batida', p:25, img:'u:1775708838877-a3b8d7383c31'}]}
-  ];
-  const ENVIO = 15;
-  const all = Object.fromEntries(menu.flatMap(s => s.items).map(i => [i.id, i]));
+  const P = MaitrePlantillas.chispa;
   const $ = id => document.getElementById(id);
+  const esc = Demo.esc;
+  let sitio = P.sitio, custom = false, menu = [], all = {}, promo = null, ENVIO = 15;
 
   // Opciones: [nombre en pantalla, cómo se escribe en el pedido, precio extra]
   const G = {
@@ -262,31 +255,74 @@ html[data-media="foto"] #item h2{padding-right:0}
     saborGaseosa: {t:'Sabor', one:true, items:[['Cola', 'cola'], ['Cola sin azúcar', 'cola sin azúcar'], ['Naranja', 'naranja'], ['Limón', 'limón']]}
   };
   const SETS = {res:['termino', 'quitar', 'extras'], burger:['quitar', 'extrasLigeros'], combo:['termino', 'bebida'], alitas:['salsaAlitas', 'aderezo'], tiras:['salsaTiras'], papas:['tamano', 'extrasPapas'], malteada:['saborMalteada'], limonada:['saborLimonada'], gaseosa:['saborGaseosa']};
-  const groupsOf = id => SETS[all[id].o] || [];
+  const groupsOf = id => SETS[all[id] && all[id].opciones] || [];
   const defSel = id => Object.fromEntries(groupsOf(id).map(g => [g, G[g].one ? 0 : []]));
-  const unit = (id, sel) => all[id].p + Object.entries(sel).reduce((a, [g, v]) => a + (G[g].one ? (G[g].items[v][2] || 0) : v.reduce((b, i) => b + (G[g].items[i][2] || 0), 0)), 0);
+  const unit = (id, sel) => all[id].precio + Object.entries(sel).reduce((a, [g, v]) => a + (G[g].one ? (G[g].items[v][2] || 0) : v.reduce((b, i) => b + (G[g].items[i][2] || 0), 0)), 0);
   const summary = sel => Object.entries(sel).flatMap(([g, v]) => G[g].one ? [G[g].items[v][1]] : v.map(i => G[g].items[i][1])).filter(Boolean).join(', ');
   let lines = [];
   const keyOf = (id, sel) => id + '|' + JSON.stringify(sel);
-
-  $('cats').innerHTML = menu.map(s => `<a href="#${s.id}">${s.t}</a>`).join('');
-  $('menu').innerHTML = menu.map(s => `<section id="${s.id}"><h2>${s.t}</h2><div class="grid">${s.items.map(i => `
-    <article class="food">${Demo.img(i.img, 400, 250)}
-      <div class="fb"><div class="nm"><button type="button" class="open" data-open="${i.id}">${i.n}</button>${i.tag ? `<span class="tg${i.hot ? ' hot' : ''}">${i.tag}</span>` : ''}</div><small>${i.d}</small>
-        <div class="buy"><span class="pr">${Demo.money(i.p)}</span>
-          <div class="qty"><button type="button" class="minus" data-sub="${i.id}" aria-label="Quitar ${i.n}" hidden>−</button><output id="q-${i.id}" aria-live="polite"></output><button type="button" class="plus" data-add="${i.id}" aria-label="Agregar ${i.n}">+</button></div>
-        </div>
-      </div>
-    </article>`).join('')}</div></section>`).join('') + '<p class="demo-note">Menú y precios de ejemplo para este demo, en quetzales.<span class="ph-only"> Fotos de Pexels y Unsplash.</span></p>';
+  const selValida = (id, sel) => sel && JSON.stringify(Object.keys(sel)) === JSON.stringify(groupsOf(id));
 
   // La categoría que se está viendo queda marcada en la barra.
-  const links = [...$('cats').querySelectorAll('a')];
-  const seen = new Set();
-  const mark = () => { const first = menu.find(s => seen.has(s.id)); if (!first) return; links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + first.id)); Demo.keepVisible($('cats'), links.find(a => a.classList.contains('on'))); };
-  let lockUntil = 0;
-  const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id)); if (Date.now() > lockUntil) mark(); }, {rootMargin: '-90px 0px -55% 0px'});
-  $('cats').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; lockUntil = Date.now() + 1200; links.forEach(l => l.classList.toggle('on', l === a)); });
-  $('menu').querySelectorAll('section').forEach(sec => io.observe(sec));
+  let io, lockUntil = 0;
+  $('cats').addEventListener('click', e => {
+    const a = e.target.closest('a'); if (!a) return;
+    lockUntil = Date.now() + 1200;
+    $('cats').querySelectorAll('a').forEach(l => l.classList.toggle('on', l === a));
+  });
+  const vigilar = () => {
+    if (io) io.disconnect();
+    const links = [...$('cats').querySelectorAll('a')];
+    const seen = new Set();
+    const mark = () => { const first = menu.find(s => seen.has(s.id)); if (!first) return; links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + first.id)); Demo.keepVisible($('cats'), links.find(a => a.classList.contains('on'))); };
+    io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id)); if (Date.now() > lockUntil) mark(); }, {rootMargin: '-90px 0px -55% 0px'});
+    $('menu').querySelectorAll('section').forEach(sec => io.observe(sec));
+  };
+
+  const pintar = (s, c) => {
+    sitio = s; custom = c;
+    menu = s.menu.filter(x => x.items.length);
+    all = Object.fromEntries(menu.flatMap(x => x.items).map(i => [i.id, i]));
+    ENVIO = s.envio || 0;
+    lines = lines.filter(l => all[l.id]).map(l => selValida(l.id, l.sel) ? l : {...l, sel: defSel(l.id), k: keyOf(l.id, defSel(l.id))});
+
+    $('chips').innerHTML = '<span>Para recoger</span>' + (s.domicilio ? '<span>A domicilio</span>' : '');
+    const destacado = menu.flatMap(x => x.items).find(i => i.destacado);
+    promo = !c && s.promo ? s.promo : destacado ? {titulo: destacado.nombre, texto: destacado.desc, precio: destacado.precio, agrega: [destacado.id], foto: destacado.foto} : null;
+    if (promo) promo = {...promo, agrega: promo.agrega.filter(id => all[id])};
+    $('combo').hidden = !promo || !promo.agrega.length;
+    if (promo) {
+      const pic = Demo.img(promo.foto, 800, 500, promo.titulo);
+      $('combo-in').classList.toggle('sin-foto', !pic);
+      $('combo-in').innerHTML = `${pic}<div class="txt"><h2 id="combo-t">${esc(promo.titulo)}</h2>${promo.texto ? `<p>${esc(promo.texto)}</p>` : ''}<b class="pr">${Demo.money(promo.precio)}</b><button type="button" id="add-combo">${c ? 'Agregar al pedido' : 'Agregar combo'}</button></div>`;
+    }
+
+    $('cats').innerHTML = menu.map(x => `<a href="#${x.id}"><span>${esc(x.nombre)}</span></a>`).join('');
+    $('menu').innerHTML = menu.map(x => `<section id="${x.id}"><h2>${esc(x.nombre)}</h2><div class="grid">${x.items.map(i => `
+      <article class="food">${i.foto ? Demo.img(i.foto, 400, 250) : `<span class="nofoto ph-only" aria-hidden="true">${esc(i.nombre.charAt(0).toUpperCase())}</span>`}
+        <div class="fb"><div class="nm"><button type="button" class="open" data-open="${i.id}">${esc(i.nombre)}</button>${i.etiqueta ? `<span class="tg${i.picante ? ' hot' : ''}">${esc(i.etiqueta)}</span>` : ''}</div>${i.desc ? `<small>${esc(i.desc)}</small>` : ''}
+          <div class="buy"><span class="pr">${Demo.money(i.precio)}</span>
+            <div class="qty"><button type="button" class="minus" data-sub="${i.id}" aria-label="Quitar ${esc(i.nombre)}" hidden>−</button><output id="q-${i.id}" aria-live="polite"></output><button type="button" class="plus" data-add="${i.id}" aria-label="Agregar ${esc(i.nombre)}">+</button></div>
+          </div>
+        </div>
+      </article>`).join('')}</div></section>`).join('') +
+      `<p class="demo-note">${c ? 'Precios en quetzales.' : 'Menú y precios de ejemplo para este demo, en quetzales.'}<span class="ph-only" id="credito"> Fotos de Pexels y Unsplash.</span></p>`;
+    $('credito').hidden = !(!s.portada || menu.some(x => x.items.some(i => /^[up]:/.test(i.foto))) || (promo && /^[up]:/.test(promo.foto || '')));
+    vigilar();
+
+    $('info-dir').textContent = [s.direccion, s.referencia].filter(Boolean).join('. ');
+    const hoy = Demo.hoy();
+    $('info-horas').innerHTML = Demo.grupos(s.horario).map(g => `<li${hoy >= g.ini && hoy <= g.fin ? ' class="today"' : ''}><span>${g.dias}</span><span>${g.horas}</span></li>`).join('');
+    const wa = c && s.whatsapp ? Demo.waHref(s.whatsapp, `Hola ${s.nombre}, quiero hacer una consulta.`) : '';
+    $('info-acts').innerHTML = Demo.boton('Escríbenos por WhatsApp', wa, 'En tu página, este botón abre WhatsApp con tu número.', '') +
+      Demo.boton('Cómo llegar', c && s.mapa, 'En tu página, este botón abre tu ubicación en Google Maps o Waze.', '') +
+      Demo.redes(s).map(r => Demo.boton(r.nombre, r.href, '', '')).join('');
+
+    const domWrap = $('e-dom').closest('label');
+    domWrap.hidden = !s.domicilio;
+    if (!s.domicilio) $('e-rec').checked = true;
+    render();
+  };
 
   const count = () => lines.reduce((a, l) => a + l.q, 0);
   const subtotal = () => lines.reduce((a, l) => a + unit(l.id, l.sel) * l.q, 0);
@@ -305,7 +341,7 @@ html[data-media="foto"] #item h2{padding-right:0}
     $('bar-t').textContent = Demo.money(subtotal());
     $('lines').innerHTML = n ? lines.map((l, i) => {
       const sm = summary(l.sel);
-      return `<div class="line"><span>${all[l.id].n}${sm ? `<small>${sm}</small>` : ''}</span><span class="q"><button type="button" data-lsub="${i}" aria-label="Quitar uno">−</button><b>${l.q}</b><button type="button" data-ladd="${i}" aria-label="Agregar uno">+</button></span><b>${Demo.money(unit(l.id, l.sel) * l.q)}</b></div>`;
+      return `<div class="line"><span>${esc(all[l.id].nombre)}${sm ? `<small>${sm}</small>` : ''}</span><span class="q"><button type="button" data-lsub="${i}" aria-label="Quitar uno">−</button><b>${l.q}</b><button type="button" data-ladd="${i}" aria-label="Agregar uno">+</button></span><b>${Demo.money(unit(l.id, l.sel) * l.q)}</b></div>`;
     }).join('') : '<p style="padding:14px 0">Tu pedido está vacío. Agrega algo del menú.</p>';
     const env = dom() ? ENVIO : 0;
     $('sum').innerHTML = `<div><span>Subtotal</span><span>${Demo.money(subtotal())}</span></div>` +
@@ -318,6 +354,7 @@ html[data-media="foto"] #item h2{padding-right:0}
   const save = () => window.claude?.hot?.snapshot?.(() => ({lines, e: dom() ? 'dom' : 'rec', nombre: $('o-nombre').value, dir: $('o-dir').value, nota: $('o-nota').value}));
 
   const add = (id, sel = defSel(id), q = 1) => {
+    if (!all[id]) return;
     const k = keyOf(id, sel), l = lines.find(x => x.k === k);
     if (l) l.q += q; else lines.push({k, id, sel, q});
     render();
@@ -339,13 +376,20 @@ html[data-media="foto"] #item h2{padding-right:0}
   };
   const openItem = id => {
     const it = all[id];
+    if (!it) return;
     cur = {id, q: 1, sel: defSel(id)};
     const img = $('it-img');
-    img.src = Demo.pic(it.img, 640, 400);
-    img.srcset = `${Demo.pic(it.img, 640, 400)} 1x, ${Demo.pic(it.img, 1280, 800)} 2x`;
-    $('it-name').textContent = it.n;
-    $('it-desc').textContent = it.d;
-    $('it-base').textContent = Demo.money(it.p);
+    const src = Demo.pic(it.foto, 640, 400);
+    img.hidden = !src;
+    sheet.classList.toggle('sin-foto', !src);
+    if (src) {
+      img.src = src;
+      if (src.startsWith('data:')) img.removeAttribute('srcset'); else img.srcset = `${src} 1x, ${Demo.pic(it.foto, 1280, 800)} 2x`;
+    }
+    $('it-name').textContent = it.nombre;
+    $('it-desc').textContent = it.desc;
+    $('it-desc').hidden = !it.desc;
+    $('it-base').textContent = Demo.money(it.precio);
     $('it-opts').innerHTML = groupsOf(id).map(g => `<fieldset><legend>${G[g].t}${G[g].one ? '' : ' <span>(opcional)</span>'}</legend>${G[g].items.map((x, i) => `<label><input type="${G[g].one ? 'radio' : 'checkbox'}" name="${g}" value="${i}"${G[g].one && i === 0 ? ' checked' : ''}><span>${x[0]}</span>${x[2] ? `<em>+${Demo.money(x[2])}</em>` : ''}</label>`).join('')}</fieldset>`).join('');
     updateSheet();
     sheet.querySelector('.scroll').scrollTop = 0;
@@ -364,10 +408,16 @@ html[data-media="foto"] #item h2{padding-right:0}
     updateSheet();
     add(cur.id, cur.sel, cur.q);
     closeItem();
-    Demo.toast(`${all[cur.id].n} agregado a tu pedido.`);
+    Demo.toast(`${all[cur.id].nombre} agregado a tu pedido.`);
   });
 
   document.addEventListener('click', e => {
+    if (e.target.closest('#add-combo')) {
+      if (!promo) return;
+      promo.agrega.forEach(id => add(id));
+      Demo.toast(custom ? `${promo.titulo} agregado a tu pedido.` : 'Combo agregado a tu pedido.');
+      return;
+    }
     const t = e.target.closest('[data-add],[data-sub],[data-ladd],[data-lsub],[data-open]');
     if (!t) return;
     if (t.dataset.add) add(t.dataset.add);
@@ -376,7 +426,6 @@ html[data-media="foto"] #item h2{padding-right:0}
     else if (t.dataset.lsub) takeOne(lines[Number(t.dataset.lsub)]);
     else if (t.dataset.open) openItem(t.dataset.open);
   });
-  $('add-combo').addEventListener('click', () => { ['doble', 'papas', 'gaseosa'].forEach(id => add(id)); Demo.toast('Combo agregado a tu pedido.'); });
   const dlg = $('pedido');
   $('open').addEventListener('click', () => { render(); dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', ''); });
   $('close').addEventListener('click', () => dlg.close());
@@ -390,9 +439,9 @@ html[data-media="foto"] #item h2{padding-right:0}
     if (!nombre) { Demo.toast('Escribe tu nombre para el pedido.'); $('o-nombre').focus(); return; }
     if (dom() && !$('o-dir').value.trim()) { Demo.toast('Escribe la dirección de entrega.'); $('o-dir').focus(); return; }
     const env = dom() ? ENVIO : 0;
-    const list = lines.map(l => { const sm = summary(l.sel); return `${l.q} x ${all[l.id].n}${sm ? ` (${sm})` : ''}: ${Demo.money(unit(l.id, l.sel) * l.q)}`; }).join('\n');
+    const list = lines.map(l => { const sm = summary(l.sel); return `${l.q} x ${all[l.id].nombre}${sm ? ` (${sm})` : ''}: ${Demo.money(unit(l.id, l.sel) * l.q)}`; }).join('\n');
     const nota = $('o-nota').value.trim();
-    const txt = `Hola Chispa, quiero hacer un pedido.\n\n${list}\n` +
+    const txt = `Hola ${sitio.nombre}, quiero hacer un pedido.\n\n${list}\n` +
       (env ? `Envío: ${Demo.money(env)}\n` : '') +
       `Total: ${Demo.money(subtotal() + env)}\n\n` +
       `Nombre: ${nombre}\n` +
@@ -401,6 +450,8 @@ html[data-media="foto"] #item h2{padding-right:0}
     dlg.close();
     Demo.whatsapp(txt);
   });
+
+  Demo.iniciar(P, pintar);
 
   const start = d => {
     if (d && (d.lines || d.cart)) {

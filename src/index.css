@@ -119,3 +119,10 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Horas del armador: en teléfonos angostos el reloj de Chrome no cabe; el selector se abre igual al tocar */
+@media (max-width: 639px) {
+  input.hora::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+}

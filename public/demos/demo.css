@@ -18,6 +18,8 @@ html.vista{scrollbar-width:none}
 .sv-sheet .acts{display:flex;gap:10px;justify-content:flex-end;padding:16px}
 .sv-sheet button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #bbb;background:#fff;font:600 15px Figtree,sans-serif;cursor:pointer;color:#1F1B1A}
 .sv-sheet button.main{background:#075E54;border-color:#075E54;color:#fff}
+.sv-sheet a.main{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#075E54;color:#fff;font:600 15px Figtree,sans-serif;text-decoration:none}
+.sv-sheet .acts{flex-wrap:wrap}
 .sv-sheet button:focus-visible,.sv-bar a:focus-visible{outline:3px solid #D6A84B;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.sv-toast{transition:none}}
 
@@ -30,3 +32,6 @@ html[data-media="ilustracion"] .ph-only{display:none!important}
 .sv-media button:focus-visible{outline:3px solid #D6A84B;outline-offset:2px}
 .ph-credit{font:13px/1.4 Figtree,system-ui,sans-serif;opacity:.75}
 .ph-credit a{color:inherit}
+
+/* Vista previa dentro del armador: la página se muestra cuando llegan los datos. */
+html.editor-espera body{visibility:hidden}
