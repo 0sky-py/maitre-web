@@ -56,7 +56,7 @@ export function cargarPlantilla(id: PlantillaId): Promise<DatosPlantilla> {
   if (ya) return Promise.resolve(ya)
   enCurso[id] ??= new Promise((ok, mal) => {
     const s = document.createElement("script")
-    s.src = new URL(`../demos/datos/${id}.js`, document.baseURI).href
+    s.src = new URL(`../demos/datos/${id}.js?v=${__VERSION__}`, document.baseURI).href
     s.onload = () => {
       const d = window.MaitrePlantillas?.[id]
       if (d) ok(d)
