@@ -1,5 +1,7 @@
 // La página de un restaurante: lo mismo que leen las plantillas (public/demos/*.html).
 
+import type { FichaNube } from "@/nube/api"
+
 export type PlantillaId = "ceniza" | "bruma" | "chispa"
 
 /** Un día de la semana: cerrado (c) o abierto de a hasta z, en formato 24 horas "HH:MM". */
@@ -62,6 +64,10 @@ export type Guardado = {
   paso: number
   menuEditado?: boolean
   actualizado: string
+  /** Si también está en la cuenta: su ficha, de quién es y la huella de lo último que se guardó allá. */
+  nube?: FichaNube & { dueno: string; huella: string }
+  /** Se borró de la cuenta desde otro lado: queda solo aquí hasta que la vuelvan a guardar. */
+  soloAqui?: boolean
 }
 
 declare global {

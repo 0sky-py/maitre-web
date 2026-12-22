@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>document.documentElement.dataset.media=(function(){try{var h=location.hash;if(/ilustracion/.test(h))return'ilustracion';if(/foto/.test(h))return'foto';return localStorage.getItem('maitre-media')||'foto'}catch(e){return'foto'}})()</script>
+<script>if(/[?&][sv]=/.test(location.search))document.documentElement.classList.add('editor-espera')</script>
 <link rel="stylesheet" href="demo.css">
 <style>
 /* Chispa: mostaza, kétchup y pan tostado. Siempre claro, es la marca del local. */
@@ -36,6 +37,9 @@ html[data-largo="largo"] .hero h1{font-size:clamp(38px,6.5vw,64px)}
 .hero .go{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;text-decoration:none;margin-bottom:clamp(24px,4vw,48px)}
 .hero svg{width:100%;max-width:520px;justify-self:center;display:block;margin-bottom:-8px}
 .hero img.ph-only{width:100%;max-width:520px;justify-self:center;aspect-ratio:3/2;object-fit:cover;border:3px solid var(--ink);border-radius:20px;box-shadow:8px 8px 0 var(--ink);margin-bottom:clamp(24px,4vw,48px)}
+.hero .estado{display:flex;width:max-content;max-width:100%;margin:-8px 0 14px;font-weight:700}
+.hero .sub[hidden]+.estado{margin-top:12px}
+.hero .estado::before{background:var(--ketchup);border:2px solid var(--ink);width:13px;height:13px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .chips span{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
 .hero .logo{display:block;max-height:80px;max-width:200px;width:auto;object-fit:contain;margin-bottom:10px}
@@ -47,6 +51,7 @@ html[data-largo="largo"] .hero h1{font-size:clamp(38px,6.5vw,64px)}
       <img class="logo" data-s="logo" alt="" hidden>
       <h1 data-s="nombre">Chispa</h1>
       <p class="sub" data-s="eslogan">Hamburguesas a la plancha, papas recién cortadas.</p>
+      <p class="estado" data-estado hidden></p>
       <div class="chips" id="chips"><span>Para recoger</span><span>A domicilio</span></div>
       <a class="go" href="#menu">Armar mi pedido</a>
     </div>
@@ -120,12 +125,16 @@ html[data-media="ilustracion"] .combo .in,.combo .in.sin-foto{grid-template-colu
   .food small{font-size:14px}
   html[data-media="ilustracion"] .food{display:flex}
 }
-nav.cats{position:sticky;top:0;z-index:15;display:flex;gap:8px;overflow-x:auto;margin-top:clamp(20px,3vw,32px);padding:10px max(5vw,16px);background:var(--paper);border-bottom:2px solid var(--ink);scrollbar-width:none}
+.buscar{max-width:1100px;margin:clamp(20px,3vw,32px) auto 0;padding:0 max(5vw,16px)}
+.buscar input{border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font-weight:600}
+nav.cats{position:sticky;top:0;z-index:15;display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding:10px max(5vw,16px);background:var(--paper);border-bottom:2px solid var(--ink);scrollbar-width:none}
 nav.cats a{flex:none;max-width:min(80vw,420px);min-height:42px;display:inline-flex;align-items:center;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:800;text-decoration:none}
 nav.cats a span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav.cats a.on{background:var(--ink);color:#fff}
 </style>
+<div class="buscar" id="buscar-caja" hidden><input type="search" id="buscar" placeholder="Buscar en el menú" aria-label="Buscar en el menú" autocomplete="off"></div>
 <nav class="cats" id="cats" aria-label="Categorías del menú"></nav>
+<p id="sin-platos" style="max-width:1100px;margin:0 auto;padding:28px max(5vw,16px) 0;font-weight:600" hidden>No encontramos eso en el menú. Prueba con otra palabra.</p>
 <main id="menu"></main>
 
 <style>
@@ -229,6 +238,7 @@ html[data-media="foto"] #item:not(.sin-foto) h2{padding-right:0}
   </form>
 </dialog>
 
+<script src="../config.js"></script>
 <script src="demo.js"></script>
 <script src="datos/chispa.js"></script>
 <script>
@@ -324,6 +334,8 @@ html[data-media="foto"] #item:not(.sin-foto) h2{padding-right:0}
     render();
   };
 
+  Demo.buscador({input: $('buscar'), caja: $('buscar-caja'), menu: $('menu'), item: '.food', seccion: 'section', nav: $('cats'), vacio: $('sin-platos')});
+
   const count = () => lines.reduce((a, l) => a + l.q, 0);
   const subtotal = () => lines.reduce((a, l) => a + unit(l.id, l.sel) * l.q, 0);
   const qtyOf = id => lines.filter(l => l.id === id).reduce((a, l) => a + l.q, 0);
@@ -384,7 +396,7 @@ html[data-media="foto"] #item:not(.sin-foto) h2{padding-right:0}
     sheet.classList.toggle('sin-foto', !src);
     if (src) {
       img.src = src;
-      if (src.startsWith('data:')) img.removeAttribute('srcset'); else img.srcset = `${src} 1x, ${Demo.pic(it.foto, 1280, 800)} 2x`;
+      if (!/^[up]:/.test(it.foto)) img.removeAttribute('srcset'); else img.srcset = `${src} 1x, ${Demo.pic(it.foto, 1280, 800)} 2x`;
     }
     $('it-name').textContent = it.nombre;
     $('it-desc').textContent = it.desc;

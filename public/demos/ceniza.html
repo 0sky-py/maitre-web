@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <script>document.documentElement.dataset.media=(function(){try{var h=location.hash;if(/ilustracion/.test(h))return'ilustracion';if(/foto/.test(h))return'foto';return localStorage.getItem('maitre-media')||'foto'}catch(e){return'foto'}})()</script>
+<script>if(/[?&][sv]=/.test(location.search))document.documentElement.classList.add('editor-espera')</script>
 <link rel="stylesheet" href="demo.css">
 <style>
 /* Ceniza: ceniza tibia, hueso y rojo brasa. Siempre oscuro, es la marca del local. */
@@ -40,6 +41,8 @@ html[data-largo="medio"] .hero h1{font-size:clamp(56px,10.5vw,112px)}
 html[data-largo="largo"] .hero h1{font-size:clamp(42px,7.5vw,80px)}
 .hero .sub{font-size:clamp(18px,2.2vw,22px);color:var(--hi);margin:6px 0 26px}
 .hero .logo{display:block;max-height:88px;max-width:220px;width:auto;object-fit:contain;margin-bottom:14px}
+.hero .estado{display:flex;margin:-14px auto 22px;font-size:16px;color:var(--bone)}
+.hero .sub[hidden]+.estado{margin-top:10px}
 .hero .cta{display:flex;flex-wrap:wrap;gap:12px}
 .hero img.ph-only{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;filter:brightness(.62)}
 .hero .glow{animation:breathe 3.5s ease-in-out infinite alternate}
@@ -80,6 +83,7 @@ html[data-largo="largo"] .hero h1{font-size:clamp(42px,7.5vw,80px)}
     <img class="logo" data-s="logo" alt="" hidden>
     <h1 data-s="nombre">Ceniza</h1>
     <p class="sub" data-s="eslogan">Asador a la leña en zona 10. Cortes madurados y vinos de Argentina, Chile y España.</p>
+    <p class="estado" data-estado hidden></p>
     <div class="cta"><a class="btn fire" href="#reservar">Reservar mesa</a><a class="btn" href="#carta">Ver la carta</a></div>
   </div>
 </section>
@@ -103,6 +107,7 @@ html[data-largo="largo"] .hero h1{font-size:clamp(42px,7.5vw,80px)}
 
 <style>
 #carta{padding-top:0}
+#carta .buscar{margin-top:20px;max-width:420px}
 #carta .cols{columns:2;column-gap:clamp(28px,5vw,72px);margin-top:28px}
 .sec{break-inside:avoid;margin-bottom:30px;scroll-margin-top:84px}
 #carta nav.cats{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;margin:24px calc(-1 * max(5vw,16px)) 0;padding:10px max(5vw,16px);background:var(--ash);border-bottom:1px solid var(--line);scrollbar-width:none}
@@ -114,7 +119,8 @@ html[data-largo="largo"] .hero h1{font-size:clamp(42px,7.5vw,80px)}
 .item .row{display:flex;align-items:baseline;gap:10px}
 .item b{font-weight:600}
 .item .dots{flex:1;border-bottom:1px dotted var(--smoke);transform:translateY(-5px);min-width:16px}
-.item .p{white-space:nowrap;font-weight:600}
+.item .p{flex:none;white-space:nowrap;font-weight:600}
+#carta .buscar input{border:1px solid var(--line);border-radius:2px;background:var(--ash2);color:var(--bone)}
 .item small{display:block;color:var(--smoke);font-size:15px;margin-top:2px}
 @media(max-width:720px){#carta .cols{columns:1}}
 </style>
@@ -122,7 +128,9 @@ html[data-largo="largo"] .hero h1{font-size:clamp(42px,7.5vw,80px)}
   <div class="wrap">
     <h2>La carta</h2>
     <p style="color:var(--smoke);margin-top:10px" id="carta-nota">Precios en quetzales, propina no incluida. Carta de ejemplo para este demo.</p>
+    <div class="buscar" id="buscar-caja" hidden><input type="search" id="buscar" placeholder="Buscar un plato" aria-label="Buscar un plato en la carta" autocomplete="off"></div>
     <nav class="cats" id="cats" aria-label="Secciones de la carta"></nav>
+    <p id="sin-platos" style="color:var(--smoke);margin-top:22px" hidden>No encontramos ese plato. Prueba con otra palabra.</p>
     <div class="cols" id="menu"></div>
   </div>
 </section>
@@ -162,7 +170,7 @@ form .btn{grid-column:1/-1;justify-self:start}
   <div class="wrap">
     <div>
       <h2>Reserva tu mesa</h2>
-      <p class="lede">Elige el día, la hora y cuántas personas vienen. Te confirmamos por WhatsApp en menos de una hora durante el horario de atención.</p>
+      <p class="lede" id="res-lede">Elige el día, la hora y cuántas personas vienen. Te confirmamos por WhatsApp en menos de una hora durante el horario de atención.</p>
     </div>
     <form id="res-form" novalidate>
       <label>Fecha<input type="date" id="r-fecha" required></label>
@@ -200,6 +208,7 @@ footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--s
 </section>
 <footer><span id="pie">Ceniza, asador. Restaurante ficticio creado como demo por Maître.</span> <span class="ph-credit ph-only" id="credito">Fotos de <a href="https://www.pexels.com" rel="noopener">Pexels</a> y <a href="https://unsplash.com" rel="noopener">Unsplash</a>.</span></footer>
 
+<script src="../config.js"></script>
 <script src="demo.js"></script>
 <script src="datos/ceniza.js"></script>
 <script>
@@ -278,10 +287,12 @@ footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--s
     $('gal').dataset.n = gal.length;
     $('gal').innerHTML = gal.map((g, i) => `<figure${i === 0 ? ' class="big"' : ''}>${i === 0 ? Demo.img(g.foto, 1000, 750, g.alt) : Demo.img(g.foto, 400, 300, g.alt)}${g.texto ? `<figcaption>${esc(g.texto)}</figcaption>` : ''}</figure>`).join('');
 
+    if (custom) $('res-lede').textContent = 'Elige el día, la hora y cuántas personas vienen. Te confirmamos por WhatsApp.';
     llenarHoras();
     const hoy = Demo.hoy();
     $('hours').innerHTML = Demo.grupos(s.horario).map(g => `<li${hoy >= g.ini && hoy <= g.fin ? ' class="today"' : ''}><span>${g.dias}</span><span>${g.horas}</span></li>`).join('');
     $('dir').textContent = s.direccion;
+    $('dir').hidden = !s.direccion;
     $('ref').textContent = s.referencia;
     $('ref').hidden = !s.referencia;
     const wa = custom && s.whatsapp ? Demo.waHref(s.whatsapp, `Hola ${s.nombre}, quiero hacer una consulta.`) : '';
@@ -293,6 +304,8 @@ footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--s
     const stock = !s.portada || platos.some(i => /^[up]:/.test(i.foto)) || gal.some(g => /^[up]:/.test(g.foto));
     $('credito').hidden = !stock;
   };
+
+  Demo.buscador({input: $('buscar'), caja: $('buscar-caja'), menu: $('menu'), item: '.item', seccion: '.sec', nav: $('cats'), vacio: $('sin-platos')});
 
   const plural = d => /o$/.test(d) ? d + 's' : d;
   $('res-form').addEventListener('submit', e => {

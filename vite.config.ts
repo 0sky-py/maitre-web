@@ -8,11 +8,13 @@ export default defineConfig({
   base: "./",
   plugins: [react(), tailwindcss()],
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
-  // Dos páginas: la de Maître (index.html) y el armador de páginas (armar/index.html).
+  // Páginas: la de Maître (index.html), el armador (armar/), las cuentas (cuenta/) y los textos legales (legal/).
   build: {
     rollupOptions: {
       input: {
         main: path.resolve(import.meta.dirname, "index.html"),
+        cuenta: path.resolve(import.meta.dirname, "cuenta/index.html"),
+        legal: path.resolve(import.meta.dirname, "legal/index.html"),
         armar: path.resolve(import.meta.dirname, "armar/index.html"),
       },
     },

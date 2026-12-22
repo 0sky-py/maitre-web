@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>document.documentElement.dataset.media=(function(){try{var h=location.hash;if(/ilustracion/.test(h))return'ilustracion';if(/foto/.test(h))return'foto';return localStorage.getItem('maitre-media')||'foto'}catch(e){return'foto'}})()</script>
+<script>if(/[?&][sv]=/.test(location.search))document.documentElement.classList.add('editor-espera')</script>
 <link rel="stylesheet" href="demo.css">
 <style>
 /* Bruma: café tostado, blanco de taza y azul de cielo de altura. Siempre claro, es la marca del local. */
@@ -33,6 +34,7 @@ p{margin:0}
 html[data-largo="medio"] .top h1{font-size:clamp(40px,7vw,64px)}
 html[data-largo="largo"] .top h1{font-size:clamp(30px,5.5vw,48px)}
 .top .kind{color:var(--coffee);font-weight:600;margin-top:4px}
+.top .estado{display:flex;width:max-content;margin-top:10px;background:#fff;color:var(--ink);border-radius:999px;padding:4px 14px;font-weight:600;font-size:15px}
 .lang{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--coffee);background:#fff;color:var(--coffee);font:700 15px Figtree,sans-serif;cursor:pointer}
 .mesa{display:none;margin-top:12px;background:var(--coffee);color:#fff;border-radius:999px;padding:4px 14px;font-weight:600;font-size:15px;width:max-content}
 .mesa.on{display:block}
@@ -74,6 +76,7 @@ html[data-media="foto"] .top h1,html[data-media="foto"] .top .kind{color:#fff;te
       <img class="logo" data-s="logo" alt="" hidden>
       <h1 data-s="nombre">Bruma</h1>
       <p class="kind" id="eslogan">Café de altura y pan de la casa</p>
+      <p class="estado" data-estado hidden></p>
       <p class="mesa" id="mesa"></p>
     </div>
     <button class="lang" id="lang" type="button" aria-pressed="false">English</button>
@@ -86,13 +89,17 @@ html[data-media="foto"] .top h1,html[data-media="foto"] .top .kind{color:#fff;te
 .special b{display:block;font-family:"Young Serif",serif;font-weight:400;font-size:22px;color:var(--coffee)}
 .special .tag{background:var(--sky);color:#fff;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;white-space:nowrap;flex:none}
 .special p{color:var(--mute);font-size:15px}
+.buscar{max-width:900px;margin-inline:auto;padding:14px max(5vw,16px) 4px}
+.buscar input{border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink)}
 nav.cats{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:none}
 nav.cats a{flex:none;max-width:min(80vw,420px);min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;text-decoration:none;color:var(--coffee);font-weight:600;border:1px solid var(--line)}
 nav.cats a span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav.cats a.on{background:var(--coffee);color:#fff;border-color:var(--coffee)}
 </style>
 <div class="special" id="especial"></div>
+<div class="buscar" id="buscar-caja" hidden><input type="search" id="buscar" placeholder="Buscar en el menú" aria-label="Buscar en el menú" autocomplete="off"></div>
 <nav class="cats" id="cats" aria-label="Categorías del menú"></nav>
+<p id="sin-platos" style="max-width:900px;margin:0 auto;padding:28px max(5vw,16px);color:var(--mute)" hidden>No encontramos eso en el menú. Prueba con otra palabra.</p>
 
 <style>
 main{padding:8px max(5vw,16px) 40px;max-width:900px;margin-inline:auto}
@@ -116,6 +123,7 @@ footer .acts{display:flex;flex-wrap:wrap;gap:10px}
 <p class="note" style="max-width:900px;margin:0 auto;padding:0 max(5vw,16px) 30px" id="nota">Menú de ejemplo para este demo. Precios en quetzales.</p>
 <footer><div class="in"><span><span id="abierto">Abierto todos los días de 7:00 a 19:00</span><br><span id="donde"></span><span class="ph-credit ph-only" id="credito"><br>Fotos de Pexels y Unsplash.</span></span><span class="acts" id="pie-acts"></span></div></footer>
 
+<script src="../config.js"></script>
 <script src="demo.js"></script>
 <script src="datos/bruma.js"></script>
 <script>
@@ -135,6 +143,7 @@ footer .acts{display:flex;flex-wrap:wrap;gap:10px}
     const en = lang === 'en';
     btn.hidden = custom || !s.ingles;
     $('eslogan').textContent = t(s.eslogan, s.eslogan_en);
+    $('eslogan').hidden = !s.eslogan;
     const platos = s.menu.flatMap(c => c.items);
 
     const d = platos.find(i => i.destacado);
@@ -195,8 +204,11 @@ footer .acts{display:flex;flex-wrap:wrap;gap:10px}
     lang = lang === 'es' ? 'en' : 'es';
     try { localStorage.setItem('bruma-lang', lang); } catch (e) {}
     draw();
+    Demo.filtrar();
+    Demo.pintarEstado(lang === 'en');
   });
   addEventListener('hashchange', mesa);
+  Demo.buscador({input: $('buscar'), caja: $('buscar-caja'), menu: main, item: '.it', seccion: 'section', nav, vacio: $('sin-platos')});
 
   Demo.iniciar(P, (s, c) => {
     sitio = s;

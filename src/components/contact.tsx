@@ -131,6 +131,9 @@ export function SiteFooter() {
         <div className="grid content-start gap-2 text-sm">
           <p className="font-medium">Contacto</p>
           <a className="text-muted-foreground hover:text-foreground" href="#contacto">Solicitar propuesta</a>
+          <a className="text-muted-foreground hover:text-foreground" href="cuenta/">Entrar a mi cuenta</a>
+          <a className="text-muted-foreground hover:text-foreground" href="legal/#privacidad">Aviso de privacidad</a>
+          <a className="text-muted-foreground hover:text-foreground" href="legal/#terminos">Términos</a>
         </div>
       </div>
       <div className="mx-auto mt-10 flex max-w-6xl flex-wrap justify-between gap-2 border-t pt-6 text-sm text-muted-foreground">

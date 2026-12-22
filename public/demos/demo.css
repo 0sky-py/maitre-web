@@ -35,3 +35,9 @@ html[data-media="ilustracion"] .ph-only{display:none!important}
 
 /* Vista previa dentro del armador: la página se muestra cuando llegan los datos. */
 html.editor-espera body{visibility:hidden}
+
+/* "Abierto ahora" y buscador de platos: cada plantilla les pone sus colores. */
+[data-estado]{display:inline-flex;align-items:center;gap:8px}
+[data-estado]::before{content:"";width:9px;height:9px;border-radius:50%;background:#D9A441;flex:none}
+[data-estado].abierto::before{background:#3FB45F}
+.buscar input{width:100%;min-height:48px;padding:0 16px;font:16px Figtree,system-ui,sans-serif;-webkit-appearance:none;appearance:none}

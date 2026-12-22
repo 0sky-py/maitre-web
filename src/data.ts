@@ -50,6 +50,8 @@ export type Plan = {
   name: string
   price: string
   monthly: string
+  /** Precio del año completo: 10 mensualidades. Si no quiere ofrecerlo, bórrelo de los planes. */
+  annual?: string
   desc: string
   features: string[]
   badge?: string
@@ -62,6 +64,7 @@ export const plans: Plan[] = [
     name: "Presencia",
     price: "Q1,200",
     monthly: "Q129",
+    annual: "Q1,290",
     desc: "Para aparecer en internet con su menú, horario y ubicación.",
     features: ["Página de una sección", "Menú con precios", "Horario, ubicación y WhatsApp", "Dominio, hosting y certificado de seguridad"],
   },
@@ -69,6 +72,7 @@ export const plans: Plan[] = [
     name: "Reservas",
     price: "Q2,200",
     monthly: "Q229",
+    annual: "Q2,290",
     desc: "Para restaurantes que reciben reservas y usan menú en la mesa.",
     features: ["Todo lo de Presencia", "Galería de fotos", "Reservas por WhatsApp", "Menú QR para sus mesas", "Ficha de Google Business", "Hasta 4 cambios de menú al mes"],
     badge: "Recomendado",
@@ -78,13 +82,15 @@ export const plans: Plan[] = [
     name: "Pedidos",
     price: "Q3,900",
     monthly: "Q399",
+    annual: "Q3,990",
     desc: "Para vender en línea sin pagar comisiones por pedido.",
-    features: ["Todo lo de Reservas", "Pedidos en línea con carrito", "Panel para editar su menú", "Pagos en línea", "Carta en inglés"],
+    features: ["Todo lo de Reservas", "Pedidos en línea con carrito", "Panel para editar su menú", "Carta en inglés", "Pagos en línea (próximamente)"],
   },
   {
     name: "Firma",
     price: "Desde Q8,000",
     monthly: "Q599",
+    annual: "Q5,990",
     desc: "Diseño a la medida para restaurantes de alto nivel.",
     features: ["Diseño hecho solo para su restaurante", "Animaciones y video de fondo", "Carta interactiva y cava de vinos", "Reservas con calendario", "Página en español e inglés"],
     badge: "A la medida",
@@ -103,7 +109,7 @@ export const comparison: { feature: string; values: (boolean | string)[] }[] = [
   { feature: "Ficha de Google Business", values: [false, true, true, true] },
   { feature: "Cambios de menú", values: ["1 al mes", "4 al mes", "Su panel", "Su panel"] },
   { feature: "Pedidos en línea", values: [false, false, true, "Opcional"] },
-  { feature: "Pagos en línea", values: [false, false, true, "Opcional"] },
+  { feature: "Pagos en línea", values: [false, false, "Próximamente", "Próximamente"] },
   { feature: "Carta en inglés", values: [false, false, true, true] },
   { feature: "Diseño a la medida y animaciones", values: [false, false, false, true] },
 ]
@@ -125,7 +131,11 @@ export const steps = [
 export const faqs = [
   {
     q: "¿Quién cambia el menú cuando sube un precio?",
-    a: "Nosotros, cuando nos escribe por WhatsApp, dentro de los cambios que incluye su plan. En los planes Pedidos y Firma tiene además un panel para cambiar platos y precios usted mismo desde el celular.",
+    a: "Nosotros, cuando nos escribe por WhatsApp, dentro de los cambios que incluye su plan. En los planes Pedidos y Firma tiene además un panel: entra con su correo, cambia platos y precios desde el celular y los publica usted mismo.",
+  },
+  {
+    q: "¿Puedo armar la página yo mismo?",
+    a: "Sí. En Armar mi página elige un estilo, escribe su menú y ve cómo queda en el celular mientras la edita. Es gratis probarlo. Cuando le guste, nos la envía y la publicamos.",
   },
   {
     q: "¿Por qué no solo un PDF en Google Drive?",
@@ -145,7 +155,11 @@ export const faqs = [
   },
   {
     q: "¿Qué incluye la mensualidad?",
-    a: "El hosting, el dominio, el certificado de seguridad, el soporte por WhatsApp y los cambios de menú de su plan.",
+    a: "El hosting, el dominio, el certificado de seguridad, el soporte por WhatsApp y los cambios de menú de su plan. Si paga el año completo, paga 10 meses y recibe 12.",
+  },
+  {
+    q: "¿De quién es el dominio?",
+    a: "De su restaurante. Lo registramos a su nombre, así que es suyo.",
   },
   {
     q: "¿Pueden hacer un sistema de facturación?",

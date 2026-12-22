@@ -42,6 +42,7 @@ export function Pricing() {
                 <p className={cn("mt-1 text-sm text-muted-foreground", p.premium && "text-white/70")}>
                   de instalación, más <span className={cn("font-semibold text-foreground", p.premium && "text-white")}>{p.monthly} al mes</span>
                 </p>
+                {p.annual && <p className={cn("mt-1 text-sm text-muted-foreground", p.premium && "text-white/70")}>o {p.annual} al año, con 2 meses gratis</p>}
                 <Separator className={cn("my-5", p.premium && "bg-white/15")} />
                 <ul className="grid gap-2.5 text-sm">
                   {p.features.map((f) => (

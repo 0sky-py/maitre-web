@@ -40,6 +40,9 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          <Button asChild variant="ghost" className="hidden md:inline-flex">
+            <a href="cuenta/">Entrar</a>
+          </Button>
           <Button asChild className="max-[359px]:hidden">
             <a href="#contacto">Solicitar propuesta</a>
           </Button>
@@ -55,7 +58,7 @@ export function SiteHeader() {
                 <SheetDescription>Páginas web para restaurantes</SheetDescription>
               </SheetHeader>
               <nav className="grid gap-1 px-2" aria-label="Secciones">
-                {links.map((l) => (
+                {[...links, { href: "cuenta/", label: "Entrar a mi cuenta" }].map((l) => (
                   <SheetClose asChild key={l.href}>
                     <a href={l.href} className="rounded-md px-3 py-3 text-base font-medium hover:bg-accent">
                       {l.label}

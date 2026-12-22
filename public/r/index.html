@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menú</title>
+<meta property="og:title" content="Mira nuestro menú">
+<meta property="og:description" content="Menú, horario y contacto del restaurante.">
+<script src="../config.js"></script>
+</head>
+<body style="margin:0;background:#FBF7F4;color:#1F1B1A;font:17px/1.5 system-ui,sans-serif">
+<main id="m" style="min-height:100svh;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;text-align:center" role="status">Cargando...</main>
+<noscript>Activa JavaScript para ver el menú.</noscript>
+<script>
+// La dirección pública de cada restaurante: /r/?lafonda. Busca su página publicada y abre su estilo.
+{
+  const dir = decodeURIComponent((location.search.slice(1).split('&')[0] || '').replace(/^s=/, '')).toLowerCase();
+  const m = document.getElementById('m');
+  const aviso = (t, p) => { m.innerHTML = `<h1 style="font-size:28px;margin:0;color:#6E1F2C">${t}</h1><p style="margin:0;max-width:40ch">${p}</p>`; document.title = t; };
+  const no = () => aviso('Esta página no está disponible', 'Revisa que la dirección esté bien escrita, o pregúntale al restaurante.');
+  if (!/^[a-z0-9.-]{3,80}$/.test(dir)) no();
+  else fetch(MAITRE.supabaseUrl + '/rest/v1/rpc/ver_pagina', {method: 'POST', headers: {apikey: MAITRE.supabaseKey, 'content-type': 'application/json'}, body: JSON.stringify({p_direccion: dir})})
+    .then(r => { if (!r.ok) throw 0; return r.json(); })
+    .then(d => {
+      if (!d || !/^(ceniza|bruma|chispa)$/.test(d.plantilla)) return no();
+      try { sessionStorage.setItem('maitre-r:' + dir, JSON.stringify(d)); } catch (e) {}
+      location.replace('../demos/' + d.plantilla + '.html?s=' + encodeURIComponent(dir) + location.hash);
+    })
+    .catch(() => aviso('No se pudo cargar la página', 'Revisa tu conexión a internet y vuelve a abrirla.'));
+}
+</script>
+</body>
+</html>

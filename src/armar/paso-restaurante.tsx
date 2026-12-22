@@ -92,7 +92,7 @@ function Galeria({ sitio, cambiar }: Pick<Props, "sitio" | "cambiar">) {
           <button
             type="button"
             className="text-sm text-primary underline-offset-4 hover:underline"
-            onClick={() => cambiar((s) => ({ ...s, galeria: (s.galeria ?? []).filter((f) => f.foto.startsWith("data:")) }))}
+            onClick={() => cambiar((s) => ({ ...s, galeria: (s.galeria ?? []).filter((f) => !/^[up]:/.test(f.foto)) }))}
           >
             Quitar las de ejemplo
           </button>

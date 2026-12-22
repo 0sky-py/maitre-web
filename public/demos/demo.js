@@ -29,10 +29,17 @@
   const ESC = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'};
   const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const NUBE = String(window.MAITRE?.supabaseUrl || '').replace(/\/+$/, '');
+  const LLAVE = String(window.MAITRE?.supabaseKey || '');
+  // Foto subida por un restaurante a su cuenta: s:<cuenta>/<página>/<archivo>
+  const FOTO_NUBE = /^s:([0-9a-f-]{36}\/[0-9a-f-]{36}\/[\w-]{6,64}\.(?:jpg|png|webp))$/;
+  const sinTildes = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const aMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 
   window.Demo = {
     sitio: null,
     custom: false,
+    publica: false,
     toast(text) {
       toast.textContent = text;
       toast.classList.add('on');
@@ -40,6 +47,11 @@
       timer = setTimeout(() => toast.classList.remove('on'), 3200);
     },
     whatsapp(text) {
+      // En la página publicada el botón abre WhatsApp de una vez.
+      if (Demo.publica && Demo.sitio?.whatsapp) {
+        window.open(Demo.waHref(Demo.sitio.whatsapp, text), '_blank', 'noopener');
+        return;
+      }
       msgBox.textContent = text;
       const num = Demo.custom && Demo.sitio?.whatsapp;
       const abrir = sheet.querySelector('[data-abrir]');
@@ -59,6 +71,8 @@
     pic(id, w, h) {
       if (!id) return '';
       if (/^data:image\/(jpeg|png|webp);base64,/.test(id)) return id;
+      const n = FOTO_NUBE.exec(id);
+      if (n) return NUBE ? `${NUBE}/storage/v1/object/public/fotos/${n[1]}` : '';
       const m = /^([up]):([\w-]{3,80})$/.exec(id);
       if (!m) return '';
       return m[1] === 'p'
@@ -76,12 +90,60 @@
     img(id, w, h, alt = '', cls = '') {
       const src = Demo.pic(id, w, h);
       if (!src) return '';
-      const set = src.startsWith('data:') ? '' : ` srcset="${src} 1x, ${Demo.pic(id, w * 2, h * 2)} 2x"`;
+      const set = !/^[up]:/.test(id) ? '' : ` srcset="${src} 1x, ${Demo.pic(id, w * 2, h * 2)} 2x"`;
       return `<img class="ph-only ${cls}" src="${src}"${set} width="${w}" height="${h}" alt="${Demo.esc(alt)}" loading="lazy" decoding="async">`;
     },
     hora(t) { return String(t || '').replace(/^0(\d)/, '$1'); },
-    // Lunes = 0 ... domingo = 6
-    hoy() { return (new Date().getDay() + 6) % 7; },
+    // Día (lunes = 0 ... domingo = 6) y minuto actual en Guatemala, sin importar dónde esté el celular.
+    ahora() {
+      const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: 'America/Guatemala', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'})
+        .formatToParts(new Date()).map(x => [x.type, x.value]));
+      return {dia: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(p.weekday), min: Number(p.hour) * 60 + Number(p.minute)};
+    },
+    hoy() { return Demo.ahora().dia; },
+    // "Abierto ahora, cierra a las 22:30" o "Cerrado, abre mañana a las 13:00".
+    estado(h, {dia, min} = Demo.ahora()) {
+      const alas = t => `a la${/^0?1:/.test(t) ? '' : 's'} ${Demo.hora(t)}`;
+      const ayer = h[(dia + 6) % 7], hoy = h[dia];
+      if (!ayer.c && aMin(ayer.z) <= aMin(ayer.a) && min < aMin(ayer.z)) return {abierto: true, hasta: ayer.z, texto: `Abierto ahora, cierra ${alas(ayer.z)}`};
+      if (!hoy.c) {
+        const a = aMin(hoy.a), z = aMin(hoy.z) <= a ? aMin(hoy.z) + 1440 : aMin(hoy.z);
+        if (min >= a && min < z) return {abierto: true, hasta: hoy.z, texto: `Abierto ahora, cierra ${alas(hoy.z)}`};
+        if (min < a) return {abierto: false, texto: `Cerrado, abre hoy ${alas(hoy.a)}`};
+      }
+      for (let k = 1; k <= 7; k++) {
+        const d = h[(dia + k) % 7];
+        if (!d.c) return {abierto: false, texto: `Cerrado, abre ${k === 1 ? 'mañana' : 'el ' + DIAS[(dia + k) % 7]} ${alas(d.a)}`};
+      }
+      return null;
+    },
+    pintarEstado(ingles = false) {
+      const e = Demo.sitio && Demo.estado(Demo.sitio.horario);
+      document.querySelectorAll('[data-estado]').forEach(el => {
+        el.hidden = !e;
+        if (!e) return;
+        el.classList.toggle('abierto', e.abierto);
+        el.textContent = !ingles ? e.texto : e.abierto ? `Open now until ${Demo.hora(e.hasta)}` : 'Closed now';
+      });
+    },
+    // Buscador de platos: esconde lo que no coincide. Solo aparece en menús largos.
+    buscador({input, caja, menu, item, seccion, nav, vacio}) {
+      Demo.filtrar = () => {
+        const items = [...menu.querySelectorAll(item)];
+        caja.hidden = items.length < 12;
+        const q = caja.hidden ? [] : sinTildes(input.value).split(/\s+/).filter(Boolean);
+        let n = 0;
+        items.forEach(el => { const t = sinTildes(el.textContent); const si = q.every(p => t.includes(p)); el.hidden = !si; if (si) n++; });
+        menu.querySelectorAll(seccion).forEach(s => {
+          s.hidden = !s.querySelector(`${item}:not([hidden])`);
+          const a = nav.querySelector(`a[href="#${s.id}"]`); if (a) a.hidden = s.hidden;
+        });
+        vacio.hidden = n > 0 || !q.length;
+      };
+      input.addEventListener('input', () => Demo.filtrar());
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+    },
+    filtrar() {},
     dia(i) { return DIAS[i]; },
     // Junta los días seguidos con el mismo horario: "Martes a jueves: 13:00 a 22:30".
     grupos(h) {
@@ -118,14 +180,16 @@
   // ---- Datos de una página armada: todo lo que llega de afuera se limpia antes de usarse ----
   const str = (v, max) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, max) : '';
   const num = (v, max = 100000) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.min(Math.round(n * 100) / 100, max) : 0; };
-  const foto = v => typeof v === 'string' && (/^[up]:[\w-]{3,80}$/.test(v) || (v.length < 1500000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v))) ? v : '';
+  const foto = v => typeof v === 'string' && (/^[up]:[\w-]{3,80}$/.test(v) || FOTO_NUBE.test(v) || (v.length < 1500000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v))) ? v : '';
   const idv = (v, i, pre) => typeof v === 'string' && /^[a-z][a-z0-9-]{0,40}$/.test(v) ? v : `${pre}${i + 1}`;
   const hhmm = v => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : '';
   const https = v => { const s = str(v, 400); try { const u = new URL(s); return u.protocol === 'https:' ? u.href : ''; } catch (e) { return ''; } };
   const lista = (v, max) => Array.isArray(v) ? v.slice(0, max) : [];
 
-  Demo.sanear = (s, P) => {
-    const b = P.sitio;
+  // En el armador, lo que falta se ve con el ejemplo. En la página publicada nunca:
+  // lo que el restaurante no llenó simplemente no aparece.
+  Demo.sanear = (s, P, publica = false) => {
+    const b = publica ? {...P.sitio, nombre: 'Restaurante', eslogan: '', direccion: '', referencia: '', galeria: []} : P.sitio;
     s = s && typeof s === 'object' ? s : {};
     const r = {v: 1, plantilla: P.id};
     r.paleta = P.paletas.some(p => p.id === s.paleta) ? s.paleta : P.paletas[0].id;
@@ -194,6 +258,19 @@
     return JSON.parse(new TextDecoder().decode(bytes));
   };
 
+  const llamar = async (fn, args) => {
+    const r = await fetch(`${NUBE}/rest/v1/rpc/${fn}`, {method: 'POST', headers: {apikey: LLAVE, 'content-type': 'application/json'}, body: JSON.stringify(args)});
+    if (!r.ok) throw new Error('error ' + r.status);
+    return r.json();
+  };
+
+  // Pantalla sencilla cuando una página no existe, está en pausa o no hay conexión.
+  const aviso = (titulo, texto) => {
+    root.classList.remove('editor-espera');
+    document.title = titulo;
+    document.body.innerHTML = `<main style="min-height:100svh;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;text-align:center;background:#FBF7F4;color:#1F1B1A;font:17px/1.5 Figtree,system-ui,sans-serif"><h1 style="font-size:28px;margin:0;color:#6E1F2C">${titulo}</h1><p style="margin:0;max-width:40ch">${texto}</p><button type="button" onclick="location.reload()" style="margin-top:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid #6E1F2C;background:#fff;color:#6E1F2C;font:600 16px Figtree,system-ui,sans-serif;cursor:pointer">Intentar de nuevo</button></main>`;
+  };
+
   const LOCAL = 'maitre-sitios';
   const original = {title: document.title, bar: null, portada: null};
 
@@ -205,7 +282,7 @@
     // Los nombres largos usan una letra más chica en la portada.
     root.dataset.largo = s.nombre.length > 18 ? 'largo' : s.nombre.length > 10 ? 'medio' : '';
     document.querySelectorAll('[data-s="nombre"]').forEach(el => { el.textContent = s.nombre; });
-    document.querySelectorAll('[data-s="eslogan"]').forEach(el => { el.textContent = s.eslogan; });
+    document.querySelectorAll('[data-s="eslogan"]').forEach(el => { el.textContent = s.eslogan; el.hidden = !s.eslogan; });
     document.querySelectorAll('img[data-s="logo"]').forEach(el => {
       el.hidden = !s.logo;
       if (s.logo) { el.src = s.logo; el.alt = 'Logo de ' + s.nombre; }
@@ -219,7 +296,7 @@
       } else {
         el.src = original.portada.src;
         if (original.portada.srcset) el.setAttribute('srcset', original.portada.srcset);
-        el.alt = original.portada.alt;
+        el.alt = custom ? '' : original.portada.alt;
       }
     });
     const bar = document.querySelector('.sv-bar');
@@ -227,10 +304,12 @@
       if (original.bar === null) original.bar = bar.innerHTML;
       const editar = origen && origen.tipo === 'local'
         ? `<a href="../armar/?id=${encodeURIComponent(origen.id)}">Editar</a><a class="gold" href="../armar/?id=${encodeURIComponent(origen.id)}#enviar">Publicar</a>`
+        : origen && origen.tipo === 'borrador' ? ''
         : origen && origen.tipo === 'enlace'
           ? `<a class="gold" href="../armar/#c=${origen.c}">Abrir en el armador</a>`
           : '';
       bar.innerHTML = `<span>Vista previa de ${Demo.esc(s.nombre)}, hecha con Maître.</span>${editar}`;
+      bar.hidden = Demo.publica;
       setMedia('foto', false);
     }
   };
@@ -242,16 +321,42 @@
       Demo.custom = custom;
       comun(P, s, custom, origen);
       pintar(s, custom);
+      Demo.filtrar();
+      Demo.pintarEstado(document.documentElement.lang === 'en');
     };
+    setInterval(() => Demo.pintarEstado(document.documentElement.lang === 'en'), 60000);
     addEventListener('message', e => {
       if (e.origin !== location.origin || !e.data || e.data.type !== 'maitre-sitio') return;
       root.classList.remove('editor-espera');
       aplicar(Demo.sanear(e.data.sitio, P), true);
     });
+    const q = new URLSearchParams(location.search);
+    const direccion = q.get('s'), borrador = q.get('v');
+    if (direccion || borrador) {
+      const abrir = async () => {
+        let datos = null;
+        if (direccion) {
+          Demo.publica = true;
+          const clave = 'maitre-r:' + direccion;
+          try { datos = JSON.parse(sessionStorage.getItem(clave)); sessionStorage.removeItem(clave); } catch (e) {}
+          if (!datos) datos = await llamar('ver_pagina', {p_direccion: direccion});
+        } else datos = await llamar('ver_borrador', {p_id: borrador});
+        if (!datos) return aviso('Esta página no está disponible', direccion ? 'Revisa que la dirección esté bien escrita, o pregúntale al restaurante.' : 'El enlace de vista previa ya no existe.');
+        if (datos.plantilla !== P.id && /^(ceniza|bruma|chispa)$/.test(datos.plantilla)) return location.replace(datos.plantilla + '.html' + location.search);
+        origen = {tipo: direccion ? 'publica' : 'borrador'};
+        aplicar(Demo.sanear(datos, P, !!direccion), true);
+        root.classList.remove('editor-espera');
+        // La dirección que ve el cliente es la corta: /r/?lafonda
+        if (direccion) { try { history.replaceState(null, '', '../r/?' + encodeURIComponent(direccion) + location.hash); } catch (e) {} }
+        if (/^#[a-z][a-z0-9-]*$/.test(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      };
+      abrir().catch(() => aviso('No se pudo cargar la página', 'Revisa tu conexión a internet e inténtalo de nuevo.'));
+      return;
+    }
     if (root.classList.contains('editor-espera')) setTimeout(() => root.classList.remove('editor-espera'), 2500);
     try { if (window.parent !== window) window.parent.postMessage({type: 'maitre-lista', plantilla: P.id}, location.origin); } catch (e) {}
 
-    const id = new URLSearchParams(location.search).get('sitio');
+    const id = q.get('sitio');
     if (id) {
       try {
         const g = JSON.parse(localStorage.getItem(LOCAL) || '{}')[id];

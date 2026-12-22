@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { ArrowLeft, ArrowRight, Check, CloudOff, ExternalLink, Eye, FolderOpen } from "lucide-react"
+import { AlertCircle, ArrowLeft, ArrowRight, Check, CloudOff, ExternalLink, Eye, FolderOpen, Loader2, UserRound } from "lucide-react"
 import { toast } from "sonner"
 
 import { Iphone } from "@/components/magicui/iphone"
@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Toaster } from "@/components/ui/sonner"
 import { cn, glass } from "@/lib/utils"
+import { conPanel, publicarCambios, traerPagina } from "@/nube/api"
+import { hayNube, useCuenta } from "@/nube/cliente"
 import { guardar, leer, listar, nuevoId } from "./almacen"
 import { decodificar, urlLocal } from "./enlace"
 import { MisPaginas } from "./mis-paginas"
@@ -20,6 +22,7 @@ import { PasoMenu } from "./paso-menu"
 import { PasoRestaurante } from "./paso-restaurante"
 import { PLANTILLAS, cambiarPlantilla, cargarPlantilla, sitioNuevo } from "./plantillas"
 import type { Categoria, DatosPlantilla, Guardado, PlantillaId, Sitio } from "./tipos"
+import { deNube, useNube } from "./usar-nube"
 import { Telefono, VistaIframe, useEscritorio } from "./vista"
 
 const PASOS = [
@@ -43,6 +46,11 @@ export function Armador() {
   const escritorio = useEscritorio()
   const titulo = useRef<HTMLHeadingElement>(null)
   const guardadas = useMemo(() => listar().length, [])
+  const cuenta = useCuenta()
+  const uid = cuenta.sesion?.user.id
+  const nube = useNube(g, setG, paso, uid, cuenta.admin)
+  const [pedida, setPedida] = useState(() => new URLSearchParams(location.search).get("nube"))
+  const [publicando, setPublicando] = useState(false)
 
   const abrir = useCallback((nuevo: Guardado, enPaso = nuevo.paso) => {
     setG(nuevo)
@@ -94,10 +102,60 @@ export function Armador() {
       abrir(previo, location.hash === "#enviar" ? ULTIMO : previo.paso)
       return
     }
+    if (q.get("nube")) return
     const p = q.get("plantilla")
     if (PLANTILLAS.some((x) => x.id === p)) void elegir(p as PlantillaId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Página abierta desde la cuenta (?nube=): espera a la sesión, la trae y la deja también en este dispositivo.
+  useEffect(() => {
+    if (!pedida || !cuenta.lista) return
+    if (!uid) {
+      location.replace(`../cuenta/?abrir=${encodeURIComponent(pedida)}`)
+      return
+    }
+    const enPaso = Number(new URLSearchParams(location.search).get("paso"))
+    const local = listar().find((x) => x.nube?.id === pedida)
+    let vivo = true
+    const listo = (x: Guardado) => {
+      setPedida(null)
+      abrir(x, enPaso || x.paso)
+    }
+    if (local) return listo(local)
+    traerPagina(pedida, cuenta.admin)
+      .then((p) => {
+        if (!vivo) return
+        if (p) return listo(deNube(p, uid))
+        // Puede que la sesión de administrador todavía se esté confirmando.
+        if (cuenta.admin) {
+          setPedida(null)
+          toast("No encontramos esa página en tu cuenta")
+        }
+      })
+      .catch((e: Error) => vivo && toast("No se pudo abrir la página", { description: e.message }))
+    const t = window.setTimeout(() => vivo && !cuenta.admin && toast("No encontramos esa página en tu cuenta"), 6000)
+    return () => {
+      vivo = false
+      window.clearTimeout(t)
+    }
+  }, [pedida, cuenta.lista, cuenta.admin, uid, abrir])
+
+  const ficha = g?.nube
+  const puedePublicar = !!ficha && ficha.estado === "publicado" && (conPanel(ficha.plan) || cuenta.admin)
+  const publicar = async () => {
+    if (!ficha) return
+    setPublicando(true)
+    try {
+      if (nube.sucio && !(await nube.guardar())) throw new Error("Primero hay que guardar los últimos cambios. Inténtalo de nuevo.")
+      await publicarCambios(ficha.id)
+      toast("Publicado", { description: "Tus clientes ya ven los cambios." })
+    } catch (e) {
+      toast("No se pudo publicar", { description: (e as Error).message })
+    } finally {
+      setPublicando(false)
+    }
+  }
 
   const cambiar = useCallback((fn: (s: Sitio) => Sitio) => setG((prev) => (prev ? { ...prev, sitio: fn(prev.sitio) } : prev)), [])
   const cambiarMenu = useCallback(
@@ -130,7 +188,23 @@ export function Armador() {
   else if (paso === 2) contenido = <PasoMenu sitio={s} cambiarMenu={cambiarMenu} />
   else if (paso === 3) contenido = <PasoContacto sitio={s} cambiar={cambiar} />
   else if (paso === 4) contenido = <PasoDominio key={g!.id} sitio={s} cambiar={cambiar} />
-  else contenido = <PasoEnviar sitio={s} datos={datos} id={g!.id} cambiar={cambiar} irA={irA} />
+  else
+    contenido = (
+      <PasoEnviar
+        sitio={s}
+        datos={datos}
+        id={g!.id}
+        cambiar={cambiar}
+        irA={irA}
+        menuEditado={!!g!.menuEditado}
+        ficha={ficha}
+        conCuenta={!!uid}
+        nubeLista={!nube.sucio && nube.estado === "guardado"}
+        puedePublicar={puedePublicar}
+        publicar={publicar}
+        publicando={publicando}
+      />
+    )
 
   return (
     <>
@@ -140,10 +214,16 @@ export function Armador() {
           <Logo href="../" />
           <span className="hidden border-l pl-3 text-sm text-muted-foreground sm:inline">Arma tu página</span>
           <div className="ml-auto flex items-center gap-3">
-            {guardado === "ok" && (
+            {guardado === "ok" && nube.estado !== "guardando" && nube.estado !== "error" && (
               <span className="hidden items-center gap-1.5 text-xs text-muted-foreground md:flex">
                 <Check className="size-3.5" />
-                Guardado en este dispositivo
+                {nube.estado === "guardado" && !nube.sucio ? "Guardado en tu cuenta" : nube.estado === "sin-conexion" ? "Sin conexión, guardado aquí" : "Guardado en este dispositivo"}
+              </span>
+            )}
+            {nube.estado === "guardando" && (
+              <span className="hidden items-center gap-1.5 text-xs text-muted-foreground md:flex">
+                <Loader2 className="size-3.5 animate-spin" />
+                Guardando
               </span>
             )}
             {guardado === "lleno" && (
@@ -154,11 +234,31 @@ export function Armador() {
             )}
             <Button variant="outline" size="sm" onClick={() => setMisPaginas(true)} className="bg-background/70">
               <FolderOpen />
-              Mis páginas
+              <span className="max-[359px]:sr-only">Mis páginas</span>
             </Button>
+            {hayNube() && cuenta.lista && (
+              <Button asChild size="sm" variant={uid ? "outline" : "default"} className={cn("max-sm:px-2.5", uid && "bg-background/70")}>
+                <a href={uid ? "../cuenta/" : `../cuenta/${g ? `?volver=${encodeURIComponent(g.id)}` : ""}`}>
+                  <UserRound />
+                  <span className="max-sm:sr-only">{uid ? "Mi cuenta" : "Entrar"}</span>
+                </a>
+              </Button>
+            )}
           </div>
         </div>
       </header>
+
+      {nube.estado === "conflicto" && (
+        <Aviso texto="Esta página cambió en otro dispositivo.">
+          <Button size="sm" onClick={() => void nube.usarReciente()}>
+            Usar la más reciente
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => void nube.quedarme()}>
+            Quedarme con esta
+          </Button>
+        </Aviso>
+      )}
+      {nube.estado === "error" && <Aviso texto={nube.detalle || "No se pudo guardar en tu cuenta. Sigue guardada en este dispositivo."} />}
 
       <div className="mx-auto max-w-6xl px-4 pb-32 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)] lg:gap-14 lg:pb-20">
         <main className="min-w-0">
@@ -251,12 +351,19 @@ export function Armador() {
                 )}
               </div>
               {s && g && (
-                <Button asChild variant="outline" size="sm" className="bg-background/70">
-                  <a href={urlLocal(s, g.id)} target="_blank" rel="noopener">
-                    Abrir en grande
-                    <ExternalLink />
-                  </a>
-                </Button>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button asChild variant="outline" size="sm" className="bg-background/70">
+                    <a href={urlLocal(s, g.id)} target="_blank" rel="noopener">
+                      Abrir en grande
+                      <ExternalLink />
+                    </a>
+                  </Button>
+                  {puedePublicar && (
+                    <Button size="sm" onClick={() => void publicar()} disabled={publicando}>
+                      {publicando ? "Publicando" : "Publicar cambios"}
+                    </Button>
+                  )}
+                </div>
               )}
               <p className="max-w-60 text-center text-xs text-muted-foreground">Puedes tocar y desplazarte dentro del teléfono para probarla.</p>
             </div>
@@ -293,8 +400,20 @@ export function Armador() {
         </SheetContent>
       </Sheet>
 
-      <MisPaginas abierto={misPaginas} cambiar={setMisPaginas} actual={g?.id} />
+      <MisPaginas abierto={misPaginas} cambiar={setMisPaginas} actual={g?.id} conCuenta={!!uid} />
       <Toaster position="top-center" />
     </>
+  )
+}
+
+function Aviso({ texto, children }: { texto: string; children?: React.ReactNode }) {
+  return (
+    <div role="status" className="border-b bg-amber-50 text-amber-950">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3 text-sm sm:px-6">
+        <AlertCircle className="size-4 shrink-0" />
+        <span className="font-medium">{texto}</span>
+        {children && <span className="flex flex-wrap gap-2">{children}</span>}
+      </div>
+    </div>
   )
 }

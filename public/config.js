@@ -6,5 +6,10 @@ window.MAITRE = {
   mensaje: "Hola, vi su página y quiero una página web para mi restaurante.",
   // Opcional: dirección de tu propio verificador de dominios .gt (ver servidor/verificar-dominio.js).
   // Si lo dejas vacío, el armador lee el registro de Guatemala con un servicio gratuito y, si no responde, revisa el DNS.
-  verificadorDominios: ""
+  verificadorDominios: "",
+  // Base de datos de las cuentas (supabase.com > tu proyecto > Settings > API Keys).
+  // Estas dos son públicas: lo que protege los datos son las reglas de supabase/instalar.sql.
+  // Nunca pongas aquí la clave secreta (sb_secret_... o service_role).
+  supabaseUrl: "https://qsavlqvwjehecevxaxig.supabase.co",
+  supabaseKey: "sb_publishable_IZVzOosYkTRIFadWhAxtzg_uWkA0UBh"
 };

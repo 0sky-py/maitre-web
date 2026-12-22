@@ -8,8 +8,9 @@ const numero = (v: unknown) => {
   const n = Number(v)
   return Number.isFinite(n) && n >= 0 ? n : 0
 }
+export const FOTO_NUBE = /^s:([0-9a-f-]{36}\/[0-9a-f-]{36}\/[\w-]{6,64}\.(?:jpg|png|webp))$/
 const foto = (v: unknown) =>
-  typeof v === "string" && (/^[up]:[\w-]{3,80}$/.test(v) || /^data:image\/(jpeg|png|webp);base64,/.test(v)) ? v : ""
+  typeof v === "string" && (/^[up]:[\w-]{3,80}$/.test(v) || FOTO_NUBE.test(v) || /^data:image\/(jpeg|png|webp);base64,/.test(v)) ? v : ""
 const hora = (v: unknown) => (typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : "")
 const PLANTILLAS: PlantillaId[] = ["ceniza", "bruma", "chispa"]
 

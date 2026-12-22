@@ -47,14 +47,32 @@ La página queda en `https://SU-USUARIO.github.io/NOMBRE-DEL-REPO/`. Después pu
 
 ## Arma tu página
 
-Está en `https://SU-USUARIO.github.io/NOMBRE-DEL-REPO/armar/`. Hoy funciona sin servidor:
+Está en `https://SU-USUARIO.github.io/NOMBRE-DEL-REPO/armar/`. El restaurante puede armar su página sin cuenta (queda en su celular o computadora) o con cuenta (queda guardada en Supabase, con sus fotos, y la abre desde cualquier dispositivo).
 
-- **Lo que arma cada restaurante se guarda en su propio celular o computadora** (almacenamiento del navegador). En **Mis páginas** puede volver a abrirla, verla o borrarla. Si borra los datos del navegador, se pierde.
-- **Enlace para compartir**: la página viaja completa dentro del enlace (comprimida), así usted la abre tal como la armaron. Las fotos que suben no caben en el enlace; esas se mandan aparte por WhatsApp.
 - **Dominios**: todo se revisa dentro de la página (`src/armar/dominios.ts`).
   - `.com`: en vivo con el registro oficial (RDAP de Verisign).
-  - `.gt` y `.com.gt`: el registro de Guatemala (www.gt) no responde a otras páginas, así que su respuesta se lee con [Jina Reader](https://jina.ai/reader), un servicio gratuito que abre la página del registro y la devuelve como texto. Si no responde, se revisa el DNS (Google o Cloudflare): si el dominio ya funciona en internet sale **Ocupado**; si no, **Parece libre**, y se confirma antes de registrarlo.
-  - Para no depender de un servicio gratuito, publique su propio verificador: `servidor/verificar-dominio.js` trae los pasos para Cloudflare Workers (gratis). Luego ponga su dirección en `verificadorDominios` de `public/config.js` y el armador lo usa primero.
+  - `.gt` y `.com.gt`: el registro de Guatemala (www.gt) no responde a otras páginas, así que su respuesta se lee con [Jina Reader](https://jina.ai/reader), un servicio gratuito. Si no responde, se revisa el DNS: si el dominio ya funciona en internet sale **Ocupado**; si no, **Parece libre**, y se confirma antes de registrarlo.
+  - Para no depender de un servicio gratuito, publique su propio verificador: `servidor/verificar-dominio.js` trae los pasos para Cloudflare Workers (gratis). Luego ponga su dirección en `verificadorDominios` de `public/config.js`.
   - Para probar una sola forma de revisar, agregue `?fuentes=registro` o `?fuentes=dns` a la dirección del armador.
 - **Planes**: el último paso muestra lo que incluye cada plan, con los mismos textos de `src/data.ts` (ahí están de "usted"; el armador los lee de "tú").
-- **Siguiente paso**: para que cada restaurante tenga una cuenta con correo y contraseña y vea su página en cualquier dispositivo, hace falta una base de datos (por ejemplo, un proyecto gratuito de Supabase).
+
+## Cuentas y publicación
+
+| Dirección | Qué es |
+| --- | --- |
+| `cuenta/` | Entrar, crear cuenta y ver las páginas propias. Un administrador ve ahí las de todos los restaurantes. |
+| `r/?lafonda` | La página pública de un restaurante. Es la dirección que va en el QR. |
+| `demos/ceniza.html?v=...` | Vista previa de un borrador, para quien tenga el enlace. |
+| `legal/` | Aviso de privacidad y términos (`src/legal/main.tsx`). |
+
+1. El restaurante edita un **borrador**. Sus clientes solo ven la versión **publicada**.
+2. Cuando la envía, aparece en **Por atender** en el panel de Maître. Ahí se le pone plan y dirección web, y se publica.
+3. Con plan Pedidos o Firma, el restaurante publica sus cambios solo. Con Presencia o Reservas, pide que se los publiquen.
+
+La base de datos está en `supabase/instalar.sql` (tablas, permisos y fotos) y ya está instalada en el proyecto. Para ser administrador, cree su cuenta en `cuenta/` y corra `supabase/hacerme-administrador.sql` con su correo.
+
+`supabaseUrl` y `supabaseKey` van en `public/config.js`. Son públicas; los datos los protegen las reglas de la base. **Nunca suba al repositorio la clave secreta** (`sb_secret_...` o `service_role`).
+
+## Imagen al compartir
+
+`public/og.jpg` es la imagen que sale al mandar el enlace por WhatsApp. Al conectar un dominio propio, cambie `https://0sky-py.github.io/maitre-web/` por el dominio nuevo en `index.html` y `armar/index.html`.

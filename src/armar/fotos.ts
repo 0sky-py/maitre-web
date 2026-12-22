@@ -1,3 +1,5 @@
+import { FOTO_NUBE } from "./normalizar"
+
 // Las fotos se achican en el celular antes de guardarse, para que la página cargue rápido.
 
 async function abrir(file: File): Promise<CanvasImageSource & { width: number; height: number }> {
@@ -44,6 +46,8 @@ export async function leerFoto(file: File, { max = 960, calidad = 0.78, logo = f
 export function verFoto(id: string | undefined, w: number, h: number): string {
   if (!id) return ""
   if (id.startsWith("data:")) return id
+  const n = FOTO_NUBE.exec(id)
+  if (n) return `${window.MAITRE?.supabaseUrl ?? ""}/storage/v1/object/public/fotos/${n[1]}`
   const m = /^([up]):([\w-]+)$/.exec(id)
   if (!m) return ""
   return m[1] === "p"
