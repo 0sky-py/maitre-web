@@ -42,15 +42,15 @@ export async function leerFoto(file: File, { max = 960, calidad = 0.78, logo = f
   return transparente ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", calidad)
 }
 
-/** Dirección de una foto para mostrarla en el armador (de ejemplo o subida). */
+/** Dirección de una foto (de ejemplo o subida). Con h = 0 la foto conserva sus proporciones. */
 export function verFoto(id: string | undefined, w: number, h: number): string {
   if (!id) return ""
   if (id.startsWith("data:")) return id
   const n = FOTO_NUBE.exec(id)
-  if (n) return `${window.MAITRE?.supabaseUrl ?? ""}/storage/v1/object/public/fotos/${n[1]}`
+  if (n) return `${window.CONFIG?.supabaseUrl ?? ""}/storage/v1/object/public/fotos/${n[1]}`
   const m = /^([up]):([\w-]+)$/.exec(id)
   if (!m) return ""
   return m[1] === "p"
-    ? `https://images.pexels.com/photos/${m[2]}/pexels-photo-${m[2]}.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=${w}&h=${h}`
-    : `https://images.unsplash.com/photo-${m[2]}?auto=format&fit=crop&w=${w}&h=${h}&q=70`
+    ? `https://images.pexels.com/photos/${m[2]}/pexels-photo-${m[2]}.jpeg?auto=compress&cs=tinysrgb&w=${w}${h ? `&fit=crop&h=${h}` : ""}`
+    : `https://images.unsplash.com/photo-${m[2]}?auto=format&w=${w}${h ? `&fit=crop&h=${h}` : ""}&q=${h ? 70 : 75}`
 }

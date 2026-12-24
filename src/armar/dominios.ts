@@ -58,7 +58,7 @@ function fuentes() {
 }
 
 async function porVerificadorPropio(dominio: string): Promise<"libre" | "ocupado" | null> {
-  const base = String(window.MAITRE?.verificadorDominios ?? "").trim()
+  const base = String(window.CONFIG?.verificadorDominios ?? "").trim()
   if (!/^https:\/\//.test(base)) return null
   try {
     const r = await traer(`${base}${base.includes("?") ? "&" : "?"}d=${encodeURIComponent(dominio)}`, ESPERA_REGISTRO)

@@ -4,10 +4,10 @@ import { createClient, type Session, type SupabaseClient } from "@supabase/supab
 let c: SupabaseClient | null = null
 
 /** true si config.js tiene los datos de Supabase. Sin ellos, el armador sigue funcionando solo en el dispositivo. */
-export const hayNube = () => !!(window.MAITRE?.supabaseUrl && window.MAITRE?.supabaseKey)
+export const hayNube = () => !!(window.CONFIG?.supabaseUrl && window.CONFIG?.supabaseKey)
 
 export function nube(): SupabaseClient {
-  c ??= createClient(window.MAITRE!.supabaseUrl!, window.MAITRE!.supabaseKey!, {
+  c ??= createClient(window.CONFIG!.supabaseUrl!, window.CONFIG!.supabaseKey!, {
     auth: {
       storageKey: "maitre-sesion",
       persistSession: true,

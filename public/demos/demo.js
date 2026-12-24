@@ -29,8 +29,8 @@
   const ESC = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'};
   const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-  const NUBE = String(window.MAITRE?.supabaseUrl || '').replace(/\/+$/, '');
-  const LLAVE = String(window.MAITRE?.supabaseKey || '');
+  const NUBE = String(window.CONFIG?.supabaseUrl || '').replace(/\/+$/, '');
+  const LLAVE = String(window.CONFIG?.supabaseKey || '');
   // Foto subida por un restaurante a su cuenta: s:<cuenta>/<página>/<archivo>
   const FOTO_NUBE = /^s:([0-9a-f-]{36}\/[0-9a-f-]{36}\/[\w-]{6,64}\.(?:jpg|png|webp))$/;
   const sinTildes = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

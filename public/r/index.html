@@ -19,7 +19,7 @@
   const aviso = (t, p) => { m.innerHTML = `<h1 style="font-size:28px;margin:0;color:#6E1F2C">${t}</h1><p style="margin:0;max-width:40ch">${p}</p>`; document.title = t; };
   const no = () => aviso('Esta página no está disponible', 'Revisa que la dirección esté bien escrita, o pregúntale al restaurante.');
   if (!/^[a-z0-9.-]{3,80}$/.test(dir)) no();
-  else fetch(MAITRE.supabaseUrl + '/rest/v1/rpc/ver_pagina', {method: 'POST', headers: {apikey: MAITRE.supabaseKey, 'content-type': 'application/json'}, body: JSON.stringify({p_direccion: dir})})
+  else fetch(CONFIG.supabaseUrl + '/rest/v1/rpc/ver_pagina', {method: 'POST', headers: {apikey: CONFIG.supabaseKey, 'content-type': 'application/json'}, body: JSON.stringify({p_direccion: dir})})
     .then(r => { if (!r.ok) throw 0; return r.json(); })
     .then(d => {
       if (!d || !/^(ceniza|bruma|chispa)$/.test(d.plantilla)) return no();

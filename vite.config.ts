@@ -42,6 +42,8 @@ export default defineConfig({
         cuenta: path.resolve(import.meta.dirname, "cuenta/index.html"),
         legal: path.resolve(import.meta.dirname, "legal/index.html"),
         armar: path.resolve(import.meta.dirname, "armar/index.html"),
+        titanio: path.resolve(import.meta.dirname, "demos/titanio.html"),
+        silicio: path.resolve(import.meta.dirname, "demos/silicio.html"),
       },
     },
   },

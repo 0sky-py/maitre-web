@@ -1,5 +1,7 @@
 // Configuración del sitio. Cambia estos valores y listo.
-window.MAITRE = {
+window.CONFIG = {
+  // El nombre de tu negocio. Se cambia solo aquí: al publicar, cambia en todas las páginas.
+  marca: "Obsidiana",
   // Tu número de WhatsApp con código de país, solo dígitos. Ejemplo: "50212345678"
   whatsapp: "50250148918",
   // Mensaje con el que se abre el chat cuando alguien toca "Escríbenos"
