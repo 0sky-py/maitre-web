@@ -70,7 +70,7 @@ function CategoriasFoto() {
   const cats = sitio.menu.filter((c) => c.items.length)
   if (cats.length < 2) return null
   return (
-    <nav aria-label="Categorías" className="repisa flex snap-x gap-3 overflow-x-auto py-9 md:justify-center md:gap-7 md:py-12">
+    <nav aria-label="Explorar" className="repisa flex snap-x gap-3 overflow-x-auto py-9 md:justify-center md:gap-7 md:py-12">
       {cats.map((c) => (
         <Enlace key={c.id} a={{ v: "categoria", id: c.id }} className="group w-[108px] text-center md:w-32">
           <span className="block overflow-hidden rounded-[26px] bg-placa">
@@ -99,7 +99,7 @@ function CategoriasIcono() {
   const { sitio } = useTienda()
   const cats = sitio.menu.filter((c) => c.items.length)
   return (
-    <nav aria-label="Categorías" className="repisa flex snap-x gap-3 overflow-x-auto py-7 md:py-9">
+    <nav aria-label="Explorar" className="repisa flex snap-x gap-3 overflow-x-auto py-7 md:py-9">
       {cats.map((c) => {
         const I = iconoDe(c.nombre)
         return (
@@ -143,7 +143,7 @@ function Razones() {
   const { sitio } = useTienda()
   if (!sitio.razones?.length) return null
   return (
-    <Repisa titulo={`Por qué ${sitio.nombre}.`} resto="Compra tranquilo." className="bg-placa">
+    <Repisa enfocable titulo={`Por qué ${sitio.nombre}.`} resto="Compra tranquilo." className="bg-placa">
       {sitio.razones.map((r) => {
         const I = ICONO_RAZON[r.icono] ?? Store
         return (

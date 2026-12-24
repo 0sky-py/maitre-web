@@ -75,7 +75,7 @@ function Tienda({ vista }: { vista: boolean }) {
   return (
     <>
       {!vista && <BarraOrigen origen={origen} nombre={sitio.nombre} />}
-      {ruta.v === "inicio" && sitio.aviso?.trim() && <p className="bg-placa px-5 py-2.5 text-center text-[14px] text-balance">{sitio.aviso}</p>}
+      {ruta.v === "inicio" && sitio.aviso?.trim() && <p role="region" aria-label="Aviso" className="bg-placa px-5 py-2.5 text-center text-[14px] text-balance">{sitio.aviso}</p>}
       <Barra tecnica={TECNICA && hayArma} />
       <main className="min-h-[70svh]">
         {ruta.v === "inicio" ? (
@@ -109,7 +109,7 @@ function BarraOrigen({ origen, nombre }: { origen: Origen; nombre: string }) {
   const b = "inline-flex min-h-9 items-center rounded-full px-3.5 font-medium transition"
   const armador = "../armar/"
   return (
-    <div className="barra-demo">
+    <aside aria-label="Sobre esta página" className="barra-demo">
       <span className="mr-auto min-w-0 flex-1">
         {origen.tipo === "demo" ? (
           <>
@@ -144,7 +144,7 @@ function BarraOrigen({ origen, nombre }: { origen: Origen; nombre: string }) {
           Abrir en el armador
         </a>
       )}
-    </div>
+    </aside>
   )
 }
 

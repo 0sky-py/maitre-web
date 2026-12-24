@@ -95,8 +95,8 @@ export function Entrar({ crear }: { crear: boolean }) {
       {modo !== "olvide" ? (
         <Tabs value={modo} onValueChange={(v) => ir(v as Modo)}>
           <TabsList className="h-11 w-full rounded-full p-1 [&>button]:h-full [&>button]:rounded-full [&>button]:text-[15px]">
-            <TabsTrigger value="entrar">Entrar</TabsTrigger>
-            <TabsTrigger value="crear">Crear cuenta</TabsTrigger>
+            <TabsTrigger value="entrar" aria-controls={undefined}>Entrar</TabsTrigger>
+            <TabsTrigger value="crear" aria-controls={undefined}>Crear cuenta</TabsTrigger>
           </TabsList>
         </Tabs>
       ) : (

@@ -86,11 +86,11 @@ export const plantillas: PlantillaVenta[] = [
 ]
 
 /** Otros negocios. foto: id de Unsplash (la parte después de "photo-" en su dirección). */
-export const otros: { nombre: string; texto: string; foto: string; con?: "titanio" | "silicio" }[] = [
+export const otros: { nombre: string; texto: string; foto: string; con?: "titanio" | "silicio"; plan?: "Reservas" }[] = [
   { nombre: "Ropa y calzado", texto: "Con Titanio: tallas, colores y varias fotos por prenda.", foto: "1567401893414-76b7b1e5a7a5", con: "titanio" },
   { nombre: "Repuestos y talleres", texto: "Con Silicio: cada pieza con su ficha técnica.", foto: "1558618666-fcd25c85cd64", con: "silicio" },
   { nombre: "Ferretería y abarrotes", texto: "Con Silicio: categorías, buscador y existencias.", foto: "1601598851547-4302969d0614", con: "silicio" },
-  { nombre: "Belleza y spa", texto: "Con Titanio, sin bolsa: tus clientes preguntan por WhatsApp.", foto: "1556741533-6e6a62bd8b49", con: "titanio" },
+  { nombre: "Belleza y spa", texto: "Con Titanio, sin bolsa: tus clientes preguntan por WhatsApp.", foto: "1556741533-6e6a62bd8b49", con: "titanio", plan: "Reservas" },
   { nombre: "Algo distinto", texto: "Cuéntanos qué vendes y la diseñamos a la medida.", foto: "1556740738-b6a63e27c4df" },
 ]
 

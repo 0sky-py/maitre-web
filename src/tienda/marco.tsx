@@ -287,7 +287,7 @@ export function Pie() {
           <p className="text-[19px] font-semibold tracking-[-0.02em] text-texto">{sitio.nombre}</p>
           {sitio.eslogan && <p className="mt-2 max-w-xs leading-relaxed">{sitio.eslogan}</p>}
         </div>
-        <nav aria-label="Categorías">
+        <nav aria-label="Comprar">
           <p className="font-semibold text-texto">Comprar</p>
           <ul className="mt-2">
             {cats.slice(0, 7).map((c) => (

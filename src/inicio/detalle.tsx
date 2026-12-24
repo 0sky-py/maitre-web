@@ -136,7 +136,7 @@ function Producto({ color, setColor, cap, setCap, bolsa, setBolsa }: PropsProduc
     <div className="w-full max-w-[400px] overflow-hidden rounded-[24px] bg-white text-[#1d1d1f] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.28)]">
       <div className="flex h-12 items-center justify-between px-5 text-[15px] font-semibold">
         Titanio
-        <span className="relative" aria-label={`Bolsa, ${bolsa} productos`}>
+        <span className="relative" role="img" aria-label={`Bolsa, ${bolsa} productos`}>
           <ShoppingBag className="size-5" strokeWidth={1.7} />
           {bolsa > 0 && (
             <span key={bolsa} className="absolute -right-1.5 -bottom-1 grid size-[17px] place-items-center rounded-full bg-[#1d1d1f] text-[10px] text-white motion-safe:animate-[salto_0.35s_ease-out]">

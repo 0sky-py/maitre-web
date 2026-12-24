@@ -70,7 +70,7 @@ function Leyenda({ id, corre, alternar }: { id: string; corre: boolean; alternar
   const p = plantillas.find((x) => x.id === id)!
   return (
     <div className="contenido relative flex flex-wrap items-center justify-center gap-x-4 gap-y-3 pt-10 pb-14 text-center text-[15px] md:pt-16 md:pb-20 md:text-[17px]">
-      <p className="text-muted-foreground">
+      <p className="text-foreground/80">
         <span className="font-semibold text-foreground">{p.nombre}.</span> {p.para}.
       </p>
       <div className="flex items-center gap-2">
@@ -126,7 +126,7 @@ function Posado({ children, className, alto }: { children: (copia: boolean) => R
   return (
     <div className={cn("relative", className)} aria-hidden="true">
       {children(false)}
-      <div className="pointer-events-none absolute inset-x-0 top-full overflow-hidden [mask-image:linear-gradient(to_bottom,rgba(0,0,0,0.3),transparent)]" style={{ height: alto }}>
+      <div className="pointer-events-none absolute inset-x-0 top-full overflow-hidden [mask-image:linear-gradient(to_bottom,rgba(0,0,0,0.24),transparent_82%)]" style={{ height: alto }}>
         <div className="-scale-y-100 blur-[1.5px]">{children(true)}</div>
       </div>
     </div>

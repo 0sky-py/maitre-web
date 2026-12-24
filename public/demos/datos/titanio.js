@@ -68,7 +68,7 @@
             fotos: ['u:1589492477829-5e65395b66cc'],
             ficha: [{t: 'Pantalla', v: '5.8 pulgadas'}, {t: 'Almacenamiento', v: '256 GB'}, {t: 'Estado', v: 'Como nuevo'}, {t: 'Conector', v: 'Lightning'}, {t: 'Garantía', v: '6 meses'}]}
         ]},
-        {id: 'mac', nombre: 'Mac', nota: 'Para estudiar, crear y trabajar.', foto: 'u:1738494610272-73d030462f8e', fondo: '#6a6a6b', items: [
+        {id: 'mac', nombre: 'Mac', nota: 'Para estudiar, crear y trabajar.', foto: 'u:1738494610272-73d030462f8e', fondo: '#58585a', items: [
           {id: 'macbook-pro-14', nombre: 'MacBook Pro de 14 pulgadas', marca: 'Apple', desc: 'Para video, música y proyectos pesados, sin hacer ruido.', precio: 16999, foto: 'u:1738494610272-73d030462f8e', destacado: true, quedan: 4,
             fotos: ['u:1738494610263-cd98267f3a0d', 'u:1616560091035-863cdf9e23e6', 'u:1651241678796-422d47d747ce'],
             grupos: [{nombre: 'Memoria', opciones: [{nombre: '16 GB'}, {nombre: '24 GB', mas: 1700}]}, {nombre: 'Almacenamiento', opciones: [{nombre: '512 GB'}, {nombre: '1 TB', mas: 1700}]}],

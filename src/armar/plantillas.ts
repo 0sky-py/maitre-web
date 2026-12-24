@@ -186,7 +186,7 @@ export function cambiarPlantilla(actual: Sitio, d: DatosPlantilla, menuEditado: 
     ...actual,
     ...(mismoTipo
       ? {}
-      : { catalogo: nuevo.catalogo, envioGratis: nuevo.envioGratis, recoger: nuevo.recoger, cuotas: nuevo.cuotas, pagos: nuevo.pagos }),
+      : { catalogo: TIPO[d.id] === "tienda" ? ["Presencia", "Reservas"].includes(actual.plan ?? "") : undefined, envioGratis: nuevo.envioGratis, recoger: nuevo.recoger, cuotas: nuevo.cuotas, pagos: nuevo.pagos }),
     plantilla: d.id,
     paleta: d.paletas.some((p) => p.id === actual.paleta) ? actual.paleta : d.paletas[0].id,
     menu: menuEditado ? actual.menu : nuevo.menu,

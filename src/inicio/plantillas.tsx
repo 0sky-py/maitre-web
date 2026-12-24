@@ -82,7 +82,7 @@ export function Otros() {
       {otros.map((o) => (
         <a
           key={o.nombre}
-          href={o.con ? `armar/?plantilla=${o.con}` : "#contacto"}
+          href={o.con ? `armar/?plantilla=${o.con}${o.plan ? `&plan=${o.plan}` : ""}` : "#contacto"}
           className="group relative h-[430px] w-[min(74vw,300px)] overflow-hidden rounded-[28px] bg-texto text-white outline-offset-4 md:h-[480px] md:w-[340px]"
         >
           <img

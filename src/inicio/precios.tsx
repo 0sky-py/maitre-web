@@ -32,7 +32,7 @@ export function Precios() {
         ))}
       </div>
       <p className="contenido mt-6 text-[15px] text-suave">
-        {anual ? "Por año pagas 10 meses y recibes 12." : "Por mes, sin plazo fijo."} Todos los planes incluyen dominio, hosting, certificado de seguridad y soporte por WhatsApp.
+        {anual && "Por año pagas 10 meses y recibes 12. "}Todos los planes incluyen dominio, hosting, certificado de seguridad y soporte por WhatsApp.
       </p>
 
       <div className="contenido mt-10">
