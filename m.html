@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>M</title>
+<style>body{margin:0;background:#fff;overflow:hidden}#g{display:flex}#g>div{position:relative;overflow:hidden;flex:none}iframe{border:0;position:absolute;left:0;top:0;transform-origin:0 0}</style></head>
+<body><div id="g" aria-hidden="true"></div><script>
+// u=ruta|ruta  w=ancho  s=escala  a=alto de cada franja  d=desde  n=franjas por ruta  H=alto del marco
+const q=new URLSearchParams(location.search),v=(k,d)=>+(q.get(k)||d),w=v('w',390),s=v('s',1.5),a=v('a',660),d=v('d',0),n=v('n',1),H=v('H',a);
+q.get('u').split('|').forEach(u=>{for(let k=0;k<n;k++){const c=document.createElement('div');c.style.cssText=`width:${w*s}px;height:${a*s}px`;
+c.innerHTML=`<iframe width="${w}" height="${H}" style="transform:scale(${s}) translateY(${-(d+k*a)}px)" src="https://0sky-py.github.io/maitre-web/${u}" tabindex="-1"></iframe>`;g.append(c)}})
+</script></body></html>
