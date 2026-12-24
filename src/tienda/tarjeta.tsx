@@ -62,7 +62,7 @@ export function BotonFavorito({ p, className }: { p: Producto; className?: strin
 
 /** Producto en cuadrícula y en repisas. En la plantilla de componentes muestra datos de la ficha y deja comparar. */
 export function Tarjeta({ p, className, tecnica }: { p: Producto; className?: string; tecnica?: boolean }) {
-  const { ir, agregar, comparar, comparando } = useTienda()
+  const { ir, agregar, comparar, comparando, conBolsa } = useTienda()
   const fuera = agotado(p)
   const opciones = conOpciones(p)
   const segunda = fotosDe(p)[1]
@@ -82,7 +82,7 @@ export function Tarjeta({ p, className, tecnica }: { p: Producto; className?: st
           {(fuera || p.etiqueta) && <span className="rounded-full bg-fondo/80 px-2.5 py-1 text-[12px] leading-none font-medium backdrop-blur-md">{fuera ? "Agotado" : p.etiqueta}</span>}
         </span>
         <BotonFavorito p={p} className="absolute top-2.5 right-2.5" />
-        {!fuera && (
+        {!fuera && conBolsa && (
           <button
             type="button"
             onClick={(e) => (opciones ? abrir(e) : agregar(p))}
@@ -114,8 +114,8 @@ export function Tarjeta({ p, className, tecnica }: { p: Producto; className?: st
         <div className="mt-auto pt-1.5">
           <Precio p={p} />
           {tecnica && (
-            <div className="mt-2 flex items-center justify-between gap-2 text-[13px]">
-              <span className={cn(p.quedan !== undefined && p.quedan > 0 && p.quedan <= 3 ? "text-oferta" : "text-suave")}>{existencias(p)}</span>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 text-[13px]">
+              <span className={cn("whitespace-nowrap", p.quedan !== undefined && p.quedan > 0 && p.quedan <= 3 ? "text-oferta" : "text-suave")}>{existencias(p)}</span>
               {!!p.ficha?.length && (
                 <button type="button" aria-pressed={marcado} onClick={() => comparar(p.id)} className={cn("-mr-1 inline-flex items-center gap-1 rounded-full px-2 py-1", marcado ? "bg-texto text-fondo" : "text-enlace hover:underline")}>
                   <Scale className="size-3.5" />

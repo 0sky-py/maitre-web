@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 import { flushSync } from "react-dom"
 
 import type { Sitio } from "@/armar/tipos"
@@ -45,8 +45,9 @@ type Modo = "hash" | "estado" | "memoria"
 
 function useRutas(origen: Origen, vista: boolean) {
   const modo: Modo = vista || window.parent !== window ? "memoria" : origen.tipo === "enlace" ? "estado" : "hash"
-  const [ruta, setRuta] = useState<Ruta>(() => (modo === "hash" ? leerRuta(location.hash) : ((modo === "estado" && history.state?.ruta) || INICIO)))
-  const titulo = useRef<HTMLElement | null>(null)
+  const [ruta, setRuta] = useState<Ruta>(() =>
+    modo === "hash" ? leerRuta(location.hash) : modo === "estado" ? (history.state?.ruta ?? INICIO) : leerRuta(location.hash.replace(/^#vista[a-z-]*/, ""))
+  )
 
   useEffect(() => {
     if (modo === "memoria") return
@@ -84,7 +85,7 @@ function useRutas(origen: Origen, vista: boolean) {
     },
     [modo]
   )
-  return { ruta, ir, modo, titulo }
+  return { ruta, ir }
 }
 
 // ---------------------------------------------------------------- Bolsa y favoritos
@@ -117,6 +118,8 @@ function escribir(clave: string, v: unknown) {
 type Tienda = {
   sitio: Sitio
   origen: Origen
+  /** false = solo catálogo: los productos se preguntan por WhatsApp. */
+  conBolsa: boolean
   productos: Producto[]
   ruta: Ruta
   ir: (r: Ruta, desde?: HTMLElement | null) => void
@@ -204,6 +207,7 @@ export function ProveedorTienda({ sitio, origen, vista, children }: { sitio: Sit
   const valor: Tienda = {
     sitio,
     origen,
+    conBolsa: !sitio.catalogo,
     productos,
     ruta,
     ir: (r, desde) => {

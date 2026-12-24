@@ -25,7 +25,7 @@ export function PaginaProducto({ tecnica }: { tecnica: boolean }) {
 }
 
 function Ficha({ p, tecnica }: { p: Producto; tecnica: boolean }) {
-  const { sitio, productos, agregar, origen, avisar } = useTienda()
+  const { sitio, productos, agregar, origen, avisar, conBolsa } = useTienda()
   const [color, setColor] = useState(p.colores?.[0]?.nombre)
   const [opciones, setOpciones] = useState(() => p.grupos?.map((g) => g.opciones[0].nombre))
   const [n, setN] = useState(1)
@@ -38,7 +38,9 @@ function Ficha({ p, tecnica }: { p: Producto; tecnica: boolean }) {
   const tope = Math.min(p.quedan ?? 99, 99)
   const fotos = useMemo(() => fotosDe(p, color), [p, color])
   const detalle = [color, ...(opciones ?? [])].filter(Boolean).join(", ")
-  const meter = () => agregar(p, { color, opciones, n })
+  const consulta = `Hola, me interesa: ${p.nombre}${detalle ? ` (${detalle})` : ""}, ${dinero(precio)}. ¿Lo tienen disponible?`
+  const preguntar = () => (sitio.whatsapp ? void window.open(enlaceWa(sitio.whatsapp, consulta), "_blank", "noopener") : avisar("En tu tienda, este botón abre tu WhatsApp"))
+  const meter = () => (conBolsa ? agregar(p, { color, opciones, n }) : preguntar())
 
   // En celular, el precio y el botón siguen a la vista cuando el botón principal ya pasó.
   useEffect(() => {
@@ -55,8 +57,6 @@ function Ficha({ p, tecnica }: { p: Producto; tecnica: boolean }) {
     const mismos = productos.filter((x) => x.cat === p.cat && x.id !== p.id)
     return [...(cat?.extras ? [] : extras), ...mismos, ...(cat?.extras ? productos.filter((x) => x.destacado && x.cat !== p.cat) : [])].filter((x) => !agotado(x)).slice(0, 10)
   }, [productos, p, cat, sitio.menu])
-
-  const consulta = `Hola, me interesa: ${p.nombre}${detalle ? ` (${detalle})` : ""}, ${dinero(precio)}. ¿Lo tienen disponible?`
 
   return (
     <>
@@ -145,24 +145,17 @@ function Ficha({ p, tecnica }: { p: Producto; tecnica: boolean }) {
             ))}
 
             <div className="mt-9 flex gap-3">
-              {!fuera && <Cantidad n={n} setN={setN} tope={tope} />}
+              {!fuera && conBolsa && <Cantidad n={n} setN={setN} tope={tope} />}
               <button ref={boton} type="button" disabled={fuera} onClick={meter} className="flex h-13 flex-1 items-center justify-center gap-2.5 rounded-full bg-boton px-6 font-medium text-sobre transition hover:opacity-90 disabled:bg-placa disabled:text-suave">
-                {!fuera && <ShoppingBag className="size-[18px]" />}
-                {fuera ? "Agotado" : "Agregar a la bolsa"}
+                {!fuera && (conBolsa ? <ShoppingBag className="size-[18px]" /> : <MessageCircle className="size-[18px]" />)}
+                {fuera ? "Agotado" : conBolsa ? "Agregar a la bolsa" : "Preguntar por WhatsApp"}
               </button>
             </div>
-            {sitio.whatsapp ? (
-              <a href={enlaceWa(sitio.whatsapp, consulta)} target="_blank" rel="noopener" className="mt-3 flex h-12 items-center justify-center gap-2 font-medium text-enlace hover:underline">
+            {(conBolsa || fuera) && (sitio.whatsapp || origen.tipo !== "publica") && (
+              <button type="button" onClick={preguntar} className="mt-3 flex h-12 w-full items-center justify-center gap-2 font-medium text-enlace hover:underline">
                 <MessageCircle className="size-[18px]" />
-                {fuera ? "Avísenme cuando llegue" : "Preguntar por WhatsApp"}
-              </a>
-            ) : (
-              origen.tipo !== "publica" && (
-                <button type="button" onClick={() => avisar("En tu tienda, este botón abre tu WhatsApp")} className="mt-3 flex h-12 w-full items-center justify-center gap-2 font-medium text-enlace hover:underline">
-                  <MessageCircle className="size-[18px]" />
-                  Preguntar por WhatsApp
-                </button>
-              )
+                {fuera ? "Preguntar cuándo llega" : "Preguntar por WhatsApp"}
+              </button>
             )}
 
             <ul className="mt-6 grid gap-3.5 border-t pt-6 text-[15px]">
@@ -227,7 +220,7 @@ function Ficha({ p, tecnica }: { p: Producto; tecnica: boolean }) {
             <p className="text-[15px] text-suave tabular-nums">{dinero(precio)}</p>
           </div>
           <button type="button" disabled={fuera} onClick={meter} className="h-11 shrink-0 rounded-full bg-boton px-5 font-medium text-sobre disabled:bg-placa disabled:text-suave">
-            {fuera ? "Agotado" : "Agregar"}
+            {fuera ? "Agotado" : conBolsa ? "Agregar" : "Preguntar"}
           </button>
         </div>
       </div>

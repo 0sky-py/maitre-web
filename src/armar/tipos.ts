@@ -91,6 +91,8 @@ export type Sitio = {
   domicilio?: boolean
   envio?: number
   /** Solo tiendas, de aquí hasta "pagos". */
+  /** true = sin bolsa: cada producto se pregunta por WhatsApp. */
+  catalogo?: boolean
   aviso?: string
   laminas?: Lamina[]
   razones?: Razon[]

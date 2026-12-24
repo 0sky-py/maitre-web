@@ -37,7 +37,7 @@ function Marca({ className }: { className?: string }) {
 }
 
 export function Barra({ tecnica }: { tecnica: boolean }) {
-  const { sitio, ruta, unidades, setBolsa, favoritos, productos } = useTienda()
+  const { sitio, ruta, unidades, setBolsa, favoritos, productos, conBolsa } = useTienda()
   const [menu, setMenu] = useState(false)
   const [busca, setBusca] = useState(false)
   const hayOfertas = productos.some(enOferta)
@@ -86,14 +86,14 @@ export function Barra({ tecnica }: { tecnica: boolean }) {
             <Heart className="size-5" strokeWidth={1.75} />
             {favoritos.length > 0 && <span className="absolute top-2 right-2 size-2 rounded-full bg-[#e0344b]" />}
           </Enlace>
-          <button type="button" onClick={() => setBolsa(true)} aria-label={`Bolsa, ${unidades} ${unidades === 1 ? "producto" : "productos"}`} className={icono}>
+          {conBolsa && <button type="button" onClick={() => setBolsa(true)} aria-label={`Bolsa, ${unidades} ${unidades === 1 ? "producto" : "productos"}`} className={icono}>
             <ShoppingBag className="size-5" strokeWidth={1.75} />
             {unidades > 0 && (
               <span key={unidades} className="absolute top-1 right-0.5 grid h-[18px] min-w-[18px] animate-[salto_0.35s_ease] place-items-center rounded-full bg-boton px-1 text-[11px] leading-none font-semibold text-sobre tabular-nums">
                 {unidades}
               </span>
             )}
-          </button>
+          </button>}
         </div>
       </div>
       {tecnica && (

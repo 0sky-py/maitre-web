@@ -106,7 +106,7 @@ export function ArmaResumen() {
 }
 
 export function ArmaTuPC() {
-  const { sitio, agregarVarios, avisar } = useTienda()
+  const { sitio, agregarVarios, avisar, conBolsa } = useTienda()
   const piezas = usePiezas()
   const [e, setE] = useState<Eleccion>({})
   const [abierta, setAbierta] = useState<Pieza | null>(null)
@@ -197,14 +197,14 @@ export function ArmaTuPC() {
               )}
               {elegidas.length > 0 && faltan.length > 0 && <p className="text-suave">Falta: {faltan.map((z) => z.nombre.toLowerCase()).join(", ")}.</p>}
             </div>
-            <button
+            {conBolsa && <button
               type="button"
               disabled={!elegidas.length || problemas.length > 0}
               onClick={() => agregarVarios(elegidas)}
               className="mt-6 h-13 w-full rounded-full bg-boton font-medium text-sobre transition hover:opacity-90 disabled:bg-linea disabled:text-suave"
             >
               Agregar todo a la bolsa
-            </button>
+            </button>}
             <button type="button" disabled={!elegidas.length} onClick={cotizar} className="mt-2 flex h-12 w-full items-center justify-center gap-2 font-medium text-enlace hover:underline disabled:text-suave disabled:no-underline">
               <MessageCircle className="size-[18px]" />
               Pedir cotización

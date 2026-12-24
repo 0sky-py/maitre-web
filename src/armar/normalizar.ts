@@ -131,6 +131,7 @@ export function normalizar(x: unknown): Sitio | null {
     ...(s.envio !== undefined ? { envio: numero(s.envio, 100000) } : {}),
     ...(tienda
       ? {
+          catalogo: !!s.catalogo,
           aviso: texto(s.aviso, 90),
           ...(Array.isArray(s.laminas) ? { laminas } : {}),
           ...(Array.isArray(s.razones) ? { razones } : {}),

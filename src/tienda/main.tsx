@@ -39,7 +39,7 @@ function App() {
 }
 
 function Tienda({ vista }: { vista: boolean }) {
-  const { sitio, ruta, productos, origen, avisoActual, ir } = useTienda()
+  const { sitio, ruta, productos, origen, avisoActual, ir, conBolsa } = useTienda()
   const hayArma = useHayArma()
 
   // Colores de la paleta elegida.
@@ -92,7 +92,7 @@ function Tienda({ vista }: { vista: boolean }) {
       </main>
       <Pie />
       <BarraComparar />
-      <Bolsa />
+      {conBolsa && <Bolsa />}
       <p
         role="status"
         className={`pointer-events-none fixed bottom-24 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-texto px-5 py-3 text-[15px] whitespace-nowrap text-fondo shadow-xl transition duration-300 max-sm:max-w-[90vw] max-sm:rounded-2xl max-sm:text-center max-sm:whitespace-normal ${avisoActual ? "opacity-100" : "translate-y-3 opacity-0"}`}
