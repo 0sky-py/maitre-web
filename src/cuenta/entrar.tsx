@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { WaButton } from "@/components/wa-button"
 import { Bloque, Campo } from "@/armar/campos"
+import { MARCA } from "@/lib/marca"
 import { nube } from "@/nube/cliente"
 
 type Modo = "entrar" | "crear" | "olvide"
@@ -73,9 +74,9 @@ export function Entrar({ crear }: { crear: boolean }) {
   if (enviado)
     return (
       <Bloque className="justify-items-start">
-        <MailCheck className="size-8 text-primary" />
+        <MailCheck className="size-9 text-jade" strokeWidth={1.5} />
         <div className="grid gap-2">
-          <h2 className="font-serif text-2xl font-medium">Revisa tu correo</h2>
+          <h2 className="text-[26px] font-semibold tracking-[-0.03em]">Revisa tu correo</h2>
           <p className="text-muted-foreground">
             {enviado === "confirmar"
               ? `Te enviamos un enlace a ${correo.trim()} para confirmar tu cuenta. Ábrelo y entras de una vez.`
@@ -83,7 +84,7 @@ export function Entrar({ crear }: { crear: boolean }) {
           </p>
           <p className="text-sm text-muted-foreground">¿No aparece? Busca en correo no deseado.</p>
         </div>
-        <Button variant="outline" onClick={() => ir("entrar")}>
+        <Button variant="secondary" onClick={() => ir("entrar")}>
           Volver a entrar
         </Button>
       </Bloque>
@@ -93,15 +94,15 @@ export function Entrar({ crear }: { crear: boolean }) {
     <Bloque>
       {modo !== "olvide" ? (
         <Tabs value={modo} onValueChange={(v) => ir(v as Modo)}>
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="h-11 w-full rounded-full p-1 [&>button]:h-full [&>button]:rounded-full [&>button]:text-[15px]">
             <TabsTrigger value="entrar">Entrar</TabsTrigger>
             <TabsTrigger value="crear">Crear cuenta</TabsTrigger>
           </TabsList>
         </Tabs>
       ) : (
         <div className="grid gap-1">
-          <h2 className="font-serif text-xl font-medium">Contraseña nueva</h2>
-          <p className="text-sm text-muted-foreground">Te enviamos un enlace para cambiarla.</p>
+          <h2 className="text-[21px] font-semibold tracking-[-0.02em]">Contraseña nueva</h2>
+          <p className="text-[15px] text-muted-foreground">Te enviamos un enlace para cambiarla.</p>
         </div>
       )}
       <form className="grid gap-4" onSubmit={enviar} noValidate>
@@ -123,7 +124,7 @@ export function Entrar({ crear }: { crear: boolean }) {
                   onChange={(e) => setClave(e.target.value)}
                   className="pr-20"
                 />
-                <button type="button" onClick={() => setVer(!ver)} className="absolute inset-y-0 right-1 px-3 text-sm font-medium text-muted-foreground hover:text-foreground">
+                <button type="button" onClick={() => setVer(!ver)} className="absolute inset-y-0 right-1 px-3 text-[15px] font-medium text-muted-foreground hover:text-foreground">
                   {ver ? "Ocultar" : "Mostrar"}
                 </button>
               </div>
@@ -131,10 +132,10 @@ export function Entrar({ crear }: { crear: boolean }) {
           </Campo>
         )}
         {error && (
-          <div role="alert" className="grid justify-items-start gap-2 text-sm font-medium text-destructive">
+          <div role="alert" className="grid justify-items-start gap-2 text-[15px] font-medium text-destructive">
             {error.texto}
             {error.ayuda && (
-              <WaButton size="sm" variant="outline" message={`Hola, quiero crear mi cuenta en Maître con el correo ${correo.trim()}.`}>
+              <WaButton size="sm" variant="secondary" message={`Hola, quiero crear mi cuenta en ${MARCA} con el correo ${correo.trim()}.`}>
                 Escribir por WhatsApp
               </WaButton>
             )}
@@ -158,7 +159,7 @@ export function Entrar({ crear }: { crear: boolean }) {
           .
         </p>
       )}
-      <button type="button" onClick={() => ir(modo === "olvide" ? "entrar" : "olvide")} className="justify-self-start text-sm font-medium underline-offset-4 hover:underline">
+      <button type="button" onClick={() => ir(modo === "olvide" ? "entrar" : "olvide")} className="justify-self-start text-[15px] font-medium text-jade underline-offset-4 hover:underline">
         {modo === "olvide" ? "Volver a entrar" : "Olvidé mi contraseña"}
       </button>
     </Bloque>
@@ -188,7 +189,7 @@ export function ClaveNueva({ listo }: { listo: () => void }) {
           {(id) => <Input id={id} type="password" autoComplete="new-password" value={clave} onChange={(e) => setClave(e.target.value)} />}
         </Campo>
         {error && (
-          <p role="alert" className="text-sm font-medium text-destructive">
+          <p role="alert" className="text-[15px] font-medium text-destructive">
             {error}
           </p>
         )}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ceniza, asador (demo)</title>
+<title>Ceniza, asador</title>
 <meta name="claude:search" content="Demo de página web para un asador ficticio llamado Ceniza. Tiene una imagen de parrilla con brasas, platos de la casa con fotos, la carta completa por secciones (entradas, cortes, parrilla, guarniciones, postres, bebidas, cócteles y vinos) con precios en quetzales y una barra para saltar entre secciones, una galería del lugar, un formulario de reserva que arma el mensaje de WhatsApp, y horario y ubicación. Estilo oscuro de ceniza con acentos rojo brasa.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,7 +29,7 @@ p{margin:0}
 </style>
 </head>
 <body>
-<div class="sv-bar"><span>Demo de Maître. Ceniza es un restaurante ficticio.</span><a href="../index.html#demos">Volver</a><a class="gold" href="../index.html#contacto">Quiero una así</a></div>
+<div class="sv-bar"><span>Ceniza es un restaurante ficticio.</span><a href="../">Volver</a><a class="gold" href="../armar/?plantilla=ceniza">Usar esta plantilla</a></div>
 
 <style>
 .hero{position:relative;min-height:min(78vh,720px);display:grid;align-items:end;background:var(--deep);overflow:hidden}
@@ -206,7 +206,7 @@ footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--s
     </div>
   </div>
 </section>
-<footer><span id="pie">Ceniza, asador. Restaurante ficticio creado como demo por Maître.</span> <span class="ph-credit ph-only" id="credito">Fotos de <a href="https://www.pexels.com" rel="noopener">Pexels</a> y <a href="https://unsplash.com" rel="noopener">Unsplash</a>.</span></footer>
+<footer><span id="pie">Ceniza, asador. Restaurante ficticio creado como ejemplo por %MARCA%.</span> <span class="ph-credit ph-only" id="credito">Fotos de <a href="https://www.pexels.com" rel="noopener">Pexels</a> y <a href="https://unsplash.com" rel="noopener">Unsplash</a>.</span></footer>
 
 <script src="../config.js"></script>
 <script src="demo.js"></script>
@@ -300,7 +300,7 @@ footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--s
       Demo.boton('Escribir por WhatsApp', wa, 'En tu página, este botón abre WhatsApp con tu número.') +
       Demo.redes(s).map(r => Demo.boton(r.nombre, r.href, '')).join('');
 
-    $('pie').textContent = custom ? `${s.nombre}. Página hecha con Maître.` : 'Ceniza, asador. Restaurante ficticio creado como demo por Maître.';
+    $('pie').textContent = custom ? `${s.nombre}. Página hecha con ${window.CONFIG?.marca || ""}.` : 'Ceniza, asador. Restaurante ficticio creado como ejemplo por %MARCA%.';
     const stock = !s.portada || platos.some(i => /^[up]:/.test(i.foto)) || gal.some(g => /^[up]:/.test(g.foto));
     $('credito').hidden = !stock;
   };

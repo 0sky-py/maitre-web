@@ -1,14 +1,14 @@
--- Maître: base de datos de las cuentas y las páginas de los restaurantes.
+-- Base de datos de las cuentas y las páginas de los negocios (tiendas y restaurantes).
 --
 -- Cómo instalarlo: en supabase.com abre tu proyecto > SQL Editor > New query,
 -- pega este archivo completo y toca Run. Se puede correr otra vez sin perder datos.
 --
 -- Cómo funciona:
---   * Cada restaurante solo ve y edita sus páginas. Nadie escribe directo en las tablas:
+--   * Cada negocio solo ve y edita sus páginas. Nadie escribe directo en las tablas:
 --     todo pasa por las funciones de abajo, que revisan quién es y qué puede hacer.
---   * Lo que el restaurante edita es un borrador. El público solo ve la versión publicada.
+--   * Lo que el negocio edita es un borrador. El público solo ve la versión publicada.
 --   * Solo un administrador (tú) publica una página nueva, le pone plan y dirección, o la pausa.
---   * Con plan Pedidos o Firma, el restaurante publica sus propios cambios desde su panel.
+--   * Con plan Pedidos o Firma, el negocio publica sus propios cambios desde su panel.
 
 -- ---------------------------------------------------------------- Tablas
 
@@ -55,7 +55,7 @@ create policy "cada quien ve sus paginas" on public.paginas
   for select to authenticated
   using (dueno = (select auth.uid()));
 
--- ---------------------------------------------------------------- Lo que hace el restaurante
+-- ---------------------------------------------------------------- Lo que hace el negocio
 
 -- Guarda el borrador. Crea la página si no existe. Si alguien la cambió desde otro
 -- dispositivo (la versión no coincide), avisa con "conflicto" en vez de borrar esos cambios.
@@ -69,10 +69,11 @@ declare
 begin
   if yo is null then raise exception 'sin_sesion'; end if;
   if p_id is null or p_datos is null or jsonb_typeof(p_datos) <> 'object'
-     or coalesce(p_datos ->> 'plantilla', '') not in ('ceniza', 'bruma', 'chispa') then
+     or coalesce(p_datos ->> 'plantilla', '') not in ('titanio', 'silicio', 'ceniza', 'bruma', 'chispa') then
     raise exception 'datos_invalidos';
   end if;
-  if octet_length(p_datos::text) > 300000 then raise exception 'pagina_muy_grande'; end if;
+  -- Alcanza para una tienda de unos 1,000 productos con su ficha; las fotos van aparte.
+  if octet_length(p_datos::text) > 900000 then raise exception 'pagina_muy_grande'; end if;
   if position('data:image' in p_datos::text) > 0 then raise exception 'fotos_sin_subir'; end if;
 
   select * into f from public.paginas where id = p_id for update;
@@ -98,7 +99,7 @@ begin
     'direccion', f.direccion, 'pendiente', f.pendiente, 'actualizado', f.actualizado);
 end $$;
 
--- "Quiero publicarla" o "publiquen mis cambios": le avisa a Maître en su panel.
+-- "Quiero publicarla" o "publiquen mis cambios": le avisa al administrador en su panel.
 create or replace function public.pedir_publicacion(p_id uuid)
 returns void language plpgsql security definer set search_path = ''
 as $$
@@ -126,7 +127,7 @@ begin
   update public.paginas set publicado = borrador, pendiente = false, publicado_en = now() where id = p_id;
 end $$;
 
--- El restaurante puede borrar lo que no se ha publicado; un administrador, cualquiera.
+-- El negocio puede borrar lo que no se ha publicado; un administrador, cualquiera.
 create or replace function public.borrar_pagina(p_id uuid)
 returns void language plpgsql security definer set search_path = ''
 as $$
@@ -136,7 +137,7 @@ begin
   if not found then raise exception 'sin_permiso'; end if;
 end $$;
 
--- ---------------------------------------------------------------- Lo que hace Maître
+-- ---------------------------------------------------------------- Lo que hace el administrador
 
 create or replace function public.admin_paginas()
 returns table (
@@ -202,7 +203,7 @@ create or replace function public.puede_subir_foto()
 returns boolean language sql stable security definer set search_path = ''
 as $$
   select (select count(*) from storage.objects o
-    where o.bucket_id = 'fotos' and (storage.foldername(o.name))[1] = (select auth.uid())::text) < 500
+    where o.bucket_id = 'fotos' and (storage.foldername(o.name))[1] = (select auth.uid())::text) < 1000
 $$;
 
 drop policy if exists "maitre sube sus fotos" on storage.objects;

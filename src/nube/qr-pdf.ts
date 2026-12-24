@@ -1,24 +1,32 @@
 import qrcode from "qrcode-generator"
 
+import { RAIZ } from "@/lib/marca"
+
 /**
- * PDF tamaño carta con el QR del menú: una hoja para la entrada o el mostrador y otra con
- * cuatro tarjetas de mesa para recortar. El QR va en vectores: se imprime nítido a cualquier tamaño.
+ * PDF tamaño carta con el QR de la página: una hoja para la entrada o el mostrador y otra con
+ * cuatro tarjetas para recortar. El QR va en vectores: se imprime nítido a cualquier tamaño.
  */
-export async function descargarQr(nombre: string, url: string) {
+export async function descargarQr(nombre: string, url: string, tienda = false) {
   const { jsPDF } = await import("jspdf")
   const pdf = new jsPDF({ unit: "mm", format: "letter" })
   try {
-    const r = await fetch(new URL("../fuentes/BodoniModa.ttf", document.baseURI))
-    if (!r.ok) throw new Error("sin letra")
-    const b = new Uint8Array(await r.arrayBuffer())
-    let s = ""
-    for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000))
-    pdf.addFileToVFS("BodoniModa.ttf", btoa(s))
-    pdf.addFont("BodoniModa.ttf", "Bodoni", "normal")
+    for (const [archivo, peso] of [
+      ["Inter-SemiBold.ttf", "bold"],
+      ["Inter-Regular.ttf", "normal"],
+    ]) {
+      const r = await fetch(`${RAIZ}fuentes/${archivo}`)
+      if (!r.ok) throw new Error("sin letra")
+      const b = new Uint8Array(await r.arrayBuffer())
+      let s = ""
+      for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000))
+      pdf.addFileToVFS(archivo, btoa(s))
+      pdf.addFont(archivo, "Inter", peso)
+    }
   } catch {
-    /* sin conexión: se usa Times */
+    /* sin conexión: se usa Helvetica */
   }
-  const serif = pdf.getFontList().Bodoni ? "Bodoni" : "times"
+  const letra = pdf.getFontList().Inter?.length === 2 ? "Inter" : "helvetica"
+  const frase = tienda ? "Mira nuestra tienda" : "Mira nuestro menú"
 
   const qr = qrcode(0, "M")
   qr.addData(url)
@@ -38,7 +46,7 @@ export async function descargarQr(nombre: string, url: string) {
       }
   }
   const titulo = (cx: number, y: number, ancho: number, max: number, min: number) => {
-    pdf.setFont(serif, "normal")
+    pdf.setFont(letra, "bold")
     let t = max
     pdf.setFontSize(t)
     while (t > min && pdf.getTextWidth(nombre) > ancho) pdf.setFontSize(--t)
@@ -50,10 +58,10 @@ export async function descargarQr(nombre: string, url: string) {
 
   // Hoja 1: letrero
   pdf.setTextColor(20, 20, 20)
-  let y = titulo(108, 52, 170, 54, 30)
-  pdf.setFont("helvetica", "normal")
+  let y = titulo(108, 52, 176, 46, 26)
+  pdf.setFont(letra, "normal")
   pdf.setFontSize(20)
-  pdf.text("Mira nuestro menú", 108, y + 16, { align: "center" })
+  pdf.text(frase, 108, y + 16, { align: "center" })
   y += 30
   dibujar(108 - 60, y, 120)
   pdf.setFontSize(15)
@@ -76,15 +84,15 @@ export async function descargarQr(nombre: string, url: string) {
     [162, 139.7],
   ]) {
     pdf.setTextColor(20, 20, 20)
-    const fin = titulo(cx, y0 + 26, 86, 26, 15)
+    const fin = titulo(cx, y0 + 26, 88, 22, 13)
     dibujar(cx - 32, fin + 9, 64)
-    pdf.setFont("helvetica", "normal")
+    pdf.setFont(letra, "normal")
     pdf.setFontSize(12)
-    pdf.text("Mira nuestro menú", cx, fin + 83, { align: "center" })
+    pdf.text(frase, cx, fin + 83, { align: "center" })
     pdf.setFontSize(8.5)
     pdf.setTextColor(110, 110, 110)
     pdf.text("Apunta la cámara de tu celular al código", cx, fin + 89, { align: "center" })
   }
-  const archivo = nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 ]+/g, "").trim() || "menu"
+  const archivo = nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 ]+/g, "").trim() || "pagina"
   pdf.save(`QR ${archivo}.pdf`)
 }

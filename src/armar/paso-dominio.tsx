@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { Bloque, Campo } from "./campos"
 import { nombreDominio, revisarCom, revisarGt, valido, type Resultado } from "./dominios"
+import { palabras } from "./plantillas"
 import type { Sitio } from "./tipos"
 
 type Props = { sitio: Sitio; cambiar: (fn: (s: Sitio) => Sitio) => void }
@@ -15,6 +16,7 @@ const CARGANDO: Resultado = { estado: "cargando" }
 
 export function PasoDominio({ sitio, cambiar }: Props) {
   const elegido = sitio.dominio ?? ""
+  const w = palabras(sitio)
   const [texto, setTexto] = useState(() => (elegido ? sinTerminacion(elegido) : nombreDominio(sitio.nombre)))
   const [buscado, setBuscado] = useState("")
   const [estados, setEstados] = useState<Record<string, Resultado>>({})
@@ -39,7 +41,7 @@ export function PasoDominio({ sitio, cambiar }: Props) {
     revisarCom(n).then(poner(`${n}.com`))
   }
 
-  // Al llegar al paso, busca de una vez el dominio elegido o el nombre del restaurante.
+  // Al llegar al paso, busca de una vez el dominio elegido o el nombre del negocio.
   useEffect(() => {
     if (texto && valido(nombreDominio(texto))) buscar(texto)
     return () => {
@@ -68,7 +70,7 @@ export function PasoDominio({ sitio, cambiar }: Props) {
   const sinRegistro = !revisando && gt.some((r) => r?.estado === "parece-libre" || r?.estado === "revisar")
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <Bloque>
         <form
           className="grid gap-2"
@@ -77,7 +79,7 @@ export function PasoDominio({ sitio, cambiar }: Props) {
             buscar()
           }}
         >
-          <label htmlFor="dominio" className="text-sm font-medium">
+          <label htmlFor="dominio" className="text-[15px] font-medium">
             Nombre para tu dominio
           </label>
           <div className="flex gap-2">
@@ -88,15 +90,15 @@ export function PasoDominio({ sitio, cambiar }: Props) {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="turestaurante"
+              placeholder={w.dominio}
               onChange={(e) => setTexto(e.target.value.toLowerCase().replace(/\s+/g, ""))}
             />
-            <Button type="submit" size="lg">
+            <Button type="submit" size="lg" className="px-5">
               <Search />
               Buscar
             </Button>
           </div>
-          <p className="text-[13px] leading-snug text-muted-foreground">Solo letras sin tilde, números y guiones. Corto y fácil de dictar por teléfono es mejor.</p>
+          <p className="text-[14px] leading-snug text-muted-foreground">Solo letras sin tilde, números y guiones. Corto y fácil de dictar por teléfono es mejor.</p>
         </form>
 
         {buscado && (
@@ -116,7 +118,7 @@ export function PasoDominio({ sitio, cambiar }: Props) {
           {sinRegistro
             ? "El registro de Guatemala no respondió en este momento, así que esa revisión es rápida: lo confirmamos antes de registrar tu dominio. "
             : "Los .gt se revisan en el registro oficial de Guatemala. "}
-          El dominio va incluido en tu mensualidad: lo registramos a nombre de tu restaurante, para que sea tuyo.
+          El dominio va incluido en tu mensualidad: lo registramos a tu nombre, para que sea tuyo.
         </p>
       </Bloque>
 
@@ -141,7 +143,7 @@ export function PasoDominio({ sitio, cambiar }: Props) {
                 value={elegido}
                 autoCapitalize="none"
                 spellCheck={false}
-                placeholder="mirestaurante.com"
+                placeholder={`${w.dominio}.com`}
                 onChange={(e) => cambiar((s) => ({ ...s, dominio: e.target.value.trim().toLowerCase() }))}
               />
             )}
@@ -166,8 +168,8 @@ function Opcion({ dominio, detalle, r = CARGANDO, elegido, elegir }: { dominio: 
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-xl border bg-card p-3 transition sm:flex-row sm:items-center sm:p-4",
-        elegido && "border-primary ring-1 ring-primary",
+        "flex flex-col gap-3 rounded-2xl bg-muted p-4 transition sm:flex-row sm:items-center",
+        elegido && "shadow-[inset_0_0_0_2px_var(--foreground)]",
         ocupado && "opacity-70"
       )}
     >
@@ -180,7 +182,7 @@ function Opcion({ dominio, detalle, r = CARGANDO, elegido, elegir }: { dominio: 
         onClick={() => elegir(dominio)}
         className="flex min-w-0 flex-1 items-center gap-3 text-left outline-none disabled:cursor-not-allowed"
       >
-        <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border", elegido && "border-primary bg-primary text-primary-foreground")} aria-hidden="true">
+        <span className={cn("grid size-6 shrink-0 place-items-center rounded-full border border-input bg-background", elegido && "border-foreground bg-foreground text-background")} aria-hidden="true">
           {elegido && <Check className="size-3.5" />}
         </span>
         <span className="min-w-0">
@@ -197,10 +199,10 @@ function Opcion({ dominio, detalle, r = CARGANDO, elegido, elegir }: { dominio: 
         ) : (
           <span
             className={cn(
-              "rounded-full px-2.5 py-1 text-xs font-medium",
+              "rounded-full px-3 py-1 text-[13px] font-medium",
               r.estado === "libre" && "bg-emerald-100 text-emerald-800",
-              r.estado === "parece-libre" && "border border-emerald-300 bg-emerald-50 text-emerald-800",
-              ocupado && "bg-muted text-muted-foreground",
+              r.estado === "parece-libre" && "bg-emerald-50 text-emerald-800 shadow-[inset_0_0_0_1px_#a7dcc4]",
+              ocupado && "bg-secondary text-muted-foreground",
               r.estado === "revisar" && "bg-amber-100 text-amber-900"
             )}
           >

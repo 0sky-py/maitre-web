@@ -7,7 +7,7 @@
 //   2. Jina Reader (r.jina.ai), un servicio gratuito que abre la página del registro y la devuelve
 //      como texto. Es la misma respuesta oficial que verías en www.gt.
 //   3. Los servidores de nombres (DNS de Google o Cloudflare): si el dominio ya funciona en internet,
-//      está ocupado; si no, "parece libre" y Maître lo confirma antes de registrarlo.
+//      está ocupado; si no, "parece libre" y nosotros lo confirmamos antes de registrarlo.
 
 /** "La Fonda de Doña Ana" → "lafondadedonaana" */
 export function nombreDominio(texto: string) {

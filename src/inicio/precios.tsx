@@ -1,0 +1,147 @@
+import { Fragment, useState } from "react"
+import { Check, ChevronDown, Minus } from "lucide-react"
+
+import { verFoto } from "@/armar/fotos"
+import { Button } from "@/components/ui/button"
+import { comparacion, extras, planes, quetzales, type Plan } from "@/data"
+import { waHref } from "@/lib/whatsapp"
+import { cn } from "@/lib/utils"
+
+export function Precios() {
+  const [anual, setAnual] = useState(false)
+  const [abierta, setAbierta] = useState(false)
+  return (
+    <section id="precios" className="py-16 md:py-28">
+      <div className="contenido flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+        <h2 className="t-titulo max-w-2xl text-balance">
+          Precios claros. <span className="text-suave">Un pago para empezar y una mensualidad que ya trae todo.</span>
+        </h2>
+        <div role="radiogroup" aria-label="Forma de pago" className="flex h-11 rounded-full bg-placa p-1 text-[15px]">
+          {[false, true].map((a) => (
+            <label key={String(a)} className="relative grid cursor-pointer place-items-center rounded-full px-4 font-medium transition has-checked:bg-background has-checked:shadow-sm has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50">
+              <input type="radio" name="cobro" checked={anual === a} onChange={() => setAnual(a)} className="absolute inset-0 cursor-pointer opacity-0" />
+              {a ? "Por año" : "Por mes"}
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-8 md:mt-12 max-lg:repisa max-lg:flex max-lg:snap-x max-lg:snap-mandatory max-lg:gap-3 max-lg:overflow-x-auto max-lg:pb-2 lg:contenido lg:grid lg:grid-cols-4">
+        {planes.map((p, k) => (
+          <Columna key={p.id} p={p} anual={anual} primera={k === 0} />
+        ))}
+      </div>
+      <p className="contenido mt-6 text-[15px] text-suave">
+        {anual ? "Por año pagas 10 meses y recibes 12." : "Por mes, sin plazo fijo."} Todos los planes incluyen dominio, hosting, certificado de seguridad y soporte por WhatsApp.
+      </p>
+
+      <div className="contenido mt-10">
+        <button type="button" onClick={() => setAbierta(!abierta)} aria-expanded={abierta} aria-controls="comparacion" className="flex h-14 w-full items-center justify-between border-y text-left text-[17px] font-medium transition-colors hover:text-jade">
+          Comparar los planes
+          <ChevronDown className={cn("size-5 transition-transform duration-300", abierta && "rotate-180")} />
+        </button>
+        <div id="comparacion" hidden={!abierta} className="overflow-x-auto [scrollbar-width:thin]">
+          <table className="w-full min-w-[640px] text-[15px]">
+            <thead>
+              <tr>
+                <th scope="col" className="sticky left-0 w-[34%] bg-background py-4 pr-4 text-left font-medium">
+                  <span className="sr-only">Qué incluye</span>
+                </th>
+                {planes.map((p) => (
+                  <th key={p.id} scope="col" className="w-[16.5%] px-2 py-4 text-left font-semibold">
+                    {p.nombre}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {comparacion.map((f) => (
+                <tr key={f.que} className="border-t">
+                  <th scope="row" className="sticky left-0 bg-background py-3.5 pr-4 text-left font-normal">
+                    {f.que}
+                  </th>
+                  {f.valores.map((v, k) => (
+                    <td key={k} className="px-2 py-3.5">
+                      {v === true ? (
+                        <>
+                          <Check className="size-[18px] text-jade" strokeWidth={2.4} aria-hidden="true" />
+                          <span className="sr-only">Incluido</span>
+                        </>
+                      ) : v === false ? (
+                        <>
+                          <Minus className="size-[18px] text-suave/50" aria-hidden="true" />
+                          <span className="sr-only">No incluido</span>
+                        </>
+                      ) : (
+                        v
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="contenido mt-16 md:mt-24">
+        <h3 className="t-sub">Y si te hace falta algo más.</h3>
+        <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-5">
+          {extras.map((x) => (
+            <li key={x.nombre}>
+              <img
+                src={verFoto(`u:${x.foto}`, 600, 450)}
+                srcSet={[320, 600, 900].map((w) => `${verFoto(`u:${x.foto}`, w, Math.round(w * 0.75))} ${w}w`).join(", ")}
+                sizes="(min-width: 1024px) 284px, 46vw"
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="aspect-[4/3] w-full rounded-[20px] bg-placa object-cover"
+              />
+              <p className="mt-3.5 text-[17px] leading-snug font-semibold">{x.nombre}</p>
+              <p className="mt-1 text-[15px] leading-snug text-pretty text-suave">{x.texto}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+function Columna({ p, anual, primera }: { p: Plan; anual: boolean; primera: boolean }) {
+  const armable = p.id !== "Firma"
+  return (
+    <article className={cn("flex w-[min(80vw,310px)] flex-col rounded-[28px] bg-placa p-7 lg:w-auto lg:rounded-none lg:bg-transparent lg:px-6 lg:py-2", primera ? "lg:pl-0" : "lg:border-l")}>
+      <p className="h-5 text-[14px] font-medium text-jade">{p.destacado}</p>
+      <h3 className="mt-1 text-[26px] leading-none font-semibold tracking-[-0.03em]">{p.nombre}</h3>
+      <p className="mt-2.5 min-h-[2.8em] text-[15px] leading-snug text-pretty text-suave">{p.desc}</p>
+      <p className="mt-5 flex items-baseline gap-1.5" aria-live="polite">
+        <span className="text-[38px] leading-none font-semibold tracking-[-0.045em] tabular-nums">{quetzales(anual ? p.anual : p.mes)}</span>
+        <span className="text-[15px] text-suave">{anual ? "al año" : "al mes"}</span>
+      </p>
+      <p className="mt-2 text-[15px]">
+        {p.desde ? "Desde " : ""}
+        {quetzales(p.instalacion)} <span className="text-suave">para empezar</span>
+      </p>
+      <Button asChild variant={p.destacado ? "default" : "secondary"} className="mt-6 w-fit">
+        {armable ? (
+          <a href={`armar/?plan=${p.id}`}>Elegir {p.nombre}</a>
+        ) : (
+          <a href={waHref("Hola, me interesa el plan Firma: una página diseñada a la medida para mi negocio.") ?? "#contacto"} target="_blank" rel="noopener">
+            Cotizar
+          </a>
+        )}
+      </Button>
+      <ul className="mt-7 grid gap-2.5 text-[15px] leading-snug">
+        {p.puntos.map((x) => (
+          <Fragment key={x}>
+            <li className="flex gap-2.5">
+              <Check className="mt-[3px] size-4 shrink-0 text-jade" strokeWidth={2.4} aria-hidden="true" />
+              {x}
+            </li>
+          </Fragment>
+        ))}
+      </ul>
+    </article>
+  )
+}

@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from "react"
 import { AlertCircle, ExternalLink, Loader2, Pencil, QrCode, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
-import { Bloque, Campo } from "@/armar/campos"
+import { Bloque, Campo, Lista } from "@/armar/campos"
 import { nombreDominio } from "@/armar/dominios"
+import { planDe } from "@/armar/paso-enviar"
 import { infoDe } from "@/armar/plantillas"
 import { Button } from "@/components/ui/button"
+import { nombrePlan, planes } from "@/data"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { administrar, adminPaginas, borrarPagina, publicarCambios, urlBorrador, urlPublica, type EstadoPagina, type PaginaNube } from "@/nube/api"
@@ -18,7 +20,7 @@ const FILTROS = [
   { id: "todas", nombre: "Todas", ok: () => true },
 ] as const
 
-/** Panel de Maître: todas las páginas de los restaurantes. La base de datos revisa que quien lo usa sea administrador. */
+/** Panel del administrador: todas las páginas de los clientes. La base de datos revisa que quien lo usa sea administrador. */
 export function Admin() {
   const [paginas, setPaginas] = useState<PaginaNube[] | null>(null)
   const [error, setError] = useState("")
@@ -43,7 +45,7 @@ export function Admin() {
           <AlertCircle className="size-4 shrink-0" />
           {error}
         </p>
-        <Button variant="outline" className="justify-self-start" onClick={() => void cargar()}>
+        <Button variant="secondary" className="justify-self-start" onClick={() => void cargar()}>
           Intentar de nuevo
         </Button>
       </Bloque>
@@ -66,8 +68,8 @@ export function Admin() {
             aria-pressed={filtro === f.id}
             onClick={() => setFiltro(f.id)}
             className={cn(
-              "h-9 rounded-full border px-4 text-sm font-medium transition outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              filtro === f.id ? "border-primary bg-primary text-primary-foreground" : "bg-card/70 hover:border-foreground/30"
+              "h-9 rounded-full px-4 text-[15px] font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              filtro === f.id ? "bg-foreground text-background" : "bg-card hover:bg-secondary"
             )}
           >
             {f.nombre} ({paginas.filter(f.ok).length})
@@ -86,7 +88,7 @@ export function Admin() {
 
 function Ficha({ p, recargar }: { p: PaginaNube; recargar: () => Promise<void> }) {
   const nombre = p.sitio.nombre.trim() || "Sin nombre"
-  const [plan, setPlan] = useState(p.plan || p.sitio.plan || infoDe(p.sitio.plantilla).plan)
+  const [plan, setPlan] = useState<string>(p.plan || planDe(p.sitio))
   const [direccion, setDireccion] = useState(p.direccion ?? nombreDominio(p.sitio.nombre))
   const [dominio, setDominio] = useState(p.dominio ?? "")
   const [ocupada, setOcupada] = useState(false)
@@ -113,8 +115,8 @@ function Ficha({ p, recargar }: { p: PaginaNube; recargar: () => Promise<void> }
     <Bloque>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-serif text-2xl font-medium break-words">{nombre}</h2>
-          <p className="text-sm break-words text-muted-foreground">
+          <h2 className="text-[26px] leading-tight font-semibold tracking-[-0.03em] break-words">{nombre}</h2>
+          <p className="mt-1 text-[15px] break-words text-muted-foreground">
             {p.correo}. {infoDe(p.sitio.plantilla).nombre}. Editada el {fecha(p.actualizado)}
           </p>
         </div>
@@ -122,7 +124,7 @@ function Ficha({ p, recargar }: { p: PaginaNube; recargar: () => Promise<void> }
       </div>
 
       {publicada && p.cambios && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-100 p-4 text-[15px] text-amber-950">
           <span className="font-medium">{p.pendiente ? "Pidió que publiques sus cambios." : "Tiene cambios sin publicar."}</span>
           <Button size="sm" disabled={ocupada} onClick={() => void hacer(() => publicarCambios(p.id), "Cambios publicados")}>
             Publicar cambios
@@ -130,7 +132,7 @@ function Ficha({ p, recargar }: { p: PaginaNube; recargar: () => Promise<void> }
         </div>
       )}
       {falta.length > 0 && (
-        <ul className="grid gap-1 text-sm text-amber-800">
+        <ul className="grid gap-1 text-[15px] text-amber-800">
           {falta.map((f) => (
             <li key={f.texto} className="flex items-center gap-2">
               <AlertCircle className="size-4 shrink-0" />
@@ -140,26 +142,28 @@ function Ficha({ p, recargar }: { p: PaginaNube; recargar: () => Promise<void> }
         </ul>
       )}
       {(p.sitio.dominio || p.sitio.plan) && (
-        <p className="text-sm text-muted-foreground">
-          Pidió {[p.sitio.plan && `el plan ${p.sitio.plan}`, p.sitio.dominio && `el dominio ${p.sitio.dominio}`].filter(Boolean).join(" y ")}.
+        <p className="text-[15px] text-muted-foreground">
+          Pidió {[p.sitio.plan && `el plan ${nombrePlan(p.sitio.plan)}`, p.sitio.dominio && `el dominio ${p.sitio.dominio}`].filter(Boolean).join(" y ")}.
         </p>
       )}
 
       <div className="grid items-start gap-4 sm:grid-cols-3">
         <Campo etiqueta="Plan">
           {(id) => (
-            <select id={id} value={plan} onChange={(e) => setPlan(e.target.value)} className="h-11 w-full rounded-lg border bg-card px-3 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-              {["Presencia", "Reservas", "Pedidos", "Firma"].map((x) => (
-                <option key={x}>{x}</option>
+            <Lista id={id} value={plan} onChange={(e) => setPlan(e.target.value)}>
+              {planes.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.nombre}
+                </option>
               ))}
-            </select>
+            </Lista>
           )}
         </Campo>
         <Campo etiqueta="Dirección web" ayuda={publicada && direccion !== p.direccion ? "Si la cambias, los QR ya impresos dejan de funcionar." : undefined}>
           {(id) => <Input id={id} value={direccion} maxLength={40} autoCapitalize="none" spellCheck={false} onChange={(e) => setDireccion(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} />}
         </Campo>
         <Campo etiqueta="Dominio propio" ayuda="Cuando ya esté comprado.">
-          {(id) => <Input id={id} value={dominio} autoCapitalize="none" spellCheck={false} placeholder="lafonda.gt" onChange={(e) => setDominio(e.target.value.trim().toLowerCase())} />}
+          {(id) => <Input id={id} value={dominio} autoCapitalize="none" spellCheck={false} placeholder="minegocio.gt" onChange={(e) => setDominio(e.target.value.trim().toLowerCase())} />}
         </Campo>
       </div>
 
@@ -171,13 +175,13 @@ function Ficha({ p, recargar }: { p: PaginaNube; recargar: () => Promise<void> }
                 Guardar
               </Button>
             )}
-            <Button asChild variant="outline">
+            <Button asChild variant="secondary">
               <a href={urlPublica(p.direccion!)} target="_blank" rel="noopener">
                 Ver publicada
                 <ExternalLink />
               </a>
             </Button>
-            <Button variant="outline" onClick={() => void bajarQr(p)}>
+            <Button variant="secondary" onClick={() => void bajarQr(p)}>
               <QrCode />
               QR para imprimir
             </Button>
@@ -188,20 +192,20 @@ function Ficha({ p, recargar }: { p: PaginaNube; recargar: () => Promise<void> }
             {p.estado === "pausado" ? "Volver a activar" : "Publicar"}
           </Button>
         )}
-        <Button asChild variant="outline">
+        <Button asChild variant="secondary">
           <a href={urlBorrador(p.sitio, p.id)} target="_blank" rel="noopener">
             Ver borrador
             <ExternalLink />
           </a>
         </Button>
-        <Button asChild variant="outline">
+        <Button asChild variant="secondary">
           <a href={`../armar/?nube=${p.id}&paso=1`}>
             <Pencil />
             Editar
           </a>
         </Button>
         {w && (
-          <Button asChild variant="outline">
+          <Button asChild variant="secondary">
             <a href={`https://wa.me/${w}`} target="_blank" rel="noopener">
               Escribirle
             </a>

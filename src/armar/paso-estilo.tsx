@@ -1,9 +1,11 @@
 import { Check } from "lucide-react"
 
-import { Photo } from "@/components/photo"
 import { WaButton } from "@/components/wa-button"
+import { techo, vista } from "@/inicio/vistas"
 import { cn } from "@/lib/utils"
-import { PLANTILLAS } from "./plantillas"
+import { MARCA } from "@/lib/marca"
+import { Telefono } from "@/componentes/equipos"
+import { PLANTILLAS, type InfoPlantilla } from "./plantillas"
 import type { DatosPlantilla, PlantillaId, Sitio } from "./tipos"
 
 type Props = {
@@ -16,85 +18,76 @@ type Props = {
 
 export function PasoEstilo({ sitio, datos, elegir, cambiar, cargando }: Props) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
-      <div role="radiogroup" aria-label="Estilo de la página" className="grid gap-4 md:grid-cols-3">
-        {PLANTILLAS.map((p) => {
-          const sel = sitio?.plantilla === p.id
-          return (
+    <div role="radiogroup" aria-label="Plantilla" className="grid grid-cols-[minmax(0,1fr)] gap-10">
+      <Grupo titulo="Tiendas" tipo="tienda" {...{ sitio, datos, elegir, cambiar, cargando }} />
+      <Grupo titulo="Restaurantes" tipo="restaurante" {...{ sitio, datos, elegir, cambiar, cargando }} />
+      <div className="flex flex-col gap-4 rounded-[24px] bg-card p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+        <div className="grid gap-1">
+          <p className="text-[19px] leading-tight font-semibold tracking-[-0.02em]">¿Quieres algo único?</p>
+          <p className="text-[15px] leading-snug text-pretty text-muted-foreground">Con el plan Firma la diseñamos desde cero, solo para tu marca.</p>
+        </div>
+        <WaButton variant="secondary" className="shrink-0 self-start sm:self-center" message="Hola, me interesa el plan Firma: una página diseñada a la medida para mi negocio.">
+          Escribir a {MARCA}
+        </WaButton>
+      </div>
+    </div>
+  )
+}
+
+function Grupo({ titulo, tipo, ...p }: Props & { titulo: string; tipo: InfoPlantilla["tipo"] }) {
+  return (
+    <section aria-label={titulo}>
+      <h2 className="mb-4 text-[21px] font-semibold tracking-[-0.02em]">{titulo}</h2>
+      <div className={cn("grid gap-4", tipo === "tienda" ? "sm:grid-cols-2" : "sm:grid-cols-2 xl:grid-cols-3")}>
+        {PLANTILLAS.filter((x) => x.tipo === tipo).map((x) => (
+          <Tarjeta key={x.id} x={x} {...p} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Tarjeta({ x, sitio, datos, elegir, cambiar, cargando }: Props & { x: InfoPlantilla }) {
+  const sel = sitio?.plantilla === x.id
+  const foto = `${x.id}-${sel && datos?.id === x.id ? sitio.paleta : x.acabado}`
+  const ver = vista(foto) ? foto : `${x.id}-${x.acabado}`
+  return (
+    <div className={cn("relative flex h-[430px] flex-col overflow-hidden rounded-[24px] bg-card p-6 transition-shadow has-[[role=radio]:focus-visible]:ring-[3px] has-[[role=radio]:focus-visible]:ring-ring/60", sel && "shadow-[inset_0_0_0_2px_var(--foreground)]")}>
+      <button type="button" role="radio" aria-checked={sel} onClick={() => elegir(x.id)} className="text-left outline-none after:absolute after:inset-0">
+        <span className="flex items-center justify-between gap-3">
+          <span className="text-[24px] leading-none font-semibold tracking-[-0.03em]">{x.nombre}</span>
+          <span className={cn("grid size-6 shrink-0 place-items-center rounded-full border border-input transition-colors", sel && "border-foreground bg-foreground text-background")} aria-hidden="true">
+            {sel && <Check className="size-3.5" strokeWidth={3} />}
+          </span>
+        </span>
+        <span className="mt-2 block text-[15px] leading-snug font-medium">{x.para}</span>
+        <span className="mt-1 block text-[14px] leading-snug text-pretty text-muted-foreground">{x.desc}</span>
+      </button>
+      {sel && datos?.id === x.id && (
+        <div role="group" aria-label="Colores" className="relative z-10 mt-4 flex flex-wrap items-center gap-1.5">
+          {datos.paletas.map((pal) => (
             <button
-              key={p.id}
+              key={pal.id}
               type="button"
-              role="radio"
-              aria-checked={sel}
-              onClick={() => elegir(p.id)}
-              className={cn(
-                "group grid content-start overflow-hidden rounded-2xl border bg-card text-left shadow-xs transition outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                sel ? "border-primary ring-2 ring-primary" : "hover:border-foreground/30"
-              )}
+              aria-pressed={sitio.paleta === pal.id}
+              aria-label={pal.nombre}
+              title={pal.nombre}
+              onClick={() => cambiar((s) => ({ ...s, paleta: pal.id }))}
+              className={cn("flex h-9 items-center rounded-full bg-muted px-1.5 ring-2 transition outline-none focus-visible:ring-ring", sitio.paleta === pal.id ? "ring-foreground" : "ring-transparent hover:bg-secondary")}
             >
-              <span className="relative block">
-                <Photo id={p.foto} alt="" ratio={3 / 2} widths={[320, 480, 720]} sizes="(min-width: 768px) 240px, 92vw" className="aspect-[3/2] w-full object-cover" />
-                {cargando === p.id && <span className="absolute inset-0 animate-pulse bg-background/40" />}
-              </span>
-              <span className="grid gap-1.5 p-4">
-                <span className="flex items-start justify-between gap-3">
-                  <span className="font-semibold leading-snug">{p.nombre}</span>
-                  <span
-                    className={cn(
-                      "grid size-5 shrink-0 place-items-center rounded-full border",
-                      sel && "border-primary bg-primary text-primary-foreground"
-                    )}
-                    aria-hidden="true"
-                  >
-                    {sel && <Check className="size-3.5" />}
-                  </span>
-                </span>
-                <span className="text-sm text-muted-foreground">{p.para}</span>
-                <span className="text-sm">{p.desc}</span>
+              <span className="flex -space-x-1.5" aria-hidden="true">
+                {pal.muestra.map((c) => (
+                  <span key={c} className="size-6 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)]" style={{ background: c }} />
+                ))}
               </span>
             </button>
-          )
-        })}
-      </div>
-
-      {sitio && datos && (
-        <fieldset>
-          <legend className="text-sm font-medium">Colores</legend>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {datos.paletas.map((pal) => {
-              const sel = sitio.paleta === pal.id
-              return (
-                <button
-                  key={pal.id}
-                  type="button"
-                  aria-pressed={sel}
-                  onClick={() => cambiar((s) => ({ ...s, paleta: pal.id }))}
-                  className={cn(
-                    "flex h-11 items-center gap-3 rounded-full border bg-card pr-4 pl-1.5 text-sm transition outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                    sel ? "border-primary ring-1 ring-primary" : "hover:border-foreground/30"
-                  )}
-                >
-                  <span className="flex -space-x-1.5" aria-hidden="true">
-                    {pal.muestra.map((c) => (
-                      <span key={c} className="size-7 rounded-full border-2 border-card" style={{ background: c }} />
-                    ))}
-                  </span>
-                  {pal.nombre}
-                </button>
-              )
-            })}
-          </div>
-        </fieldset>
-      )}
-
-      <div className="flex flex-col gap-4 rounded-2xl border border-dashed bg-card/50 p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="grid gap-1">
-          <p className="font-medium">¿Quieres algo único, como el demo Asta?</p>
-          <p className="text-sm text-muted-foreground">El plan Firma se diseña a la medida de tu restaurante, con animaciones y reservas con calendario.</p>
+          ))}
         </div>
-        <WaButton variant="outline" className="shrink-0" message="Hola, me interesa el plan Firma: una página hecha a la medida para mi restaurante.">
-          Hablar con Maître
-        </WaButton>
+      )}
+      <div className="pointer-events-none mt-5 flex min-h-0 flex-1 justify-center" aria-hidden="true">
+        <Telefono techo={techo(ver)} className="w-[190px] drop-shadow-[0_16px_24px_rgba(0,0,0,0.2)]">
+          <img src={vista(ver)} alt="" width={560} height={1134} loading="lazy" decoding="async" className={cn("block w-full transition-opacity", cargando === x.id && "opacity-40")} />
+        </Telefono>
       </div>
     </div>
   )

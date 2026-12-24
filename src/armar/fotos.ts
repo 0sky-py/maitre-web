@@ -42,6 +42,38 @@ export async function leerFoto(file: File, { max = 960, calidad = 0.78, logo = f
   return transparente ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", calidad)
 }
 
+/**
+ * El color del borde de una foto donde va a ir el texto (arriba y a un lado), para que el fondo de la
+ * lámina se funda con ella. Las fotos de ejemplo vienen de otro sitio y no se pueden leer: devuelve "".
+ */
+export async function colorDeBorde(id: string, lado: "izq" | "der" = "izq"): Promise<string> {
+  const src = verFoto(id, 200, 0)
+  if (!src) return ""
+  try {
+    const img = new Image()
+    img.crossOrigin = "anonymous"
+    img.src = src
+    await img.decode()
+    const n = 48
+    const c = document.createElement("canvas")
+    c.width = c.height = n
+    const ctx = c.getContext("2d", { willReadFrequently: true })!
+    ctx.drawImage(img, 0, 0, n, n)
+    const suma = [0, 0, 0, 0]
+    const leer = (x: number, y: number, w: number, h: number) => {
+      const d = ctx.getImageData(x, y, w, h).data
+      for (let i = 0; i < d.length; i += 4) for (const k of [0, 1, 2]) suma[k] += d[i + k]
+      suma[3] += d.length / 4
+    }
+    // El texto va a la izquierda cuando la foto está a la derecha: cuenta el borde de ese lado y el de arriba.
+    leer(lado === "der" ? n - 4 : 0, 0, 4, n)
+    leer(0, 0, n, 4)
+    return "#" + suma.slice(0, 3).map((v) => Math.round(v / suma[3]).toString(16).padStart(2, "0")).join("")
+  } catch {
+    return ""
+  }
+}
+
 /** Dirección de una foto (de ejemplo o subida). Con h = 0 la foto conserva sus proporciones. */
 export function verFoto(id: string | undefined, w: number, h: number): string {
   if (!id) return ""

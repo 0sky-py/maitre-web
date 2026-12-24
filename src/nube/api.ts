@@ -1,5 +1,6 @@
 import { normalizar } from "@/armar/normalizar"
 import type { Sitio } from "@/armar/tipos"
+import { MARCA } from "@/lib/marca"
 import { nube } from "./cliente"
 
 export type EstadoPagina = "borrador" | "enviado" | "publicado" | "pausado"
@@ -17,16 +18,16 @@ export type PaginaNube = FichaNube & {
   correo?: string
 }
 
-/** Planes en los que el restaurante publica sus propios cambios. */
+/** Planes en los que el negocio publica sus propios cambios. */
 export const conPanel = (plan: string | null | undefined) => plan === "Pedidos" || plan === "Firma"
 
 const MENSAJES: Record<string, string> = {
   sin_sesion: "Tu sesión terminó. Vuelve a entrar.",
   sin_permiso: "No tienes permiso para hacer eso.",
   conflicto: "Esta página cambió en otro dispositivo.",
-  pagina_muy_grande: "Tu página es demasiado grande. Quita algunos platos o textos.",
+  pagina_muy_grande: "Tu página es demasiado grande. Quita algunos productos o textos.",
   limite_paginas: "Llegaste al máximo de 10 páginas por cuenta.",
-  plan_sin_panel: "En tu plan, los cambios los publica Maître. Toca Pedir que publiquen mis cambios.",
+  plan_sin_panel: `En tu plan, los cambios los publica ${MARCA}. Toca Pedir que publiquen mis cambios.`,
   falta_direccion: "Falta elegir el plan y la dirección de la página.",
   direccion_ocupada: "Esa dirección o ese dominio ya lo usa otra página.",
   direccion_invalida: "Revisa la dirección: de 3 a 40 letras sin tilde, números o guiones.",

@@ -1,29 +1,14 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState } from "react"
 import Autoplay from "embla-carousel-autoplay"
 import useEmblaCarousel from "embla-carousel-react"
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react"
+import { Pause, Play } from "lucide-react"
 
 import type { Lamina, Sitio } from "@/armar/tipos"
+import { Flecha } from "@/componentes/repisa"
 import { cn } from "@/lib/utils"
 import { useTienda, type Ruta } from "./estado"
 import { Foto } from "./foto"
 import { cuota, dinero, reducido, sobre, type Producto } from "./util"
-
-/** Flechas redondas de los carruseles. */
-export function Flecha({ lado, onClick, disabled, className }: { lado: "izq" | "der"; onClick: () => void; disabled?: boolean; className?: string }) {
-  const I = lado === "izq" ? ChevronLeft : ChevronRight
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={lado === "izq" ? "Anterior" : "Siguiente"}
-      className={cn("grid size-11 place-items-center rounded-full bg-texto/8 text-texto transition hover:bg-texto/14 disabled:opacity-35", className)}
-    >
-      <I className="size-5" />
-    </button>
-  )
-}
 
 // ---------------------------------------------------------------- Carrusel grande (Embla)
 
@@ -168,48 +153,6 @@ export function laminasDe(sitio: Sitio, productos: Producto[]): Lamina[] {
     .filter((p) => p.destacado && p.foto)
     .slice(0, 4)
     .map((p) => ({ id: p.id, titulo: p.nombre, texto: p.desc, foto: p.foto!, ir: p.id }))
-}
-
-// ---------------------------------------------------------------- Repisa: desliza con el dedo, con el scroll del celular
-
-export function Repisa({ titulo, resto, accion, children, className }: { titulo: string; resto?: string; accion?: ReactNode; children: ReactNode; className?: string }) {
-  const pista = useRef<HTMLDivElement>(null)
-  const [borde, setBorde] = useState({ ini: true, fin: true })
-  const medir = useCallback(() => {
-    const el = pista.current
-    if (el) setBorde({ ini: el.scrollLeft < 8, fin: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 })
-  }, [])
-  useEffect(() => {
-    const el = pista.current
-    if (!el) return
-    medir()
-    const ro = new ResizeObserver(medir)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [medir, children])
-  const mover = (d: number) => {
-    const el = pista.current
-    if (el) el.scrollBy({ left: d * Math.max(280, el.clientWidth * 0.8), behavior: reducido() ? "auto" : "smooth" })
-  }
-  return (
-    <section className={cn("py-10 md:py-14", className)}>
-      <div className="contenido flex items-end justify-between gap-6">
-        <h2 className="t-titulo max-w-3xl text-balance">
-          {titulo} {resto && <span className="text-suave">{resto}</span>}
-        </h2>
-        {accion}
-      </div>
-      <div ref={pista} onScroll={medir} className="repisa mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 md:mt-8 md:gap-5">
-        {children}
-      </div>
-      {!(borde.ini && borde.fin) && (
-        <div className="contenido mt-2 hidden justify-end gap-3 md:flex">
-          <Flecha lado="izq" onClick={() => mover(-1)} disabled={borde.ini} />
-          <Flecha lado="der" onClick={() => mover(1)} disabled={borde.fin} />
-        </div>
-      )}
-    </section>
-  )
 }
 
 // ---------------------------------------------------------------- Galería de la ficha (Embla, con miniaturas)

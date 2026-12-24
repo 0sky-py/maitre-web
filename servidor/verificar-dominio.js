@@ -1,4 +1,4 @@
-// Verificador de dominios .gt y .com.gt para el armador de Maître.
+// Verificador de dominios .gt y .com.gt para el armador.
 // Corre gratis en Cloudflare Workers: consulta el registro oficial de Guatemala (www.gt)
 // y responde { dominio, estado } con estado "libre", "ocupado" o "desconocido".
 //

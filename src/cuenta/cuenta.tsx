@@ -4,15 +4,17 @@ import { toast } from "sonner"
 
 import { borrar, guardar, listar } from "@/armar/almacen"
 import { Bloque } from "@/armar/campos"
-import { infoDe } from "@/armar/plantillas"
+import { esTienda, infoDe } from "@/armar/plantillas"
 import type { Guardado } from "@/armar/tipos"
 import { huella } from "@/armar/usar-nube"
-import { Logo } from "@/components/site-header"
+import { Logo } from "@/componentes/logo"
 import { Button } from "@/components/ui/button"
 import { Toaster } from "@/components/ui/sonner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { nombrePlan } from "@/data"
+import { MARCA } from "@/lib/marca"
 import { waHref } from "@/lib/whatsapp"
-import { cn, glass } from "@/lib/utils"
+import { cn } from "@/lib/utils"
 import { borrarPagina, conPanel, guardarPagina, misPaginas, pedirPublicacion, publicarCambios, reemplazarFotos, subirFotos, urlBorrador, urlPublica, type EstadoPagina, type PaginaNube } from "@/nube/api"
 import { hayNube, nube, useCuenta } from "@/nube/cliente"
 import { Admin } from "./admin"
@@ -48,20 +50,19 @@ export function Cuenta() {
   }
 
   return (
-    <>
-      <div className="bg-decor" aria-hidden="true" />
-      <header className={cn("sticky top-0 z-40 border-b", glass)}>
-        <div className="mx-auto flex h-14 max-w-4xl items-center gap-3 px-4 sm:h-16 sm:px-6">
+    <div className="min-h-svh bg-muted">
+      <header className="dark sticky top-0 z-40 bg-black/85 text-foreground backdrop-blur-xl backdrop-saturate-150">
+        <div className="mx-auto flex h-14 max-w-4xl items-center gap-3 px-4 sm:px-6">
           <Logo href="../" />
           {sesion && (
-            <Button variant="outline" size="sm" onClick={salir} disabled={saliendo} className="ml-auto bg-background/70">
+            <Button variant="secondary" size="sm" onClick={salir} disabled={saliendo} className="ml-auto">
               <LogOut />
               Salir
             </Button>
           )}
         </div>
       </header>
-      <main className={cn("mx-auto grid gap-8 px-4 pt-8 pb-20 sm:px-6 sm:pt-12", sesion && !recuperando ? "max-w-4xl" : "max-w-md")}>
+      <main className={cn("mx-auto grid gap-8 px-4 pt-10 pb-24 sm:px-6 sm:pt-16", sesion && !recuperando ? "max-w-4xl" : "max-w-md")}>
         {!hayNube() ? (
           <p>Las cuentas no están configuradas en este sitio.</p>
         ) : !lista || irA ? (
@@ -79,24 +80,24 @@ export function Cuenta() {
         ) : !sesion ? (
           <>
             <div className="grid gap-2">
-              <h1 className="font-serif text-4xl font-medium tracking-[-0.01em]">Tu cuenta</h1>
-              <p className="text-pretty text-muted-foreground">Guarda la página de tu restaurante y cambia tu menú, tus precios y tu horario desde cualquier celular.</p>
+              <h1 className="text-[40px] leading-none font-semibold tracking-[-0.04em] sm:text-[52px]">Tu cuenta</h1>
+              <p className="mt-1 text-[19px] leading-snug text-pretty text-muted-foreground">Guarda tu página y cambia tus productos, tus precios y tu horario desde cualquier celular.</p>
             </div>
             <Entrar crear={params.get("crear") === "1"} />
           </>
         ) : (
           <>
             <div className="grid gap-2">
-              <h1 className="font-serif text-4xl font-medium tracking-[-0.01em]">{admin ? "Panel de Maître" : "Mis páginas"}</h1>
-              <p className="flex items-center gap-1.5 text-sm break-all text-muted-foreground">
+              <h1 className="text-[40px] leading-none font-semibold tracking-[-0.04em] sm:text-[52px]">{admin ? `Panel de ${MARCA}` : "Mis páginas"}</h1>
+              <p className="mt-1 flex items-center gap-1.5 text-[15px] break-all text-muted-foreground">
                 <UserRound className="size-4 shrink-0" />
                 {sesion.user.email}
               </p>
             </div>
             {admin ? (
               <Tabs defaultValue={location.hash === "#mias" ? "mias" : "todas"} className="gap-6">
-                <TabsList className="grid w-full max-w-md grid-cols-2">
-                  <TabsTrigger value="todas">Todos los restaurantes</TabsTrigger>
+                <TabsList className="h-11 w-full max-w-md rounded-full bg-foreground/8 p-1 [&>button]:h-full [&>button]:rounded-full [&>button]:text-[15px]">
+                  <TabsTrigger value="todas">Todas las páginas</TabsTrigger>
                   <TabsTrigger value="mias">Mis páginas</TabsTrigger>
                 </TabsList>
                 <TabsContent value="todas">
@@ -113,27 +114,27 @@ export function Cuenta() {
         )}
       </main>
       <Toaster position="top-center" />
-    </>
+    </div>
   )
 }
 
 const ETIQUETA: Record<EstadoPagina, [string, string]> = {
-  borrador: ["Borrador", "bg-muted text-muted-foreground"],
+  borrador: ["Borrador", "bg-secondary text-muted-foreground"],
   enviado: ["En revisión", "bg-amber-100 text-amber-900"],
-  publicado: ["Publicada", "bg-emerald-100 text-emerald-800"],
-  pausado: ["En pausa", "bg-muted text-muted-foreground"],
+  publicado: ["Publicada", "bg-jade/12 text-jade"],
+  pausado: ["En pausa", "bg-secondary text-muted-foreground"],
 }
 
 export function Etiqueta({ estado }: { estado: EstadoPagina }) {
   const [t, c] = ETIQUETA[estado]
-  return <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-xs font-medium", c)}>{t}</span>
+  return <span className={cn("shrink-0 rounded-full px-3 py-1 text-[13px] font-medium", c)}>{t}</span>
 }
 
 export async function bajarQr(p: PaginaNube) {
   if (!p.direccion) return
   try {
     const { descargarQr } = await import("@/nube/qr-pdf")
-    await descargarQr(p.sitio.nombre.trim() || "Menú", urlPublica(p.direccion))
+    await descargarQr(p.sitio.nombre.trim() || "Nuestra página", urlPublica(p.direccion), esTienda(p.sitio))
   } catch {
     toast("No se pudo crear el PDF", { description: "Revisa tu conexión e inténtalo de nuevo." })
   }
@@ -189,7 +190,7 @@ function MisPaginasNube({ uid }: { uid: string }) {
             <AlertCircle className="size-4 shrink-0" />
             {error}
           </p>
-          <Button variant="outline" className="justify-self-start" onClick={cargar}>
+          <Button variant="secondary" className="justify-self-start" onClick={cargar}>
             Intentar de nuevo
           </Button>
         </Bloque>
@@ -201,19 +202,20 @@ function MisPaginasNube({ uid }: { uid: string }) {
         </p>
       )}
       {paginas?.length === 0 && locales.length === 0 && (
-        <Bloque titulo="Arma tu primera página">
-          <p className="text-muted-foreground">Elige un estilo, escribe tu menú y mira cómo queda en el celular. Se guarda aquí sola.</p>
+        <Bloque titulo="Arma tu primera página" ayuda="Elige una plantilla, escribe tus productos y mira cómo queda en el celular. Se guarda aquí sola.">
+          <Button asChild size="lg" className="justify-self-start">
+            <a href="../armar/">Empezar</a>
+          </Button>
         </Bloque>
       )}
       {paginas?.map((p) => (
         <Tarjeta key={p.id} p={p} ocupada={ocupada === p.id} hacer={hacer} />
       ))}
       {locales.length > 0 && (
-        <Bloque titulo="Solo en este dispositivo">
-          <p className="text-sm text-muted-foreground">Guárdalas en tu cuenta para abrirlas desde cualquier parte.</p>
+        <Bloque titulo="Solo en este dispositivo" ayuda="Guárdalas en tu cuenta para abrirlas desde cualquier parte.">
           <ul className="grid gap-3">
             {locales.map((g) => (
-              <li key={g.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
+              <li key={g.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-muted p-4">
                 <span className="min-w-0">
                   <span className="block font-semibold break-words">{g.sitio.nombre.trim() || "Sin nombre"}</span>
                   <span className="text-sm text-muted-foreground">{infoDe(g.sitio.plantilla).nombre}</span>
@@ -227,12 +229,14 @@ function MisPaginasNube({ uid }: { uid: string }) {
           </ul>
         </Bloque>
       )}
-      <Button asChild size="lg" variant="outline" className="justify-self-start bg-background/70">
+      {(paginas?.length ?? 0) + locales.length > 0 && (
+      <Button asChild size="lg" variant="secondary" className="justify-self-start bg-card hover:bg-secondary">
         <a href="../armar/">
           <FilePlus2 />
           Armar una página nueva
         </a>
       </Button>
+      )}
     </div>
   )
 }
@@ -246,24 +250,24 @@ function Tarjeta({ p, ocupada, hacer }: { p: PaginaNube; ocupada: boolean; hacer
     <Bloque>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-serif text-2xl font-medium break-words">{nombre}</h2>
-          <p className="text-sm text-muted-foreground">
+          <h2 className="text-[26px] leading-tight font-semibold tracking-[-0.03em] break-words">{nombre}</h2>
+          <p className="mt-1 text-[15px] text-muted-foreground">
             {infoDe(p.sitio.plantilla).nombre}
-            {p.plan ? `, plan ${p.plan}` : ""}. Editada el {fecha(p.actualizado)}
+            {p.plan ? `, plan ${nombrePlan(p.plan)}` : ""}. Editada el {fecha(p.actualizado)}
           </p>
         </div>
         <Etiqueta estado={p.estado} />
       </div>
       {publicada && (
-        <a href={urlPublica(p.direccion!)} target="_blank" rel="noopener" className="flex items-center gap-1.5 text-sm font-medium break-all text-primary underline-offset-4 hover:underline">
+        <a href={urlPublica(p.direccion!)} target="_blank" rel="noopener" className="flex items-center gap-1.5 text-[15px] font-medium break-all text-jade underline-offset-4 hover:underline">
           {(p.dominio ?? urlPublica(p.direccion!)).replace(/^https?:\/\//, "")}
           <ExternalLink className="size-3.5 shrink-0" />
         </a>
       )}
-      {p.estado === "enviado" && <p className="text-sm text-muted-foreground">Ya nos llegó. Te escribimos por WhatsApp para publicarla.</p>}
-      {p.estado === "pausado" && <p className="text-sm text-muted-foreground">Tus clientes no la ven por ahora. Escríbenos para activarla.</p>}
+      {p.estado === "enviado" && <p className="text-[15px] text-muted-foreground">Ya nos llegó. Te escribimos por WhatsApp para publicarla.</p>}
+      {p.estado === "pausado" && <p className="text-[15px] text-muted-foreground">Tus clientes no la ven por ahora. Escríbenos para activarla.</p>}
       {publicada && p.cambios && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-100 p-4 text-[15px] text-amber-950">
           <span className="font-medium">{p.pendiente ? "Ya nos avisaste. Tus cambios se publican pronto." : "Tienes cambios sin publicar."}</span>
           {panel ? (
             <Button size="sm" disabled={ocupada} onClick={() => void hacer(p.id, () => publicarCambios(p.id), "Publicado. Tus clientes ya ven los cambios.")}>
@@ -273,7 +277,7 @@ function Tarjeta({ p, ocupada, hacer }: { p: PaginaNube; ocupada: boolean; hacer
           ) : (
             !p.pendiente && (
               <Button asChild size="sm">
-                <a href={pedir ?? "#"} target="_blank" rel="noopener" onClick={() => void hacer(p.id, () => pedirPublicacion(p.id), "Le avisamos a Maître")}>
+                <a href={pedir ?? "#"} target="_blank" rel="noopener" onClick={() => void hacer(p.id, () => pedirPublicacion(p.id), `Le avisamos a ${MARCA}`)}>
                   Pedir que los publiquen
                 </a>
               </Button>
@@ -285,20 +289,20 @@ function Tarjeta({ p, ocupada, hacer }: { p: PaginaNube; ocupada: boolean; hacer
         <Button asChild>
           <a href={`../armar/?nube=${p.id}&paso=2`}>
             <Pencil />
-            Cambiar menú y precios
+            {esTienda(p.sitio) ? "Cambiar productos y precios" : "Cambiar menú y precios"}
           </a>
         </Button>
-        <Button asChild variant="outline">
+        <Button asChild variant="secondary">
           <a href={`../armar/?nube=${p.id}&paso=${p.estado === "borrador" ? p.paso || 1 : 1}`}>Editar todo</a>
         </Button>
-        <Button asChild variant="outline">
+        <Button asChild variant="secondary">
           <a href={urlBorrador(p.sitio, p.id)} target="_blank" rel="noopener">
             Vista previa
             <ExternalLink />
           </a>
         </Button>
         {publicada && (
-          <Button variant="outline" onClick={() => void bajarQr(p)}>
+          <Button variant="secondary" onClick={() => void bajarQr(p)}>
             <QrCode />
             QR para imprimir
           </Button>

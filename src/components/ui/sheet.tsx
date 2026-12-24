@@ -40,13 +40,16 @@ function SheetContent({
   className,
   children,
   side = "right",
+  velo,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
+  /** Clases del fondo oscuro, por ejemplo para aclararlo. */
+  velo?: string
 }) {
   return (
     <SheetPortal>
-      <SheetOverlay />
+      <SheetOverlay className={velo} />
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(

@@ -25,20 +25,20 @@ export function MisPaginas({ abierto, cambiar, actual, conCuenta }: { abierto: b
 
   return (
     <Sheet open={abierto} onOpenChange={cambiar}>
-      <SheetContent side="right" className="w-full gap-0 sm:max-w-md">
-        <SheetHeader className="border-b p-5">
-          <SheetTitle className="font-serif text-2xl font-medium">Mis páginas</SheetTitle>
-          <SheetDescription>Las que tienes en este celular o computadora.</SheetDescription>
+      <SheetContent side="right" className="w-full gap-0 border-0 sm:max-w-md">
+        <SheetHeader className="px-6 pt-6 pb-2">
+          <SheetTitle className="text-[26px] tracking-[-0.03em]">Mis páginas</SheetTitle>
+          <SheetDescription className="text-[15px]">Las que tienes en este celular o computadora.</SheetDescription>
         </SheetHeader>
-        <div className="grid gap-3 overflow-y-auto p-5">
-          <Button asChild size="lg" variant="outline" className="justify-start">
+        <div className="grid gap-3 overflow-y-auto p-6 pt-4">
+          <Button asChild size="lg" className="justify-start">
             <a href="./">
               <FilePlus2 />
               Armar una página nueva
             </a>
           </Button>
           {hayNube() && (
-            <Button asChild size="lg" variant="outline" className="justify-start">
+            <Button asChild size="lg" variant="secondary" className="justify-start">
               <a href="../cuenta/">
                 <UserRound />
                 {conCuenta ? "Ver las de mi cuenta" : "Entrar para verlas en todos tus dispositivos"}
@@ -47,11 +47,11 @@ export function MisPaginas({ abierto, cambiar, actual, conCuenta }: { abierto: b
           )}
           {lista.length === 0 && <p className="text-sm text-muted-foreground">Todavía no tienes páginas guardadas.</p>}
           {lista.map((g) => (
-            <article key={g.id} className="grid gap-3 rounded-xl border bg-card p-4">
+            <article key={g.id} className="grid gap-3 rounded-2xl bg-muted p-4">
               <div>
-                <h3 className="font-semibold">
+                <h3 className="text-[17px] font-semibold">
                   {g.sitio.nombre.trim() || "Sin nombre"}
-                  {g.id === actual && <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">Abierta</span>}
+                  {g.id === actual && <span className="ml-2 rounded-full bg-jade/12 px-2.5 py-0.5 text-[13px] font-medium text-jade">Abierta</span>}
                 </h3>
                 <p className="text-sm text-muted-foreground">
                   {infoDe(g.sitio.plantilla).nombre}. {g.nube ? "En tu cuenta" : "Solo en este dispositivo"}. {fecha(g.actualizado)}
@@ -66,7 +66,7 @@ export function MisPaginas({ abierto, cambiar, actual, conCuenta }: { abierto: b
                     </a>
                   </Button>
                 )}
-                <Button asChild size="sm" variant="outline">
+                <Button asChild size="sm" variant="secondary">
                   <a href={urlLocal(g.sitio, g.id)} target="_blank" rel="noopener">
                     Ver
                     <ExternalLink />

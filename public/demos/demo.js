@@ -14,7 +14,7 @@
 
   const sheet = document.createElement('dialog');
   sheet.className = 'sv-sheet';
-  sheet.innerHTML = '<header>Así le llega al restaurante por WhatsApp</header>' +
+  sheet.innerHTML = '<header>Así llega al WhatsApp del restaurante</header>' +
     '<div class="msg"></div>' +
     '<p class="nota">En la página real, este botón abre WhatsApp con el mensaje listo para enviar.</p>' +
     '<div class="acts"><button type="button" data-copy>Copiar mensaje</button><a class="main" data-abrir target="_blank" rel="noopener" hidden>Abrir WhatsApp</a><button type="button" class="main" data-close>Listo</button></div>';
@@ -308,7 +308,7 @@
         : origen && origen.tipo === 'enlace'
           ? `<a class="gold" href="../armar/#c=${origen.c}">Abrir en el armador</a>`
           : '';
-      bar.innerHTML = `<span>Vista previa de ${Demo.esc(s.nombre)}, hecha con Maître.</span>${editar}`;
+      bar.innerHTML = `<span>Vista previa de ${Demo.esc(s.nombre)}, hecha con ${Demo.esc((window.CONFIG || {}).marca || "")}.</span>${editar}`;
       bar.hidden = Demo.publica;
       setMedia('foto', false);
     }
@@ -341,8 +341,8 @@
           try { datos = JSON.parse(sessionStorage.getItem(clave)); sessionStorage.removeItem(clave); } catch (e) {}
           if (!datos) datos = await llamar('ver_pagina', {p_direccion: direccion});
         } else datos = await llamar('ver_borrador', {p_id: borrador});
-        if (!datos) return aviso('Esta página no está disponible', direccion ? 'Revisa que la dirección esté bien escrita, o pregúntale al restaurante.' : 'El enlace de vista previa ya no existe.');
-        if (datos.plantilla !== P.id && /^(ceniza|bruma|chispa)$/.test(datos.plantilla)) return location.replace(datos.plantilla + '.html' + location.search);
+        if (!datos) return aviso('Esta página no está disponible', direccion ? 'Revisa que la dirección esté bien escrita, o pregúntale al negocio.' : 'El enlace de vista previa ya no existe.');
+        if (datos.plantilla !== P.id && /^(titanio|silicio|ceniza|bruma|chispa)$/.test(datos.plantilla)) return location.replace(datos.plantilla + '.html' + location.search);
         origen = {tipo: direccion ? 'publica' : 'borrador'};
         aplicar(Demo.sanear(datos, P, !!direccion), true);
         root.classList.remove('editor-espera');

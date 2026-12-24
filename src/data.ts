@@ -1,168 +1,224 @@
-// Contenido de la página. Cambie aquí precios, planes, demos y preguntas sin tocar el diseño.
+// Contenido de la página principal. Cambia aquí precios, planes, plantillas y preguntas sin tocar el diseño.
 
-export type Demo = {
-  id: string
-  name: string
-  kind: string
-  title: string
-  desc: string
-  points: string[]
-  premium?: boolean
+export type Acabado = { id: string; nombre: string; color: string }
+
+export type PlantillaVenta = {
+  id: "titanio" | "silicio" | "ceniza" | "bruma" | "chispa" | "asta"
+  nombre: string
+  para: string
+  detalle: string
+  acabados: Acabado[]
+  /** Si se puede armar en el armador. Asta se hace a la medida. */
+  armable: boolean
 }
 
-export const demos: Demo[] = [
+export const plantillas: PlantillaVenta[] = [
   {
-    id: "ceniza",
-    name: "Ceniza",
-    kind: "Asador",
-    title: "Restaurante con reservas",
-    desc: "Para restaurantes formales que reciben reservas y quieren mostrar su carta de cortes y vinos.",
-    points: ["Carta de cortes y de vinos", "Reservas que llegan armadas por WhatsApp", "Horario, ubicación y botón para llegar"],
+    id: "titanio",
+    nombre: "Titanio",
+    para: "Productos Apple, celulares y accesorios",
+    detalle: "Carruseles, colores, capacidades y bolsa de compras.",
+    acabados: [
+      { id: "blanco", nombre: "Blanco", color: "#f5f5f7" },
+      { id: "medianoche", nombre: "Medianoche", color: "#1c1c1e" },
+      { id: "salvia", nombre: "Salvia", color: "#2f6b4f" },
+      { id: "lavanda", nombre: "Lavanda", color: "#5b4bb5" },
+    ],
+    armable: true,
   },
   {
-    id: "bruma",
-    name: "Bruma",
-    kind: "Cafetería",
-    title: "Menú QR para las mesas",
-    desc: "Para cafeterías y restaurantes que quieren cambiar la carta impresa por un menú en el celular.",
-    points: ["Menú por categorías, rápido de leer", "Carta en español e inglés con un toque", "Producto del día destacado"],
+    id: "silicio",
+    nombre: "Silicio",
+    para: "Computadoras, componentes y tecnología",
+    detalle: "Filtros por ficha técnica, comparador y Arma tu PC.",
+    acabados: [
+      { id: "negro", nombre: "Negro", color: "#000000" },
+      { id: "cobalto", nombre: "Cobalto", color: "#3d7bff" },
+      { id: "carmin", nombre: "Carmín", color: "#d92f45" },
+      { id: "claro", nombre: "Claro", color: "#f3f4f6" },
+    ],
+    armable: true,
   },
   {
     id: "chispa",
-    name: "Chispa",
-    kind: "Hamburguesas",
-    title: "Pedidos sin comisión",
-    desc: "Para negocios de comida rápida que quieren recibir pedidos sin pagar el porcentaje de las apps.",
-    points: ["Carrito con cantidades y total", "El pedido llega armado por WhatsApp", "Para recoger o a domicilio"],
+    nombre: "Chispa",
+    para: "Hamburguesas, pizza y comida rápida",
+    detalle: "Pedidos para recoger o a domicilio, sin comisión.",
+    acabados: [
+      { id: "clasico", nombre: "Kétchup y mostaza", color: "#f4b400" },
+      { id: "lima", nombre: "Lima y naranja", color: "#a8d84e" },
+      { id: "mar", nombre: "Azul y amarillo", color: "#1e4fc2" },
+    ],
+    armable: true,
+  },
+  {
+    id: "ceniza",
+    nombre: "Ceniza",
+    para: "Asadores y restaurantes a la carta",
+    detalle: "Carta por secciones, galería y reservas por WhatsApp.",
+    acabados: [
+      { id: "brasa", nombre: "Brasa", color: "#c24a33" },
+      { id: "vino", nombre: "Vino", color: "#a33247" },
+      { id: "monte", nombre: "Monte", color: "#a65f2c" },
+    ],
+    armable: true,
+  },
+  {
+    id: "bruma",
+    nombre: "Bruma",
+    para: "Cafés, panaderías y heladerías",
+    detalle: "Menú con fotos para el código QR de las mesas.",
+    acabados: [
+      { id: "niebla", nombre: "Niebla", color: "#2f6fa8" },
+      { id: "terracota", nombre: "Terracota", color: "#a84b26" },
+      { id: "salvia", nombre: "Salvia", color: "#3f6e50" },
+    ],
+    armable: true,
   },
   {
     id: "asta",
-    name: "Asta",
-    kind: "Casa de cortes",
-    title: "Experiencia premium",
-    desc: "Para restaurantes de alto nivel que quieren una página que se sienta como entrar al local.",
-    points: ["Logo animado y brasas en movimiento", "Carta interactiva sobre un diagrama de res", "Cava de vinos y reservas con calendario"],
-    premium: true,
+    nombre: "Asta",
+    para: "Marcas que quieren algo único",
+    detalle: "Un ejemplo de lo que hacemos a la medida, con el plan Firma.",
+    acabados: [],
+    armable: false,
   },
+]
+
+/** Otros negocios. foto: id de Unsplash (la parte después de "photo-" en su dirección). */
+export const otros: { nombre: string; texto: string; foto: string; con?: "titanio" | "silicio" }[] = [
+  { nombre: "Ropa y calzado", texto: "Con Titanio: tallas, colores y varias fotos por prenda.", foto: "1567401893414-76b7b1e5a7a5", con: "titanio" },
+  { nombre: "Repuestos y talleres", texto: "Con Silicio: cada pieza con su ficha técnica.", foto: "1558618666-fcd25c85cd64", con: "silicio" },
+  { nombre: "Ferretería y abarrotes", texto: "Con Silicio: categorías, buscador y existencias.", foto: "1601598851547-4302969d0614", con: "silicio" },
+  { nombre: "Belleza y spa", texto: "Con Titanio, sin bolsa: tus clientes preguntan por WhatsApp.", foto: "1556741533-6e6a62bd8b49", con: "titanio" },
+  { nombre: "Algo distinto", texto: "Cuéntanos qué vendes y la diseñamos a la medida.", foto: "1556740738-b6a63e27c4df" },
 ]
 
 export type Plan = {
-  name: string
-  price: string
-  monthly: string
-  /** Precio del año completo: 10 mensualidades. Si no quiere ofrecerlo, bórrelo de los planes. */
-  annual?: string
+  /** Así se guarda en la base de datos; no lo cambies aunque cambies el nombre. */
+  id: "Presencia" | "Reservas" | "Pedidos" | "Firma"
+  nombre: string
   desc: string
-  features: string[]
-  badge?: string
-  highlight?: boolean
-  premium?: boolean
+  /** Pago único al empezar. */
+  instalacion: number
+  /** true = "Desde": el precio final se cotiza. */
+  desde?: boolean
+  mes: number
+  /** Año completo: 10 mensualidades. */
+  anual: number
+  puntos: string[]
+  destacado?: string
 }
 
-export const plans: Plan[] = [
+export const planes: Plan[] = [
   {
-    name: "Presencia",
-    price: "Q1,200",
-    monthly: "Q129",
-    annual: "Q1,290",
-    desc: "Para aparecer en internet con su menú, horario y ubicación.",
-    features: ["Página de una sección", "Menú con precios", "Horario, ubicación y WhatsApp", "Dominio, hosting y certificado de seguridad"],
+    id: "Presencia",
+    nombre: "Presencia",
+    desc: "Para que te encuentren.",
+    instalacion: 1200,
+    mes: 129,
+    anual: 1290,
+    puntos: ["Una página con tu información, precios y fotos", "Horario, ubicación y botón de WhatsApp"],
   },
   {
-    name: "Reservas",
-    price: "Q2,200",
-    monthly: "Q229",
-    annual: "Q2,290",
-    desc: "Para restaurantes que reciben reservas y usan menú en la mesa.",
-    features: ["Todo lo de Presencia", "Galería de fotos", "Reservas por WhatsApp", "Menú QR para sus mesas", "Ficha de Google Business", "Hasta 4 cambios de menú al mes"],
-    badge: "Recomendado",
-    highlight: true,
+    id: "Reservas",
+    nombre: "Catálogo",
+    desc: "Para mostrar lo que vendes y que te escriban.",
+    instalacion: 2200,
+    mes: 229,
+    anual: 2290,
+    puntos: ["Todo lo de Presencia", "Catálogo o menú con buscador", "Preguntas y reservas por WhatsApp", "Código QR para imprimir", "Ficha de Google Business"],
   },
   {
-    name: "Pedidos",
-    price: "Q3,900",
-    monthly: "Q399",
-    annual: "Q3,990",
-    desc: "Para vender en línea sin pagar comisiones por pedido.",
-    features: ["Todo lo de Reservas", "Pedidos en línea con carrito", "Panel para editar su menú", "Carta en inglés", "Pagos en línea (próximamente)"],
+    id: "Pedidos",
+    nombre: "Pedidos",
+    desc: "Para vender en línea, sin comisión por venta.",
+    instalacion: 3900,
+    mes: 399,
+    anual: 3990,
+    puntos: ["Todo lo de Catálogo", "Bolsa de compras y pedidos por WhatsApp", "Panel para cambiar productos y precios tú mismo", "Pagos en línea (próximamente)"],
+    destacado: "Para tiendas en línea",
   },
   {
-    name: "Firma",
-    price: "Desde Q8,000",
-    monthly: "Q599",
-    annual: "Q5,990",
-    desc: "Diseño a la medida para restaurantes de alto nivel.",
-    features: ["Diseño hecho solo para su restaurante", "Animaciones y video de fondo", "Carta interactiva y cava de vinos", "Reservas con calendario", "Página en español e inglés"],
-    badge: "A la medida",
-    premium: true,
+    id: "Firma",
+    nombre: "Firma",
+    desc: "Diseñada desde cero para tu marca.",
+    instalacion: 8000,
+    desde: true,
+    mes: 599,
+    anual: 5990,
+    puntos: ["Todo lo de Pedidos", "Diseño hecho solo para ti", "Animaciones y video de fondo", "Página en español e inglés"],
   },
 ]
+
+export const quetzales = (n: number) => `Q${n.toLocaleString("en-US")}`
+/** El nombre con el que se muestra un plan guardado. */
+export const nombrePlan = (id: string) => planes.find((p) => p.id === id)?.nombre ?? id
 
 // true = incluido, false = no incluido, texto = detalle
-export const comparison: { feature: string; values: (boolean | string)[] }[] = [
-  { feature: "Menú, horario y ubicación", values: [true, true, true, true] },
-  { feature: "Botón de WhatsApp", values: [true, true, true, true] },
-  { feature: "Dominio, hosting y seguridad", values: [true, true, true, true] },
-  { feature: "Galería de fotos", values: [false, true, true, true] },
-  { feature: "Reservas", values: [false, "WhatsApp", "WhatsApp", "Calendario"] },
-  { feature: "Menú QR para mesas", values: [false, true, true, true] },
-  { feature: "Ficha de Google Business", values: [false, true, true, true] },
-  { feature: "Cambios de menú", values: ["1 al mes", "4 al mes", "Su panel", "Su panel"] },
-  { feature: "Pedidos en línea", values: [false, false, true, "Opcional"] },
-  { feature: "Pagos en línea", values: [false, false, "Próximamente", "Próximamente"] },
-  { feature: "Carta en inglés", values: [false, false, true, true] },
-  { feature: "Diseño a la medida y animaciones", values: [false, false, false, true] },
+export const comparacion: { que: string; valores: [boolean | string, boolean | string, boolean | string, boolean | string] }[] = [
+  { que: "Dominio, hosting y certificado de seguridad", valores: [true, true, true, true] },
+  { que: "Horario, ubicación y WhatsApp", valores: [true, true, true, true] },
+  { que: "Soporte por WhatsApp", valores: [true, true, true, true] },
+  { que: "Catálogo o menú con buscador", valores: [false, true, true, true] },
+  { que: "Código QR para imprimir", valores: [false, true, true, true] },
+  { que: "Ficha de Google Business", valores: [false, true, true, true] },
+  { que: "Reservas de mesa", valores: [false, "WhatsApp", "WhatsApp", "Calendario"] },
+  { que: "Bolsa de compras", valores: [false, false, true, true] },
+  { que: "Cambios de productos y precios", valores: ["1 al mes", "4 al mes", "Tu panel", "Tu panel"] },
+  { que: "Pagos en línea", valores: [false, false, "Próximamente", "Próximamente"] },
+  { que: "Página en inglés", valores: [false, false, "Opcional", true] },
+  { que: "Diseño a la medida", valores: [false, false, false, true] },
 ]
 
-// photo: id de la foto en Unsplash (la parte después de "photo-" en su dirección).
 export const extras = [
-  { name: "Placas QR para mesas", detail: "En madera, acrílico o metal", photo: "1642019084045-26e516668025", alt: "Placa con el código QR del menú" },
-  { name: "Sesión de fotos y video", detail: "De sus platos y su local", photo: "1564697364552-7f25dd160f2f", alt: "Persona tomando una foto a un plato" },
-  { name: "Sucursal adicional", detail: "Misma página, otra ubicación", photo: "1752754331999-a20ee211ec20", alt: "Fachada de un local con toldo negro" },
-  { name: "Sistema de facturación", detail: "Cotización aparte. Funciona con el plan Pedidos", photo: "1634733988138-bf2c3a2a13fa", alt: "Terminal de pago imprimiendo un comprobante" },
+  { nombre: "Fotos y video", texto: "De tus productos, tus platos o tu local.", foto: "1564697364552-7f25dd160f2f" },
+  { nombre: "Placas con código QR", texto: "En madera, acrílico o metal, para el mostrador o la mesa.", foto: "1642019084045-26e516668025" },
+  { nombre: "Otra sucursal", texto: "La misma página, con otra ubicación y otro WhatsApp.", foto: "1752754331999-a20ee211ec20" },
+  { nombre: "Sistema de facturación", texto: "Con el plan Pedidos. Se cotiza aparte, según tu negocio.", foto: "1634733988138-bf2c3a2a13fa" },
 ]
 
-export const steps = [
-  { title: "Conversemos", text: "Escríbanos por WhatsApp. Revisamos qué necesita su restaurante y le recomendamos un plan." },
-  { title: "Envíe su material", text: "Su menú con precios, logo, fotos del local y de los platos, horario y ubicación." },
-  { title: "Revise y publique", text: "Le mostramos la página antes de publicarla. Cuando la aprueba, la ponemos en línea con su dominio." },
+export const pasos = [
+  { titulo: "Ármala.", texto: "Elige una plantilla, sube tus fotos y escribe tus precios. Ves cómo queda en el celular mientras la haces. Es gratis." },
+  { titulo: "Envíala.", texto: "La recibimos por WhatsApp y la revisamos contigo: textos, fotos, dominio y el plan que te conviene." },
+  { titulo: "Publícala.", texto: "La ponemos en línea con tu dominio. Desde ese día, tus clientes te encuentran y tú decides qué cambiar." },
 ]
 
-export const faqs = [
+export const preguntas = [
   {
-    q: "¿Quién cambia el menú cuando sube un precio?",
-    a: "Nosotros, cuando nos escribe por WhatsApp, dentro de los cambios que incluye su plan. En los planes Pedidos y Firma tiene además un panel: entra con su correo, cambia platos y precios desde el celular y los publica usted mismo.",
+    p: "¿Sirve para cualquier negocio?",
+    r: "Sí. Titanio y Silicio son tiendas: sirven para celulares y computadoras, y también para ropa, repuestos, ferretería o belleza, con tus fotos y tus categorías. Ceniza, Bruma y Chispa son para restaurantes. Si necesitas algo distinto, la diseñamos a la medida.",
   },
   {
-    q: "¿Puedo armar la página yo mismo?",
-    a: "Sí. En Armar mi página elige un estilo, escribe su menú y ve cómo queda en el celular mientras la edita. Es gratis probarlo. Cuando le guste, nos la envía y la publicamos.",
+    p: "¿Cómo me pagan mis clientes?",
+    r: "El pedido te llega por WhatsApp con los productos, el total y la dirección. Tú confirmas las existencias y cobras como ya lo haces: efectivo, transferencia o tarjeta. El pago en línea con tarjeta estará disponible próximamente.",
   },
   {
-    q: "¿Por qué no solo un PDF en Google Drive?",
-    a: "Un PDF tarda en abrir, se lee mal en el celular y hay que volver a subirlo cada vez que cambia un precio. Su página se ve bien en cualquier pantalla, aparece en Google con su nombre y el QR de sus mesas nunca cambia.",
+    p: "¿Quién sube mis productos?",
+    r: "Puedes subirlos tú desde el armador, uno por uno o pegando una lista de Excel. Si son muchos y prefieres que lo hagamos nosotros, mándanos la lista y te decimos cuánto cuesta.",
   },
   {
-    q: "¿Qué pasa si mi local tiene mala señal?",
-    a: "La página pesa poco, así que carga rápido aun con señal débil. Si su restaurante no usa celulares en la mesa, la página igual le sirve para que lo encuentren en Google, vean su menú y reserven antes de llegar.",
+    p: "¿Quién cambia los precios después?",
+    r: "Con los planes Pedidos y Firma, tú: entras con tu correo, cambias lo que quieras y publicas. Con Presencia y Catálogo nos escribes y lo cambiamos nosotros, dentro de los cambios que incluye tu plan.",
   },
   {
-    q: "¿Una página con animaciones y video carga lento?",
-    a: "La página no vive en su restaurante, sino en un servidor, así que lo que importa es la conexión del celular de su cliente. Por eso cargamos primero lo esencial (su nombre, su menú y el botón de reservar) y después el video y las animaciones.",
+    p: "¿Puedo usar las fotos de los ejemplos?",
+    r: "Son fotos de bancos de imágenes para que veas cómo queda. En tu página conviene usar las tuyas o las que te dé tu proveedor, para que el cliente reciba exactamente lo que vio.",
   },
   {
-    q: "¿Cuánto tarda en estar lista?",
-    a: "Depende del plan y de cuándo recibamos su material. Le damos una fecha de entrega cuando elija su plan.",
+    p: "¿Cuánto tarda?",
+    r: "Depende del plan y de cuándo recibamos tus fotos y precios. Te damos una fecha de entrega antes de empezar.",
   },
   {
-    q: "¿Qué incluye la mensualidad?",
-    a: "El hosting, el dominio, el certificado de seguridad, el soporte por WhatsApp y los cambios de menú de su plan. Si paga el año completo, paga 10 meses y recibe 12.",
+    p: "¿Qué incluye la mensualidad?",
+    r: "El dominio, el hosting, el certificado de seguridad, el soporte por WhatsApp y los cambios de tu plan. Si pagas el año completo, pagas 10 meses y recibes 12.",
   },
   {
-    q: "¿De quién es el dominio?",
-    a: "De su restaurante. Lo registramos a su nombre, así que es suyo.",
+    p: "¿De quién es el dominio?",
+    r: "Tuyo. Lo registramos a tu nombre.",
   },
   {
-    q: "¿Pueden hacer un sistema de facturación?",
-    a: "Sí. Lo cotizamos aparte del plan, según lo que necesite su negocio. Funciona sobre el plan Pedidos, porque factura los pedidos que entran por su página.",
+    p: "¿Hacen sistemas de facturación?",
+    r: "Sí. Se cotiza aparte, según lo que necesite tu negocio, y funciona con el plan Pedidos, porque factura los pedidos que entran por tu página.",
   },
 ]
