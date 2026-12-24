@@ -260,15 +260,17 @@
 
   const llamar = async (fn, args) => {
     const r = await fetch(`${NUBE}/rest/v1/rpc/${fn}`, {method: 'POST', headers: {apikey: LLAVE, 'content-type': 'application/json'}, body: JSON.stringify(args)});
+    if (r.status === 400) return null; // La dirección o el código llegó cortado: no es la conexión.
     if (!r.ok) throw new Error('error ' + r.status);
     return r.json();
   };
 
   // Pantalla sencilla cuando una página no existe, está en pausa o no hay conexión.
-  const aviso = (titulo, texto) => {
+  const aviso = (titulo, texto, reintentar) => {
     root.classList.remove('editor-espera');
     document.title = titulo;
-    document.body.innerHTML = `<main style="min-height:100svh;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;text-align:center;background:#FBF7F4;color:#1F1B1A;font:17px/1.5 Figtree,system-ui,sans-serif"><h1 style="font-size:28px;margin:0;color:#6E1F2C">${titulo}</h1><p style="margin:0;max-width:40ch">${texto}</p><button type="button" onclick="location.reload()" style="margin-top:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid #6E1F2C;background:#fff;color:#6E1F2C;font:600 16px Figtree,system-ui,sans-serif;cursor:pointer">Intentar de nuevo</button></main>`;
+    const boton = reintentar ? '<button type="button" onclick="location.reload()" style="margin-top:14px;min-height:44px;padding:0 24px;border:0;border-radius:999px;background:#1d1d1f;color:#fff;font:500 17px system-ui,sans-serif;cursor:pointer">Intentar de nuevo</button>' : '';
+    document.body.innerHTML = `<main style="min-height:100svh;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;text-align:center;background:#fff;color:#1d1d1f;font:17px/1.5 system-ui,sans-serif"><h1 style="font:600 28px/1.1 system-ui,sans-serif;letter-spacing:-.02em;margin:0;color:inherit">${titulo}</h1><p style="margin:0;max-width:40ch;color:#6e6e73">${texto}</p>${boton}</main>`;
   };
 
   const LOCAL = 'maitre-sitios';
@@ -341,7 +343,7 @@
           try { datos = JSON.parse(sessionStorage.getItem(clave)); sessionStorage.removeItem(clave); } catch (e) {}
           if (!datos) datos = await llamar('ver_pagina', {p_direccion: direccion});
         } else datos = await llamar('ver_borrador', {p_id: borrador});
-        if (!datos) return aviso('Esta página no está disponible', direccion ? 'Revisa que la dirección esté bien escrita, o pregúntale al negocio.' : 'El enlace de vista previa ya no existe.');
+        if (!datos) return aviso('Esta página no está disponible', direccion ? 'Revisa que la dirección esté bien escrita, o pregúntale al negocio.' : 'El enlace llegó incompleto o ya no existe.');
         if (datos.plantilla !== P.id && /^(titanio|silicio|ceniza|bruma|chispa)$/.test(datos.plantilla)) return location.replace(datos.plantilla + '.html' + location.search);
         origen = {tipo: direccion ? 'publica' : 'borrador'};
         aplicar(Demo.sanear(datos, P, !!direccion), true);
@@ -350,7 +352,7 @@
         if (direccion) { try { history.replaceState(null, '', '../r/?' + encodeURIComponent(direccion) + location.hash); } catch (e) {} }
         if (/^#[a-z][a-z0-9-]*$/.test(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView();
       };
-      abrir().catch(() => aviso('No se pudo cargar la página', 'Revisa tu conexión a internet e inténtalo de nuevo.'));
+      abrir().catch(() => aviso('No se pudo cargar la página', 'Revisa tu conexión a internet e inténtalo de nuevo.', true));
       return;
     }
     if (root.classList.contains('editor-espera')) setTimeout(() => root.classList.remove('editor-espera'), 2500);

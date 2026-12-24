@@ -26,9 +26,11 @@ function App() {
       <main className="grid min-h-svh place-content-center justify-items-center gap-3 p-6 text-center">
         <h1 className="t-titulo">{c.titulo}</h1>
         <p className="max-w-md text-suave">{c.texto}</p>
-        <button type="button" onClick={() => location.reload()} className="mt-4 h-11 rounded-full bg-boton px-6 font-medium text-sobre">
-          Intentar de nuevo
-        </button>
+        {c.reintentar && (
+          <button type="button" onClick={() => location.reload()} className="mt-4 h-11 rounded-full bg-boton px-6 font-medium text-sobre">
+            Intentar de nuevo
+          </button>
+        )}
       </main>
     )
   return (

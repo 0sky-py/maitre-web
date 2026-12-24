@@ -4,14 +4,14 @@
 //
 // Cómo publicarlo:
 // 1. Entra a dash.cloudflare.com > Workers & Pages > Create > Create Worker.
-// 2. Ponle un nombre, por ejemplo maitre-dominios, y toca Deploy. Luego toca Edit code.
+// 2. Ponle un nombre, por ejemplo buscador-dominios, y toca Deploy. Luego toca Edit code.
 // 3. Borra el código que trae, pega este archivo completo y toca Deploy.
-// 4. Copia la dirección que te da (https://maitre-dominios.TU-USUARIO.workers.dev)
+// 4. Copia la dirección que te da (https://buscador-dominios.TU-USUARIO.workers.dev)
 //    y pégala en public/config.js, en verificadorDominios.
 //
-// Si conectas un dominio propio a la página (por ejemplo maitre.gt), agrégalo en PERMITIDOS.
+// Si conectas un dominio propio a la página (por ejemplo https://tumarca.gt), agrégalo en PERMITIDOS.
 
-const PERMITIDOS = ["https://0sky-py.github.io", "https://maitre.gt", "https://www.maitre.gt"]
+const PERMITIDOS = ["https://0sky-py.github.io"]
 
 const ACENTOS = { "&aacute;": "á", "&eacute;": "é", "&iacute;": "í", "&oacute;": "ó", "&uacute;": "ú", "&#225;": "á", "&#243;": "ó" }
 

@@ -16,7 +16,7 @@ export type Origen = { tipo: "demo" | "editor" | "borrador" } | { tipo: "local";
 
 export type Carga =
   | { fase: "cargando" }
-  | { fase: "aviso"; titulo: string; texto: string }
+  | { fase: "aviso"; titulo: string; texto: string; reintentar?: boolean }
   | { fase: "listo"; sitio: Sitio; origen: Origen; vista: boolean }
 
 /** En el armador lo que falta se ve con el ejemplo; en la página publicada, simplemente no aparece. */
@@ -45,6 +45,8 @@ async function llamar(fn: string, args: Record<string, unknown>) {
     headers: { apikey: String(window.CONFIG?.supabaseKey ?? ""), "content-type": "application/json" },
     body: JSON.stringify(args),
   })
+  // 400: la dirección o el código llegó cortado. No es un problema de conexión.
+  if (r.status === 400) return null
   if (!r.ok) throw new Error(`error ${r.status}`)
   return r.json()
 }
@@ -55,7 +57,7 @@ export function useCarga(id: PlantillaId): Carga {
   useEffect(() => {
     const P = window.MaitrePlantillas?.[id]
     if (!P) {
-      setC({ fase: "aviso", titulo: "No se pudo cargar la página", texto: "Revisa tu conexión a internet e inténtalo de nuevo." })
+      setC({ fase: "aviso", titulo: "No se pudo cargar la página", texto: "Revisa tu conexión a internet e inténtalo de nuevo.", reintentar: true })
       return
     }
     const vista = location.hash.startsWith("#vista")
@@ -100,7 +102,7 @@ export function useCarga(id: PlantillaId): Carga {
           setC({
             fase: "aviso",
             titulo: "Esta página no está disponible",
-            texto: dir ? "Revisa que la dirección esté bien escrita, o pregúntale al negocio." : "El enlace de vista previa ya no existe.",
+            texto: dir ? "Revisa que la dirección esté bien escrita, o pregúntale al negocio." : "El enlace llegó incompleto o ya no existe.",
           })
           return
         }
@@ -113,7 +115,7 @@ export function useCarga(id: PlantillaId): Carga {
         // La dirección que ve el cliente es la corta: /r/?mitienda
         if (dir) history.replaceState(history.state, "", `../r/?${encodeURIComponent(dir)}${location.hash}`)
       }
-      traer().catch(() => setC({ fase: "aviso", titulo: "No se pudo cargar la página", texto: "Revisa tu conexión a internet e inténtalo de nuevo." }))
+      traer().catch(() => setC({ fase: "aviso", titulo: "No se pudo cargar la página", texto: "Revisa tu conexión a internet e inténtalo de nuevo.", reintentar: true }))
     } else if (enlace) {
       decodificar(enlace[1])
         .then((x) => abrir(x, { tipo: "enlace", c: enlace[1] }))

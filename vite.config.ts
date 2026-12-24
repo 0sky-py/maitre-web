@@ -8,9 +8,9 @@ import tailwindcss from "@tailwindcss/vite"
 const aqui = import.meta.dirname
 const valor = (clave: string) => new RegExp(`\\b${clave}:\\s*"([^"]*)"`).exec(fs.readFileSync(path.resolve(aqui, "public/config.js"), "utf8"))?.[1] ?? ""
 
-// El nombre y la dirección del sitio se escriben una sola vez, en public/config.js.
-// En los HTML van como %MARCA% y %SITIO%, y aquí se reemplazan.
-const marcar = (html: string) => html.replaceAll("%MARCA%", valor("marca")).replaceAll("%SITIO%", valor("sitio"))
+// El nombre, la dirección y el WhatsApp se escriben una sola vez, en public/config.js.
+// En los HTML van como %MARCA%, %SITIO% y %WHATSAPP%, y aquí se reemplazan.
+const marcar = (texto: string) => texto.replaceAll("%MARCA%", valor("marca")).replaceAll("%SITIO%", valor("sitio")).replaceAll("%WHATSAPP%", valor("whatsapp"))
 
 // Los archivos de public/ (config.js, demo.js, demo.css y datos/) no cambian de nombre al publicarse, y el
 // navegador los guarda unos minutos. Se les agrega ?v=huella para que una página nueva nunca use uno viejo.
@@ -33,6 +33,10 @@ function sitio(): Plugin {
             return `${attr}="${rel}?v=${createHash("sha256").update(fs.readFileSync(archivo)).digest("hex").slice(0, 8)}"`
           })
           if (nuevo !== html) fs.writeFileSync(ruta, nuevo)
+        }
+        for (const suelto of ["sitemap.xml", "robots.txt"]) {
+          const ruta = path.join(raiz, suelto)
+          fs.writeFileSync(ruta, marcar(fs.readFileSync(ruta, "utf8")))
         }
       },
     },

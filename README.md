@@ -45,6 +45,8 @@ npm run build    # genera la versión final en la carpeta dist
 - Las que sube cada cliente se achican en su teléfono y se guardan en Supabase.
 - `src/inicio/vistas/` son capturas de las plantillas para la página principal. Si cambias el diseño de una plantilla, hay que tomarlas de nuevo.
 - `public/og.jpg` es la imagen que sale al compartir el enlace.
+- `public/icono.svg`, `icono-96.png` e `icono-180.png` son el icono de la pestaña, el de Google y el de la pantalla de inicio del celular.
+- `public/404.html` aparece cuando la dirección no existe. `sitemap.xml` y `robots.txt` son para los buscadores.
 
 ## Publicar
 
