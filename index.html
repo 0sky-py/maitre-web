@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Hoja</title>
+<style>body{margin:0;background:#888;font:600 13px system-ui}#g{display:grid;gap:4px;padding:4px}figure{margin:0;position:relative;background:#444;overflow:hidden}img{width:100%;height:100%;object-fit:cover;display:block}figcaption{position:absolute;left:0;top:0;background:#000;color:#fff;padding:2px 6px}</style></head>
+<body><div id="g" aria-hidden="true"></div><script>
+const q=new URLSearchParams(location.search),c=+q.get('c')||6,r=q.get('r')||'1/1',w=+q.get('w')||440,fit=q.get('fit')||'cover';
+g.style.gridTemplateColumns=`repeat(${c},1fr)`;
+(q.get('u')||'').split(',').filter(Boolean).forEach((x,n)=>{const[a,b]=r.split('/').map(Number),h=Math.round(w*b/a);
+const src=/^\d{4,9}$/.test(x)?`https://images.pexels.com/photos/${x}/pexels-photo-${x}.jpeg?auto=compress&cs=tinysrgb&w=${w}`+(fit=='cover'?`&fit=crop&h=${h}`:''):`https://images.unsplash.com/photo-${x}?auto=format&w=${w}&q=75`+(fit=='cover'?`&fit=crop&h=${h}`:'');
+g.insertAdjacentHTML('beforeend',`<figure style="aspect-ratio:${r}"><img src="${src}" style="object-fit:${fit}"><figcaption>${n+1}</figcaption></figure>`)})
+</script></body></html>
