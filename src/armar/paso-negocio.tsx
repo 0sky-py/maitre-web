@@ -31,16 +31,16 @@ export function PasoNegocio({ sitio, datos, cambiar }: Props) {
         </Campo>
         <SubirFoto logo etiqueta="Logo" valor={sitio.logo} onCambio={(v) => cambiar((s) => ({ ...s, logo: v }))} ayuda="Opcional. Se ve mejor en PNG con fondo transparente." />
         {tienda && (
-          <Campo etiqueta="Aviso de arriba" ayuda="Opcional. Una línea corta: una promoción, el envío gratis, un horario especial.">
-            {(id) => <Input id={id} value={sitio.aviso ?? ""} maxLength={90} placeholder="Envío gratis en compras de más de Q500" onChange={(e) => cambiar((s) => ({ ...s, aviso: e.target.value }))} />}
+          <Campo etiqueta="Aviso de arriba" ayuda="Opcional. Una promoción, el envío gratis, un horario especial. Si lo dejas vacío, tu página sale sin aviso.">
+            {(id) => <Input id={id} value={sitio.aviso ?? ""} maxLength={90} placeholder={ej?.aviso} onChange={(e) => cambiar((s) => ({ ...s, aviso: e.target.value || undefined }))} />}
           </Campo>
         )}
       </Bloque>
 
       {tienda ? (
         <>
-          <Carrusel sitio={sitio} cambiar={cambiar} />
-          <Razones sitio={sitio} cambiar={cambiar} />
+          <Carrusel sitio={sitio} ejemplo={ej?.laminas ?? []} cambiar={cambiar} />
+          <Razones sitio={sitio} ejemplo={ej?.razones ?? []} cambiar={cambiar} />
         </>
       ) : (
         <Bloque titulo="Fotos">
@@ -77,10 +77,10 @@ const mover = <T,>(lista: T[], i: number, d: number) => {
 
 // ---------------------------------------------------------------- Carrusel de la portada
 
-function Carrusel({ sitio, cambiar }: Pick<Props, "sitio" | "cambiar">) {
+function Carrusel({ sitio, ejemplo, cambiar }: Pick<Props, "sitio" | "cambiar"> & { ejemplo: Lamina[] }) {
   const [abierta, setAbierta] = useState("")
-  const laminas = sitio.laminas ?? []
-  const poner = (fn: (l: Lamina[]) => Lamina[]) => cambiar((s) => ({ ...s, laminas: fn(s.laminas ?? []) }))
+  const laminas = sitio.laminas ?? ejemplo
+  const poner = (fn: (l: Lamina[]) => Lamina[]) => cambiar((s) => ({ ...s, laminas: fn(s.laminas ?? ejemplo) }))
   const editar = (id: string, c: Partial<Lamina>) => poner((l) => l.map((x) => (x.id === id ? { ...x, ...c } : x)))
   const deEjemplo = laminas.some((l) => /^[up]:/.test(l.foto))
 
@@ -216,12 +216,25 @@ const NOMBRE_ICONO: Record<string, string> = {
   herramienta: "Taller",
 }
 
-function Razones({ sitio, cambiar }: Pick<Props, "sitio" | "cambiar">) {
-  const razones = sitio.razones ?? []
-  const poner = (fn: (r: Razon[]) => Razon[]) => cambiar((s) => ({ ...s, razones: fn(s.razones ?? []) }))
+function Razones({ sitio, ejemplo, cambiar }: Pick<Props, "sitio" | "cambiar"> & { ejemplo: Razon[] }) {
+  const razones = sitio.razones ?? ejemplo
+  const poner = (fn: (r: Razon[]) => Razon[]) => cambiar((s) => ({ ...s, razones: fn(s.razones ?? ejemplo) }))
   const editar = (i: number, c: Partial<Razon>) => poner((r) => r.map((x, k) => (k === i ? { ...x, ...c } : x)))
   return (
     <Bloque titulo="Por qué comprarte a ti" ayuda="Garantía, cuotas, envíos. Deja solo lo que de verdad cumples.">
+      {!sitio.razones && ejemplo.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-100 px-4 py-3 text-[15px] leading-snug text-amber-950">
+          <p className="min-w-0 flex-1 basis-60">Estas son de ejemplo y no se publican. Cámbialas por las tuyas, o úsalas si todas son ciertas en tu tienda.</p>
+          <div className="flex gap-2">
+            <Button type="button" size="sm" onClick={() => poner((r) => r)}>
+              Usar estas
+            </Button>
+            <Button type="button" size="sm" variant="ghost" onClick={() => poner(() => [])}>
+              Quitarlas
+            </Button>
+          </div>
+        </div>
+      )}
       <ul className="grid gap-4">
         {razones.map((r, i) => {
           const I = ICONO_RAZON[r.icono] ?? ICONO_RAZON.original

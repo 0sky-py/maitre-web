@@ -74,12 +74,23 @@ function CategoriasFoto() {
       {cats.map((c) => (
         <Enlace key={c.id} a={{ v: "categoria", id: c.id }} className="group w-[108px] text-center md:w-32">
           <span className="block overflow-hidden rounded-[26px] bg-placa">
-            <Foto id={c.foto || c.items.find((p) => p.foto)?.foto} alt="" widths={[160, 256, 384]} sizes="128px" className="funde aspect-square w-full transition-transform duration-500 group-hover:scale-105" />
+            <FotoCategoria id={c.foto || c.items.find((p) => p.foto)?.foto} nombre={c.nombre} />
           </span>
           <span className="mt-2.5 block text-[14px] font-semibold tracking-[-0.01em]">{c.nombre}</span>
         </Enlace>
       ))}
     </nav>
+  )
+}
+
+/** Mientras una categoría no tiene fotos, se ve su icono. */
+function FotoCategoria({ id, nombre }: { id?: string; nombre: string }) {
+  if (id) return <Foto id={id} alt="" widths={[160, 256, 384]} sizes="128px" className="funde aspect-square w-full transition-transform duration-500 group-hover:scale-105" />
+  const I = iconoDe(nombre)
+  return (
+    <span className="grid aspect-square w-full place-items-center">
+      <I className="size-9" strokeWidth={1.3} />
+    </span>
   )
 }
 

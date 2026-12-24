@@ -26,7 +26,23 @@ export function Lista({ className, ...p }: React.ComponentProps<"select">) {
 }
 
 /** Un precio en quetzales. Deja escribir decimales con punto o coma. */
-export function Precio({ id, valor, onCambio, vacio = "0", className }: { id?: string; valor?: number; onCambio: (n: number) => void; vacio?: string; className?: string }) {
+export function Precio({
+  id,
+  valor,
+  onCambio,
+  vacio = "0",
+  className,
+  cero,
+}: {
+  id?: string
+  valor?: number
+  /** El segundo dato dice si el campo quedó vacío. */
+  onCambio: (n: number, vacio: boolean) => void
+  vacio?: string
+  className?: string
+  /** Muestra el 0 en lugar de dejar el campo vacío. */
+  cero?: boolean
+}) {
   const [texto, setTexto] = useState<string | null>(null)
   return (
     <div className={cn("relative", className)}>
@@ -38,13 +54,13 @@ export function Precio({ id, valor, onCambio, vacio = "0", className }: { id?: s
         inputMode="decimal"
         autoComplete="off"
         className="pl-9 tabular-nums"
-        value={texto ?? (valor ? (Number.isInteger(valor) ? String(valor) : valor.toFixed(2)) : "")}
+        value={texto ?? (valor || (cero && valor === 0) ? (Number.isInteger(valor) ? String(valor) : valor.toFixed(2)) : "")}
         placeholder={vacio}
         onChange={(e) => {
           const t = e.target.value.replace(",", ".").replace(/[^\d.]/g, "")
           setTexto(t)
           const n = parseFloat(t)
-          onCambio(Number.isFinite(n) ? Math.round(n * 100) / 100 : 0)
+          onCambio(Number.isFinite(n) ? Math.round(n * 100) / 100 : 0, !Number.isFinite(n))
         }}
         onBlur={() => setTexto(null)}
       />

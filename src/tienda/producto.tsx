@@ -170,8 +170,8 @@ function Ficha({ p, tecnica }: { p: Producto; tecnica: boolean }) {
                 <li className="flex items-start gap-3">
                   <Truck className="mt-0.5 size-5 shrink-0" strokeWidth={1.6} />
                   <span>
-                    {!sitio.envio || (sitio.envioGratis && precio >= sitio.envioGratis) ? "Envío gratis" : `Envío por ${dinero(sitio.envio)}`}
-                    {!!sitio.envio && !!sitio.envioGratis && precio < sitio.envioGratis && `, gratis desde ${dinero(sitio.envioGratis)}`}
+                    {sitio.envioGratis && precio >= sitio.envioGratis ? "Envío gratis" : sitio.envio === undefined ? "Envío a domicilio: te confirmamos el costo" : sitio.envio === 0 ? "Envío gratis" : `Envío por ${dinero(sitio.envio)}`}
+                    {sitio.envio !== 0 && !!sitio.envioGratis && precio < sitio.envioGratis && `, gratis desde ${dinero(sitio.envioGratis)}`}
                   </span>
                 </li>
               )}

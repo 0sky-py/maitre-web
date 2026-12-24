@@ -47,7 +47,7 @@ export function Telefono({ sitio, datos, mira }: { sitio: Sitio; datos: DatosPla
   }, [])
   // La barra de la hora toma el color de la parte de arriba de la página, como en un celular.
   const pal = datos?.id === sitio.plantilla ? (datos.paletas.find((p) => p.id === sitio.paleta) ?? datos.paletas[0]) : undefined
-  const fondo = pal?.vars[sitio.aviso?.trim() ? "--placa" : "--fondo"] ?? pal?.muestra[0] ?? "#000000"
+  const fondo = pal?.vars[(sitio.aviso ?? datos?.sitio.aviso)?.trim() ? "--placa" : "--fondo"] ?? pal?.muestra[0] ?? "#000000"
   const techo = /^#[0-9a-f]{6}$/i.test(fondo) ? { fondo, tinta: claro(fondo) ? "#000000" : "#ffffff" } : { fondo: "#000000", tinta: "#ffffff" }
   return (
     <Marco techo={techo} className="drop-shadow-[0_26px_40px_rgba(0,0,0,0.25)]">

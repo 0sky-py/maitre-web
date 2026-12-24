@@ -20,7 +20,7 @@ type Paso = "bolsa" | "datos" | "listo"
 
 export function Bolsa() {
   const t = useTienda()
-  const { sitio, lineas, unidades, total, envio, faltaEnvio, bolsa, setBolsa, origen } = t
+  const { sitio, lineas, unidades, total, envio, envioPendiente, faltaEnvio, bolsa, setBolsa, origen } = t
   const [paso, setPaso] = useState<Paso>("bolsa")
   const [mensaje, setMensaje] = useState("")
   const pagos = sitio.pagos?.length ? sitio.pagos : (["efectivo"] as Pago[])
@@ -29,6 +29,7 @@ export function Bolsa() {
   const [d, setD] = useState({ nombre: "", entrega: conEnvio ? "envio" : "recoger", direccion: "", pago: pagos[0], nota: "" })
   const [mal, setMal] = useState<Record<string, string>>({})
   const paga = total + (d.entrega === "envio" ? envio : 0)
+  const porConfirmar = d.entrega === "envio" && envioPendiente
 
   useEffect(() => {
     if (bolsa) setPaso("bolsa")
@@ -51,8 +52,8 @@ export function Bolsa() {
       ...lineas.map((l) => `${l.n} x ${l.p.nombre}${l.detalle ? ` (${l.detalle})` : ""}: ${dinero(l.precio * l.n)}`),
       "",
       `Productos: ${dinero(total)}`,
-      ...(d.entrega === "envio" ? [`Envío: ${envio ? dinero(envio) : "gratis"}`] : []),
-      `Total: ${dinero(paga)}`,
+      ...(d.entrega === "envio" ? [`Envío: ${porConfirmar ? "por confirmar" : envio ? dinero(envio) : "gratis"}`] : []),
+      `Total: ${dinero(paga)}${porConfirmar ? " más el envío" : ""}`,
       "",
       `Nombre: ${d.nombre.trim()}`,
       d.entrega === "envio" ? `Entrega: envío a ${d.direccion.trim()}` : "Entrega: paso a recogerlo",
@@ -186,7 +187,7 @@ export function Bolsa() {
             </div>
             <footer className="grid gap-1.5 border-t px-5 pt-4 pb-[calc(18px+env(safe-area-inset-bottom))]">
               <Suma t="Productos" v={dinero(total)} />
-              {d.entrega === "envio" && <Suma t="Envío" v={envio ? dinero(envio) : "Gratis"} />}
+              {d.entrega === "envio" && <Suma t="Envío" v={porConfirmar ? "Te lo confirman" : envio ? dinero(envio) : "Gratis"} />}
               <Suma t="Total" v={dinero(paga)} fuerte />
               <button type="submit" className="mt-3 h-13 w-full rounded-full bg-boton font-medium text-sobre transition hover:opacity-90">
                 Enviar pedido por WhatsApp

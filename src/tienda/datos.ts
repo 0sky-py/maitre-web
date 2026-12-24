@@ -31,6 +31,7 @@ export function completar(s: Sitio, P: DatosPlantilla, publica: boolean): Sitio 
     direccion: o("direccion"),
     referencia: s.direccion.trim() ? s.referencia : o("referencia"),
     whatsapp: numeroWa(s.whatsapp),
+    aviso: s.aviso ?? (publica ? "" : b.aviso),
     laminas: s.laminas ?? (publica ? [] : b.laminas),
     razones: s.razones ?? (publica ? [] : b.razones),
     menu: s.menu.length ? s.menu : [{ id: "productos", nombre: "Productos", items: [] }],

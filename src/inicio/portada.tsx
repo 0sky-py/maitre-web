@@ -36,7 +36,7 @@ export function Portada() {
             <a href="#plantillas">Ver plantillas</a>
           </Button>
         </div>
-        <p className="mt-5 text-[15px] text-muted-foreground">
+        <p className="mt-5 text-[15px] text-balance text-muted-foreground">
           Probarla es gratis. Publicarla, desde {quetzales(planes[0].instalacion)} y {quetzales(planes[0].mes)} al mes.
         </p>
       </div>

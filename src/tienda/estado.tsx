@@ -127,6 +127,8 @@ type Tienda = {
   unidades: number
   total: number
   envio: number
+  /** La tienda no puso el costo del envío: se confirma por WhatsApp. */
+  envioPendiente: boolean
   /** Cuánto falta para el envío gratis (0 si ya lo tiene o no aplica). */
   faltaEnvio: number
   agregar: (p: Producto, o?: { color?: string; opciones?: string[]; n?: number }) => void
@@ -186,6 +188,7 @@ export function ProveedorTienda({ sitio, origen, vista, children }: { sitio: Sit
   const total = lineas.reduce((a, l) => a + l.n * l.precio, 0)
   const gratis = sitio.envioGratis ?? 0
   const envio = sitio.domicilio === false ? 0 : gratis > 0 && total >= gratis ? 0 : (sitio.envio ?? 0)
+  const envioPendiente = sitio.domicilio !== false && sitio.envio === undefined && !(gratis > 0 && total >= gratis)
   const faltaEnvio = sitio.domicilio !== false && (sitio.envio ?? 0) > 0 && gratis > 0 && total > 0 && total < gratis ? gratis - total : 0
 
   const avisar = useCallback((texto: string) => setAviso((a) => ({ texto, n: (a?.n ?? 0) + 1 })), [])
@@ -218,6 +221,7 @@ export function ProveedorTienda({ sitio, origen, vista, children }: { sitio: Sit
     unidades,
     total,
     envio,
+    envioPendiente,
     faltaEnvio,
     agregar: (p, o) => {
       if (agotado(p)) return

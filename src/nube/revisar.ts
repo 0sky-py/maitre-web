@@ -10,7 +10,8 @@ export function loQueFalta(s: Sitio, menuEditado: boolean): { texto: string; pas
   const r: { texto: string; paso: number }[] = []
   if (!s.nombre.trim()) r.push({ texto: `Falta el nombre ${tienda ? "de la tienda" : "del restaurante"}`, paso: 1 })
   if (tienda) {
-    if (s.laminas?.some((l) => ejemplo(l.foto))) r.push({ texto: "El carrusel tiene fotos de ejemplo", paso: 1 })
+    if (!s.laminas) r.push({ texto: "El carrusel es el de ejemplo; se publica con tus productos destacados", paso: 1 })
+    else if (s.laminas.some((l) => ejemplo(l.foto))) r.push({ texto: "El carrusel tiene fotos de ejemplo", paso: 1 })
   } else {
     if (s.galeria?.some((f) => ejemplo(f.foto))) r.push({ texto: "Las fotos del lugar son de ejemplo", paso: 1 })
     if (!s.portada) r.push({ texto: "La foto de portada es de ejemplo", paso: 1 })

@@ -156,8 +156,8 @@ function Ventas({ sitio, set }: { sitio: Sitio; set: (c: Partial<Sitio>) => void
           <Interruptor etiqueta="Envíos" ayuda="El cliente escribe su dirección al hacer el pedido." activo={sitio.domicilio !== false} onCambio={(v) => set({ domicilio: v, ...(!v && sitio.recoger === false ? { recoger: true } : {}) })} />
           {sitio.domicilio !== false && (
             <div className="grid grid-cols-2 gap-4">
-              <Campo etiqueta="Costo del envío" ayuda="Vacío: gratis.">
-                {(id) => <Precio id={id} valor={sitio.envio} onCambio={(n) => set({ envio: Math.min(n, 5000) })} />}
+              <Campo etiqueta="Costo del envío" ayuda="Vacío: se lo confirmas por WhatsApp. 0: es gratis.">
+                {(id) => <Precio id={id} cero vacio="" valor={sitio.envio} onCambio={(n, nada) => set({ envio: nada ? undefined : Math.min(n, 5000) })} />}
               </Campo>
               <Campo etiqueta="Gratis desde" ayuda="Vacío: siempre se cobra.">
                 {(id) => <Precio id={id} vacio="" valor={sitio.envioGratis} onCambio={(n) => set({ envioGratis: n })} />}

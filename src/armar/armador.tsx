@@ -375,15 +375,15 @@ export function Armador() {
           <Button variant="secondary" size="icon" className="size-12 shrink-0" onClick={() => irA(paso - 1)} disabled={paso === 0} aria-label="Paso anterior">
             <ArrowLeft />
           </Button>
-          <Button variant="secondary" size="lg" className="flex-1 px-3" onClick={() => setVerMovil(true)} disabled={!g}>
-            <Eye />
+          <Button variant="secondary" size="lg" className="min-w-0 flex-1 shrink px-3! text-[16px]" onClick={() => setVerMovil(true)} disabled={!g}>
+            <Eye className="max-[359px]:hidden" />
             <span className="min-[375px]:hidden">Ver</span>
             <span className="hidden min-[375px]:inline">Ver tu página</span>
           </Button>
           {paso < ULTIMO && (
-            <Button size="lg" className="flex-1 px-3" onClick={() => irA(paso + 1)} disabled={!g}>
+            <Button size="lg" className="min-w-0 flex-1 shrink px-3! text-[16px]" onClick={() => irA(paso + 1)} disabled={!g}>
               Siguiente
-              <ArrowRight />
+              <ArrowRight className="max-[409px]:hidden" />
             </Button>
           )}
         </div>

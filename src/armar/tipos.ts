@@ -89,10 +89,12 @@ export type Sitio = {
   facebook: string
   horario: Dia[]
   domicilio?: boolean
+  /** Costo del envío. En las tiendas, sin dato se confirma por WhatsApp y 0 es gratis. */
   envio?: number
   /** Solo tiendas, de aquí hasta "pagos". */
   /** true = sin bolsa: cada producto se pregunta por WhatsApp. */
   catalogo?: boolean
+  /** Sin aviso, láminas o razones propias, la vista previa muestra las del ejemplo y la página publicada no muestra nada. */
   aviso?: string
   laminas?: Lamina[]
   razones?: Razon[]

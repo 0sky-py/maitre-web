@@ -1,6 +1,6 @@
 import { RAIZ } from "@/lib/marca"
 import { TIPO, normalizar } from "./normalizar"
-import type { DatosPlantilla, PlantillaId, Sitio, TipoNegocio } from "./tipos"
+import type { DatosPlantilla, Pago, PlantillaId, Sitio, TipoNegocio } from "./tipos"
 
 export type InfoPlantilla = {
   id: PlantillaId
@@ -163,16 +163,13 @@ export function sitioNuevo(d: DatosPlantilla): Sitio {
     ...(d.id === "chispa" ? { domicilio: true, envio: b.envio ?? 15 } : {}),
     ...(TIPO[d.id] === "tienda"
       ? {
+          // Lo que promete algo (aviso, razones, cuotas, envío gratis) empieza sin definir: nada del ejemplo se publica solo.
           catalogo: false,
-          aviso: b.aviso ?? "",
-          laminas: b.laminas,
-          razones: b.razones,
           domicilio: true,
-          envio: b.envio ?? 35,
-          envioGratis: b.envioGratis ?? 0,
+          envioGratis: 0,
           recoger: true,
-          cuotas: b.cuotas ?? 0,
-          pagos: b.pagos ?? ["efectivo", "transferencia"],
+          cuotas: 0,
+          pagos: ["efectivo", "transferencia"] as Pago[],
         }
       : {}),
     menu: menuDeEjemplo(d),
@@ -182,12 +179,11 @@ export function sitioNuevo(d: DatosPlantilla): Sitio {
 /** Cambia de plantilla sin perder lo que ya se escribió. Si el menú sigue siendo el de ejemplo, toma el de la nueva. */
 export function cambiarPlantilla(actual: Sitio, d: DatosPlantilla, menuEditado: boolean): Sitio {
   const nuevo = sitioNuevo(d)
-  // De una tienda a un restaurante (o al revés), lo propio de cada uno empieza con el ejemplo; el catálogo ya escrito se conserva.
+  // De una tienda a un restaurante (o al revés), lo propio de cada uno empieza de nuevo; el catálogo ya escrito se conserva.
   const mismoTipo = TIPO[actual.plantilla] === TIPO[d.id]
   return {
     ...(mismoTipo ? nuevo : {}),
     ...actual,
-    ...(mismoTipo && menuEditado ? {} : { laminas: nuevo.laminas, razones: nuevo.razones, aviso: nuevo.aviso }),
     ...(mismoTipo
       ? {}
       : { catalogo: nuevo.catalogo, envioGratis: nuevo.envioGratis, recoger: nuevo.recoger, cuotas: nuevo.cuotas, pagos: nuevo.pagos }),
@@ -196,6 +192,6 @@ export function cambiarPlantilla(actual: Sitio, d: DatosPlantilla, menuEditado: 
     menu: menuEditado ? actual.menu : nuevo.menu,
     galeria: actual.galeria ?? nuevo.galeria,
     domicilio: actual.domicilio ?? nuevo.domicilio,
-    envio: actual.envio ?? nuevo.envio,
+    envio: mismoTipo ? (actual.envio ?? nuevo.envio) : nuevo.envio,
   }
 }

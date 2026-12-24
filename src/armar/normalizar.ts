@@ -128,11 +128,11 @@ export function normalizar(x: unknown): Sitio | null {
     facebook: texto(s.facebook, 160),
     horario,
     ...(s.domicilio !== undefined ? { domicilio: !!s.domicilio } : {}),
-    ...(s.envio !== undefined ? { envio: numero(s.envio, 100000) } : {}),
+    ...(s.envio !== undefined && s.envio !== null ? { envio: numero(s.envio, 100000) } : {}),
     ...(tienda
       ? {
           catalogo: !!s.catalogo,
-          aviso: texto(s.aviso, 90),
+          ...(typeof s.aviso === "string" && s.aviso.trim() ? { aviso: texto(s.aviso, 90) } : {}),
           ...(Array.isArray(s.laminas) ? { laminas } : {}),
           ...(Array.isArray(s.razones) ? { razones } : {}),
           envioGratis: numero(s.envioGratis),
