@@ -88,9 +88,9 @@
         {id: 'gabinetes', nombre: 'Gabinetes', nota: 'Que también se vea bien.', foto: 'u:1587202372583-49330a15584d', items: [
           {id: 'torre-cristal', nombre: 'Torre de cristal templado', marca: 'Lian Li', desc: 'Siete ventiladores con luz y espacio para tarjetas largas.', precio: 1390, foto: 'u:1587202372775-e229f172b9d7', destacado: true, quedan: 6,
             colores: [{nombre: 'Luz azul', hex: '#2f7bff', fotos: ['u:1587202372775-e229f172b9d7']}, {nombre: 'Luz roja', hex: '#e5302a', fotos: ['u:1587202372583-49330a15584d']}],
-            ficha: [{t: 'Formato', v: 'ATX'}, {t: 'Tarjeta de video', v: 'Hasta 420 mm'}, {t: 'Ventiladores', v: '7 incluidos'}, {t: 'Consumo', v: '20 W'}]},
+            ficha: [{t: 'Formato', v: 'ATX'}, {t: 'Tarjeta de video', v: 'Hasta 420 mm'}, {t: 'Ventiladores', v: '7'}, {t: 'Consumo', v: '20 W'}]},
           {id: 'torre-media', nombre: 'Torre media silenciosa', marca: 'Corsair', desc: 'Panel lateral de vidrio y filtros fáciles de limpiar.', precio: 790, foto: 'u:1751374156944-aa91dee48408', quedan: 10, fotos: ['u:1762508346277-7938c42e2eef'],
-            ficha: [{t: 'Formato', v: 'ATX'}, {t: 'Tarjeta de video', v: 'Hasta 360 mm'}, {t: 'Ventiladores', v: '3 incluidos'}, {t: 'Consumo', v: '10 W'}]}
+            ficha: [{t: 'Formato', v: 'ATX'}, {t: 'Tarjeta de video', v: 'Hasta 360 mm'}, {t: 'Ventiladores', v: '3'}, {t: 'Consumo', v: '10 W'}]}
         ]},
         {id: 'fuentes', nombre: 'Fuentes de poder', nota: 'Energía estable para todo.', foto: 'u:1716062890647-60feae0609d0', items: [
           {id: 'fuente-1000', nombre: 'Fuente de 1000 W Platinum', marca: 'MSI', desc: 'Modular y ATX 3.1, lista para tarjetas grandes.', precio: 1890, foto: 'u:1716062890647-60feae0609d0', quedan: 7, fotos: ['u:1723310437406-6232e12416db', 'u:1716506361698-f6eda7eb80c9'],

@@ -157,3 +157,25 @@ export function mapaDe(s: Sitio) {
   }
   return s.direccion ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.nombre}, ${s.direccion}`)}` : ""
 }
+
+const MEDIDA = /^[\d.,]+\s?(?:mm|cm|m|g|kg|lb|lbs|w|horas?|h|d[ií]as?|semanas?|mes|meses|a[ñn]os?)$/i
+const COMUN = /^(?:inal[áa]mbric|al[áa]mbric|recargable|port[áa]til|modular|semimodular|dos |tres |cuatro |inclu)/i
+const inicial = (s: string, f: (c: string) => string) => f(s.charAt(0)) + s.slice(1)
+/** "RAM" y "USB-C" se quedan como están; "Núcleos" pasa a "núcleos". */
+const bajo = (s: string) => (/^\p{Lu}(?!\p{Lu}|\d)/u.test(s) ? inicial(s, (c) => c.toLowerCase()) : s)
+
+/**
+ * Los primeros datos de la ficha en una frase: "AM5, 8 núcleos, DDR5".
+ * Un valor suelto como "8" o "Hasta 420 mm" no dice nada sin su nombre, así que se lo agrega solo cuando hace falta.
+ */
+export function resumenFicha(p: Producto, cuantos = 3): string {
+  const partes = (p.ficha ?? []).slice(0, cuantos).map(({ t, v }) => {
+    const nombre = bajo(t.trim())
+    const valor = v.trim()
+    if (/^[\d.,]+$/.test(valor)) return `${valor} ${nombre}`
+    if (MEDIDA.test(valor)) return `${nombre} de ${valor}`
+    if (/^(?:hasta|desde|de|sin|con)\s/i.test(valor)) return `${nombre} ${bajo(valor)}`
+    return COMUN.test(valor) ? bajo(valor) : valor
+  })
+  return inicial(partes.join(", "), (c) => c.toUpperCase())
+}

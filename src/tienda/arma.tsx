@@ -8,7 +8,7 @@ import { useTienda } from "./estado"
 import { Foto } from "./foto"
 import { iconoDe } from "./iconos"
 import { Enlace } from "./marco"
-import { agotado, cuota, dinero, enlaceWa, sinTildes, type Producto } from "./util"
+import { agotado, cuota, dinero, enlaceWa, resumenFicha, sinTildes, type Producto } from "./util"
 
 // Arma tu PC sale del catálogo: cada pieza se reconoce por el nombre de su categoría, y la ficha
 // de cada producto dice si son compatibles ("Socket", "Memoria") y cuánta energía necesitan ("Consumo", "Potencia").
@@ -244,12 +244,7 @@ export function ArmaTuPC() {
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block leading-snug font-medium">{p.nombre}</span>
-                            <span className="mt-0.5 block text-[14px] leading-snug text-suave">
-                              {p.ficha
-                                ?.slice(0, 3)
-                                .map((d) => d.v)
-                                .join(", ")}
-                            </span>
+                            <span className="mt-0.5 block text-[14px] leading-snug text-suave">{resumenFicha(p)}</span>
                             {no && <span className="mt-1 block text-[14px] leading-snug text-oferta">{no}</span>}
                           </span>
                           <span className="shrink-0 text-right font-medium tabular-nums">

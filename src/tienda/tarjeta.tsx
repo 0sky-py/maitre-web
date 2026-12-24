@@ -4,7 +4,7 @@ import type { Color } from "@/armar/tipos"
 import { cn } from "@/lib/utils"
 import { useTienda } from "./estado"
 import { Foto } from "./foto"
-import { agotado, conOpciones, cuota, descuento, dinero, enOferta, fotosDe, type Producto } from "./util"
+import { agotado, conOpciones, cuota, descuento, dinero, enOferta, fotosDe, resumenFicha, type Producto } from "./util"
 
 export function Precio({ p, grande, className }: { p: Producto; grande?: boolean; className?: string }) {
   const { sitio } = useTienda()
@@ -102,12 +102,7 @@ export function Tarjeta({ p, className, tecnica }: { p: Producto; className?: st
           </button>
         </h3>
         {tecnica && p.ficha?.length ? (
-          <p className="line-clamp-2 text-[14px] leading-snug text-suave">
-            {p.ficha
-              .slice(0, 3)
-              .map((d) => d.v)
-              .join(", ")}
-          </p>
+          <p className="line-clamp-2 text-[14px] leading-snug text-suave">{resumenFicha(p)}</p>
         ) : (
           p.desc && <p className="line-clamp-2 text-[14px] leading-snug text-suave">{p.desc}</p>
         )}
