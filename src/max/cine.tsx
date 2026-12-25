@@ -164,7 +164,7 @@ function Quieta({ nombre, tomas, total, fondo, className, id, cuadrada }: { nomb
             <h2 className="max-titulo">{t.titulo}</h2>
             {t.texto && <p className="max-texto">{t.texto}</p>}
           </div>
-          <img src={`${RAIZ}max/${nombre}/${cuadrada ? "c" : "g"}/${String(Math.round(t.cuadro * (total - 1))).padStart(3, "0")}.webp`} alt="" loading="lazy" className="w-full" />
+          <img src={`${RAIZ}max/${nombre}/${cuadrada ? "c" : "g"}/${String(Math.round(t.cuadro * (total - 1))).padStart(3, "0")}.webp`} alt="" width={cuadrada ? 1000 : 1600} height={1000} loading="lazy" className="w-full" />
         </div>
       ))}
     </section>

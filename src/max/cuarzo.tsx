@@ -4,6 +4,7 @@ import "@fontsource-variable/inter/opsz.css"
 import "../index.css"
 import "./max.css"
 import { verFoto } from "@/armar/fotos"
+import { irASeccion } from "@/lib/seccion"
 import { cn } from "@/lib/utils"
 import { Cine, type Toma } from "./cine"
 import { claves, mezcla, tramo, type Medida } from "./motor"
@@ -239,14 +240,14 @@ function Colores() {
   const [g, setG] = useState(0)
   const c = piedras[k]
   return (
-    <section id="colores" className="scroll-mt-14 transition-colors duration-700" style={{ background: c.placa, "--muted-foreground": "#5d5d64" } as React.CSSProperties}>
+    <section id="colores" className="-scroll-mt-18 transition-colors duration-700" style={{ background: c.placa, "--muted-foreground": "#5d5d64" } as React.CSSProperties}>
       <div className="contenido grid items-center gap-x-16 gap-y-6 py-20 md:grid-cols-2 md:py-28">
         <div className="relative mx-auto aspect-[4/5] w-full max-w-[560px] max-md:max-w-[340px]">
           {piedras.map((x, i) => (
             <img key={x.id} src={`../max/cuarzo/${x.id}.webp`} alt={i === k ? `Cuarzo en color ${x.nombre.toLowerCase()}` : ""} aria-hidden={i !== k} loading="lazy" decoding="async" className={cn("absolute inset-0 size-full object-contain transition-opacity duration-500", i === k ? "opacity-100" : "opacity-0")} />
           ))}
         </div>
-        <div id="comprar" className="scroll-mt-24">
+        <div id="comprar" className="scroll-mt-4">
           <h2 className="max-titulo">Cuatro cuarzos.</h2>
           <p className="max-texto min-h-[4.3em]">
             <strong className="font-semibold text-foreground">{c.nombre}.</strong> {c.dato}
@@ -284,3 +285,5 @@ createRoot(document.getElementById("root")!).render(
     <Pagina />
   </StrictMode>
 )
+
+irASeccion()

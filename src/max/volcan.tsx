@@ -4,6 +4,7 @@ import "@fontsource-variable/inter/opsz.css"
 import "../index.css"
 import "./max.css"
 import { verFoto } from "@/armar/fotos"
+import { irASeccion } from "@/lib/seccion"
 import { cn } from "@/lib/utils"
 import { Cine, Sombra, type Toma } from "./cine"
 import { tramo, useEscena } from "./motor"
@@ -160,8 +161,8 @@ function Pagina() {
           ]}
           nota="Datos de ejemplo de un producto que no existe."
         />
-        <section id="comprar" className="contenido grid scroll-mt-14 items-center gap-6 pb-24 md:grid-cols-[3fr_2fr] md:pb-32">
-          <img src="../max/volcan/compra.webp" alt="Volcán X encendida, vista de frente" loading="lazy" className="w-full" />
+        <section id="comprar" className="contenido grid -scroll-mt-5 items-center gap-6 pb-24 md:grid-cols-[3fr_2fr] md:pb-32">
+          <img src="../max/volcan/compra.webp" alt="Volcán X encendida, vista de frente" width={1400} height={1000} loading="lazy" className="w-full" />
           <div>
             <h2 className="max-titulo" style={{ fontSize: "clamp(1.9rem, 1.4rem + 1.8vw, 3rem)" }}>
               Volcán X
@@ -188,7 +189,7 @@ function Rendimiento() {
   const caja = useRef<HTMLDivElement>(null)
   useEscena(sec, (p) => caja.current?.style.setProperty("--p", tramo(p, 0.1, 1).toFixed(4)), { entra: true })
   return (
-    <section ref={sec} id="rendimiento" className="scroll-mt-14 py-24 md:py-36">
+    <section ref={sec} id="rendimiento" className="-scroll-mt-5 py-24 md:py-36">
       <div ref={caja} style={{ "--p": 1 } as CSSProperties}>
         <div className="contenido">
           <h2 className="max-titulo" style={{ fontSize: "clamp(1.62rem, 1rem + 2.95vw, 4.1rem)" }}>
@@ -230,3 +231,5 @@ createRoot(document.getElementById("root")!).render(
     <Pagina />
   </StrictMode>
 )
+
+irASeccion()

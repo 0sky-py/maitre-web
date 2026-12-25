@@ -52,7 +52,7 @@ Una película en cuadros sueltos que avanza al bajar la página, como las de los
 3. Copia `src/max/volcan.tsx` con otro nombre y cambia `nombre`, los textos (`tomas`) y los datos. Cada toma dice en qué parte del recorrido aparece (`de`) y se va (`a`), de 0 a 1.
 4. Copia `demos/volcan.html`, apunta el `script` a tu archivo y agrégala en `vite.config.ts`.
 
-**Hacerla en 3D:** `herramientas/render/` tiene los modelos de Volcán X y Cuarzo, hechos con Blender desde Python. Al cambiar `pedido.json` y subirlo a `main`, GitHub saca todos los cuadros en unos 10 minutos, repartidos entre 20 máquinas, y los guarda en `public/max/`. En repositorios públicos es gratis.
+**Hacerla en 3D:** `herramientas/render/` tiene los modelos de Volcán X y Cuarzo, hechos con Blender desde Python. Al cambiar `pedido.json` y subirlo a `main`, GitHub saca todos los cuadros en 15 a 20 minutos, repartidos entre 20 máquinas, y los guarda en `public/max/`. En repositorios públicos es gratis.
 
 Qué hace cada pieza de `src/max/`: `motor.ts` mide el avance, `pelicula.ts` carga y dibuja los cuadros, `cine.tsx` los junta con los textos, y `ventana.tsx` mete la foto en las letras. Si la persona pide menos movimiento en su teléfono, la película se muestra como fotos fijas.
 

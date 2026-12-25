@@ -4,6 +4,7 @@ import "@fontsource-variable/inter/opsz.css"
 import "../index.css"
 import { Logo } from "@/componentes/logo"
 import { MARCA } from "@/lib/marca"
+import { irASeccion } from "@/lib/seccion"
 import { waHref } from "@/lib/whatsapp"
 
 // Textos legales. Revísalos con un abogado antes de vender en serio; aquí se describe
@@ -92,7 +93,7 @@ const TERMINOS: Seccion[] = [
 
 function Texto({ id, titulo, secciones }: { id: string; titulo: string; secciones: Seccion[] }) {
   return (
-    <section id={id} className="grid scroll-mt-24 gap-8">
+    <section id={id} className="grid scroll-mt-4 gap-8">
       <h1 className="text-[40px] leading-none font-semibold tracking-[-0.04em] text-balance sm:text-[52px]">{titulo}</h1>
       {secciones.map((s) => (
         <div key={s.h} className="grid gap-2">
@@ -137,5 +138,5 @@ createRoot(document.getElementById("root")!).render(
     <Legal />
   </StrictMode>
 )
-// El enlace trae #privacidad o #terminos, y la página se dibuja después de cargar.
-requestAnimationFrame(() => setTimeout(() => document.getElementById(location.hash.slice(1) || "-")?.scrollIntoView(), 50))
+
+irASeccion()

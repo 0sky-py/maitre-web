@@ -31,7 +31,7 @@ export function Max() {
     <div className="dark max bg-black text-foreground">
       <Cine
         id="max"
-        className="scroll-mt-0"
+        className="-scroll-mt-18"
         nombre="volcan"
         total={120}
         salto={2}
@@ -39,7 +39,7 @@ export function Max() {
         fondo="#000000"
         tomas={tomas}
         pelicula={[
-          [0, 0.06],
+          [0, 0.15],
           [0.36, 0.38],
           [0.68, 0.71],
           [0.88, 1],

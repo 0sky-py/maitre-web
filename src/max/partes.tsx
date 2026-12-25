@@ -91,7 +91,7 @@ export function Acercamientos({ titulo, resto, fotos, carpeta, fondo }: { titulo
 /** Ficha técnica en dos columnas. */
 export function Ficha({ titulo, datos, nota }: { titulo: string; datos: [string, string][]; nota: string }) {
   return (
-    <section id="ficha" className="contenido scroll-mt-14 py-20 md:py-28">
+    <section id="ficha" className="contenido -scroll-mt-5 py-20 md:py-28">
       <h2 className="t-titulo">{titulo}</h2>
       <dl className="mt-8 grid gap-x-14 md:mt-10 md:grid-cols-2">
         {datos.map(([q, v]) => (
