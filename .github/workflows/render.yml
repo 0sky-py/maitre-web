@@ -1,0 +1,101 @@
+name: Render de las páginas Max
+
+# Saca los cuadros de las películas en los servidores de GitHub, repartidos entre varias máquinas.
+# Corre al cambiar herramientas/render/pedido.json, o a mano desde la pestaña Actions.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["herramientas/render/pedido.json"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render
+  cancel-in-progress: true
+
+jobs:
+  cuadros:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        modelo: [volcan, cuarzo]
+        parte: [0, 1, 2, 3, 4, 5, 6, 7]
+    defaults:
+      run:
+        working-directory: herramientas/render
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update -q && sudo apt-get install -yq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libice6 libxkbcommon0
+      - run: pip install -q -r requisitos.txt
+      - run: python texturas.py && python pelicula.py ${{ matrix.modelo }} /tmp/salida ${{ matrix.parte }} 8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.modelo }}-cuadros-${{ matrix.parte }}
+          path: /tmp/salida
+          retention-days: 1
+
+  fijas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { modelo: volcan, parte: a, fotos: "facetas,cobre,nombre" }
+          - { modelo: volcan, parte: b, fotos: "espalda,compra" }
+          - { modelo: cuarzo, parte: a, fotos: "piedra,piedra-c" }
+          - { modelo: cuarzo, parte: b, fotos: "camaras,canto,puerto,bobina,amatista,rosa,ahumado,citrino" }
+    defaults:
+      run:
+        working-directory: herramientas/render
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update -q && sudo apt-get install -yq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libice6 libxkbcommon0
+      - run: pip install -q -r requisitos.txt
+      - run: python texturas.py && python fijas.py ${{ matrix.modelo }} /tmp/salida 1 64 ${{ matrix.fotos }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.modelo }}-fijas-${{ matrix.parte }}
+          path: /tmp/salida
+          retention-days: 1
+
+  guardar:
+    needs: [cuadros, fijas]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -q numpy pillow opencv-python-headless
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: volcan-*
+          path: /tmp/volcan
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cuarzo-*
+          path: /tmp/cuarzo
+          merge-multiple: true
+      - run: |
+          python herramientas/render/convierte.py oscuro /tmp/volcan public/max/volcan
+          python herramientas/render/convierte.py claro /tmp/cuarzo public/max/cuarzo
+      - name: Guardar en el repositorio
+        run: |
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          git add public/max
+          git commit -m "Cuadros y fotos de las páginas Max" || exit 0
+          git pull --rebase
+          git push

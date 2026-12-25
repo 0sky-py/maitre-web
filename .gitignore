@@ -1,2 +1,4 @@
 node_modules
 dist
+herramientas/render/*.png
+__pycache__
