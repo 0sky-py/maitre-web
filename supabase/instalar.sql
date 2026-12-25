@@ -8,7 +8,7 @@
 --     todo pasa por las funciones de abajo, que revisan quién es y qué puede hacer.
 --   * Lo que el negocio edita es un borrador. El público solo ve la versión publicada.
 --   * Solo un administrador (tú) publica una página nueva, le pone plan y dirección, o la pausa.
---   * Con plan Pedidos o Firma, el negocio publica sus propios cambios desde su panel.
+--   * Con plan Pedidos, Firma o Max, el negocio publica sus propios cambios desde su panel.
 
 -- ---------------------------------------------------------------- Tablas
 
@@ -27,13 +27,17 @@ create table if not exists public.paginas (
   version integer not null default 1,
   estado text not null default 'borrador' check (estado in ('borrador', 'enviado', 'publicado', 'pausado')),
   pendiente boolean not null default false,
-  plan text check (plan in ('Presencia', 'Reservas', 'Pedidos', 'Firma')),
+  plan text check (plan in ('Presencia', 'Reservas', 'Pedidos', 'Firma', 'Max')),
   direccion text unique check (direccion ~ '^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$'),
   dominio text unique check (dominio ~ '^[a-z0-9.-]{4,80}$'),
   creado timestamptz not null default now(),
   actualizado timestamptz not null default now(),
   publicado_en timestamptz
 );
+
+-- Si la tabla ya existía, se le agregan los planes nuevos.
+alter table public.paginas drop constraint if exists paginas_plan_check;
+alter table public.paginas add constraint paginas_plan_check check (plan in ('Presencia', 'Reservas', 'Pedidos', 'Firma', 'Max'));
 
 create index if not exists paginas_dueno on public.paginas (dueno);
 
@@ -121,7 +125,7 @@ begin
   if not found then raise exception 'sin_permiso'; end if;
   if not public.es_admin() then
     if auth.uid() is null or f.dueno <> auth.uid() then raise exception 'sin_permiso'; end if;
-    if f.estado <> 'publicado' or coalesce(f.plan, '') not in ('Pedidos', 'Firma') then raise exception 'plan_sin_panel'; end if;
+    if f.estado <> 'publicado' or coalesce(f.plan, '') not in ('Pedidos', 'Firma', 'Max') then raise exception 'plan_sin_panel'; end if;
   end if;
   if f.direccion is null then raise exception 'falta_direccion'; end if;
   update public.paginas set publicado = borrador, pendiente = false, publicado_en = now() where id = p_id;

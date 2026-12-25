@@ -26,6 +26,8 @@ npm run build    # genera la versión final en la carpeta dist
 | `public/demos/datos/` | El contenido de ejemplo y los colores de cada plantilla. |
 | `src/armar/` | El armador: plantilla, negocio, productos o menú, contacto y ventas, dominio y envío. |
 | `src/cuenta/` y `src/nube/` | Cuentas, panel del cliente y panel del administrador. |
+| `src/max/` | Las páginas de lanzamiento del plan Max: el motor, y los ejemplos **Volcán X** y **Cuarzo**. |
+| `herramientas/` | Lo que hace las películas: `video-a-cuadros.sh` y los modelos 3D de `render/`. |
 | `src/componentes/` | Piezas propias: logo, laptop y teléfono dibujados con CSS, repisa deslizable. |
 | `src/components/ui/` | Componentes de shadcn/ui. |
 | `public/propuestas/` | Propuestas para un cliente en particular. No se enlazan y tienen `noindex`. |
@@ -38,6 +40,21 @@ npm run build    # genera la versión final en la carpeta dist
 - **Catálogo sin bolsa**: cada producto se pregunta por WhatsApp. Es lo que toca con el plan Catálogo.
 - **Nada del ejemplo se publica solo**: el aviso, el carrusel, las razones para comprar, las cuotas y el envío gratis empiezan sin definir.
 - En el armador se puede **pegar una lista de Excel** con Nombre, Precio, Precio anterior, Marca, Existencias, Descripción y Categoría.
+
+## Páginas Max
+
+Una película en cuadros sueltos que avanza al bajar la página, como las de los lanzamientos de Apple. Están en `demos/volcan.html` y `demos/cuarzo.html`.
+
+**Hacer una nueva a partir de un video:**
+
+1. Graba el producto girando despacio, con fondo negro o blanco parejo (o usa el video oficial, si te dieron permiso).
+2. `sh herramientas/video-a-cuadros.sh producto.mp4 nombre 120`. Deja los cuadros en `public/max/nombre/`.
+3. Copia `src/max/volcan.tsx` con otro nombre y cambia `nombre`, los textos (`tomas`) y los datos. Cada toma dice en qué parte del recorrido aparece (`de`) y se va (`a`), de 0 a 1.
+4. Copia `demos/volcan.html`, apunta el `script` a tu archivo y agrégala en `vite.config.ts`.
+
+**Hacerla en 3D:** `herramientas/render/` tiene los modelos de Volcán X y Cuarzo, hechos con Blender desde Python. Al cambiar `pedido.json` y subirlo a `main`, GitHub saca todos los cuadros en unos 10 minutos, repartidos entre 20 máquinas, y los guarda en `public/max/`. En repositorios públicos es gratis.
+
+Qué hace cada pieza de `src/max/`: `motor.ts` mide el avance, `pelicula.ts` carga y dibuja los cuadros, `cine.tsx` los junta con los textos, y `ventana.tsx` mete la foto en las letras. Si la persona pide menos movimiento en su teléfono, la película se muestra como fotos fijas.
 
 ## Fotos
 
@@ -63,7 +80,7 @@ Cada cambio en `main` se compila y se publica solo en GitHub Pages (`.github/wor
 
 1. El cliente edita un **borrador**. El público solo ve la versión **publicada**.
 2. Cuando la envía, aparece en **Por atender** en el panel del administrador. Ahí se le pone plan y dirección, y se publica.
-3. Con los planes Pedidos y Firma, el cliente publica sus cambios solo. Con Presencia y Catálogo, pide que se los publiquen.
+3. Con los planes Pedidos, Firma y Max, el cliente publica sus cambios solo. Con Presencia y Catálogo, pide que se los publiquen.
 
 En la base de datos el plan Catálogo se llama `Reservas`, su nombre anterior.
 

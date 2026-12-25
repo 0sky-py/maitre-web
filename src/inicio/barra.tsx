@@ -8,6 +8,7 @@ import { MARCA } from "@/lib/marca"
 
 const enlaces = [
   { href: "#plantillas", texto: "Plantillas" },
+  { href: "#max", texto: "Max" },
   { href: "#detalle", texto: "Por dentro" },
   { href: "#precios", texto: "Precios" },
   { href: "#preguntas", texto: "Preguntas" },

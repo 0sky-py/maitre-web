@@ -1,0 +1,155 @@
+/* Páginas Max. Cada una trae su letra y sus colores; aquí va lo que comparten. */
+@font-face {
+  font-family: "Archivo Ancha";
+  src: url("./archivo-ancha.woff2") format("woff2");
+  font-weight: 500 800;
+  font-display: swap;
+}
+@layer components {
+  .max {
+    --letra: var(--font-sans);
+    --peso: 600;
+    --junta: -0.035em;
+    background: var(--background);
+    color: var(--foreground);
+  }
+  .max-volcan {
+    --letra: "Archivo Ancha", var(--font-sans);
+    --peso: 700;
+    --junta: -0.03em;
+  }
+  .max-titulo {
+    font-family: var(--letra, inherit);
+    font-weight: var(--peso);
+    letter-spacing: var(--junta);
+    font-size: clamp(2.35rem, 1.5rem + 3.6vw, 5rem);
+    line-height: 0.99;
+    text-wrap: balance;
+  }
+  .max-volcan .max-titulo {
+    font-size: clamp(1.95rem, 1.2rem + 3vw, 4.1rem);
+    line-height: 1.02;
+  }
+  .max-texto {
+    margin-top: 1.1rem;
+    max-width: 27rem;
+    font-size: clamp(1.06rem, 1rem + 0.28vw, 1.3rem);
+    line-height: 1.42;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+  }
+
+  /* Textos sobre la película */
+  .toma {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: calc(52px + 7svh) 24px calc(100lvh - 100svh + 9svh);
+    text-align: center;
+    pointer-events: none;
+    will-change: opacity, transform;
+  }
+  .toma-abajo {
+    justify-content: flex-end;
+  }
+  @media (min-width: 768px) {
+    .toma {
+      justify-content: center;
+      padding: 80px max(32px, calc(50vw - 588px));
+    }
+    .toma > * {
+      max-width: min(34rem, 38vw);
+    }
+    .toma-izq {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .toma-der {
+      align-items: flex-end;
+      text-align: left;
+    }
+    .toma-der > * {
+      width: min(33rem, 33vw);
+    }
+    .toma-centro,
+    .toma-abajo {
+      justify-content: flex-end;
+      padding-bottom: 9vh;
+    }
+    .toma-centro > .max-titulo {
+      max-width: 64rem;
+    }
+  }
+
+  @media (max-width: 350px) {
+    .max-titulo {
+      font-size: 1.95rem;
+    }
+  }
+
+  /* Celular acostado: poca altura, así que el texto se resume al título. */
+  @media (max-height: 480px) {
+    .toma-centro .max-texto {
+      display: none;
+    }
+    .max-titulo,
+    .max-volcan .max-titulo {
+      font-size: min(2.3rem, 9.5vh);
+    }
+  }
+
+  /* Frase que se enciende palabra por palabra */
+  .frase span {
+    opacity: clamp(0.2, calc(var(--p, 0) * var(--n) - var(--i)), 1);
+  }
+
+  /* La línea que invita a bajar */
+  .baja-linea {
+    position: relative;
+    display: block;
+    width: 1.5px;
+    height: 52px;
+    overflow: hidden;
+    background: color-mix(in srgb, currentColor 28%, transparent);
+  }
+  .baja-linea::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    animation: baja 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  @keyframes baja {
+    from {
+      transform: translateY(-100%);
+    }
+    60%,
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .baja-linea::after {
+      animation: none;
+    }
+    .frase span {
+      opacity: 1;
+    }
+  }
+
+  .barra-max {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 8px max(20px, calc(50vw - 588px));
+    background: #1d1d1f;
+    color: #f5f5f7;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+}

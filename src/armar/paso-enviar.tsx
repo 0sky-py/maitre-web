@@ -34,7 +34,7 @@ type Props = {
 const MAX_LINK = 3000
 
 /** Los planes que sirven para cada tipo de negocio, y el que toca según lo que se armó. */
-const planesDe = (s: Sitio) => planes.filter((p) => p.id !== "Firma" && !(esTienda(s) && p.id === "Presencia"))
+const planesDe = (s: Sitio) => planes.filter((p) => p.id !== "Firma" && p.id !== "Max" && !(esTienda(s) && p.id === "Presencia"))
 export function planDe(s: Sitio): Plan["id"] {
   if (s.plan && planesDe(s).some((p) => p.id === s.plan)) return s.plan as Plan["id"]
   return esTienda(s) ? (s.catalogo ? "Reservas" : "Pedidos") : infoDe(s.plantilla).plan

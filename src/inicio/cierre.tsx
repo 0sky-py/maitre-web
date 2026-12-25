@@ -146,7 +146,7 @@ export function Pie() {
       </div>
       <div className="contenido mt-12">
         <div className="grid gap-2.5 border-t pt-6 text-[12px] leading-[1.5] text-suave">
-          <p>Precios en quetzales. El pago para empezar cubre el diseño y la puesta en línea; el plan Firma se cotiza según el proyecto.</p>
+          <p>Precios en quetzales. El pago para empezar cubre el diseño y la puesta en línea; los planes Firma y Max se cotizan según el proyecto.</p>
           <p>
             Los negocios de los ejemplos son ficticios, igual que sus precios. Fotos de Unsplash y Pexels. Apple, iPhone, Mac, iPad, Apple Watch, AirPods, GeForce, Ryzen, Core y las demás marcas son de sus dueños; {MARCA} no está afiliada a ellas ni vende sus productos.
           </p>

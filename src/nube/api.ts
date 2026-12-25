@@ -19,7 +19,7 @@ export type PaginaNube = FichaNube & {
 }
 
 /** Planes en los que el negocio publica sus propios cambios. */
-export const conPanel = (plan: string | null | undefined) => plan === "Pedidos" || plan === "Firma"
+export const conPanel = (plan: string | null | undefined) => ["Pedidos", "Firma", "Max"].includes(plan ?? "")
 
 const MENSAJES: Record<string, string> = {
   sin_sesion: "Tu sesión terminó. Vuelve a entrar.",

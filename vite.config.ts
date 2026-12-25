@@ -58,6 +58,8 @@ export default defineConfig({
         legal: path.resolve(aqui, "legal/index.html"),
         titanio: path.resolve(aqui, "demos/titanio.html"),
         silicio: path.resolve(aqui, "demos/silicio.html"),
+        volcan: path.resolve(aqui, "demos/volcan.html"),
+        cuarzo: path.resolve(aqui, "demos/cuarzo.html"),
       },
     },
   },

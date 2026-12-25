@@ -27,10 +27,11 @@ export function Precios() {
       </div>
 
       <div className="mt-8 md:mt-12 max-lg:repisa max-lg:flex max-lg:snap-x max-lg:snap-mandatory max-lg:gap-3 max-lg:overflow-x-auto max-lg:pb-2 lg:contenido lg:grid lg:grid-cols-4">
-        {planes.map((p, k) => (
+        {planes.filter((p) => p.id !== "Max").map((p, k) => (
           <Columna key={p.id} p={p} anual={anual} primera={k === 0} />
         ))}
       </div>
+      <TarjetaMax p={planes.find((p) => p.id === "Max")!} anual={anual} />
       <p className="contenido mt-6 text-[15px] text-suave">
         {anual && "Por año pagas 10 meses y recibes 12. "}Todos los planes incluyen dominio, hosting, certificado de seguridad y soporte por WhatsApp.
       </p>
@@ -41,14 +42,14 @@ export function Precios() {
           <ChevronDown className={cn("size-5 transition-transform duration-300", abierta && "rotate-180")} />
         </button>
         <div id="comparacion" hidden={!abierta} className="overflow-x-auto [scrollbar-width:thin]">
-          <table className="w-full min-w-[640px] text-[15px]">
+          <table className="w-full min-w-[760px] text-[15px]">
             <thead>
               <tr>
-                <th scope="col" className="sticky left-0 w-[34%] bg-background py-4 pr-4 text-left font-medium">
+                <th scope="col" className="sticky left-0 w-[29%] bg-background py-4 pr-4 text-left font-medium">
                   <span className="sr-only">Qué incluye</span>
                 </th>
                 {planes.map((p) => (
-                  <th key={p.id} scope="col" className="w-[16.5%] px-2 py-4 text-left font-semibold">
+                  <th key={p.id} scope="col" className="w-[14.2%] px-2 py-4 text-left font-semibold">
                     {p.nombre}
                   </th>
                 ))}
@@ -105,6 +106,46 @@ export function Precios() {
         </ul>
       </div>
     </section>
+  )
+}
+
+/** El plan más completo va aparte, con su propia foto: es otro tipo de página. */
+function TarjetaMax({ p, anual }: { p: Plan; anual: boolean }) {
+  return (
+    <div className="contenido mt-3 lg:mt-14">
+      <article className="dark relative isolate grid overflow-hidden rounded-[28px] bg-black text-foreground lg:min-h-[480px] lg:grid-cols-2 lg:rounded-[32px]">
+        <img src="max/volcan/facetas.webp" alt="" loading="lazy" decoding="async" className="aspect-[3/2] w-full object-cover lg:absolute lg:inset-y-0 lg:right-0 lg:-z-10 lg:aspect-auto lg:h-full lg:w-[68%] lg:mask-l-from-55%" />
+        <div className="p-7 md:p-10 lg:p-12">
+          <h3 className="text-[40px] leading-none font-semibold tracking-[-0.04em] md:text-[52px]">{p.nombre}</h3>
+          <p className="mt-3 max-w-xs text-[19px] leading-snug text-pretty text-suave">{p.desc}</p>
+          <p className="mt-7 flex items-baseline gap-1.5" aria-live="polite">
+            <span className="text-[38px] leading-none font-semibold tracking-[-0.045em] tabular-nums">{quetzales(anual ? p.anual : p.mes)}</span>
+            <span className="text-[15px] text-suave">{anual ? "al año" : "al mes"}</span>
+          </p>
+          <p className="mt-2 text-[15px]">
+            Desde {quetzales(p.instalacion)} <span className="text-suave">para empezar</span>
+          </p>
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            <Button asChild>
+              <a href={waHref("Hola, me interesa el plan Max: una página de lanzamiento para mi producto. Mi producto es: ") ?? "#contacto"} target="_blank" rel="noopener" aria-label="Cotizar el plan Max">
+                Cotizar
+              </a>
+            </Button>
+            <Button asChild variant="secondary">
+              <a href="demos/volcan.html">Ver un ejemplo</a>
+            </Button>
+          </div>
+          <ul className="mt-8 grid max-w-sm gap-2.5 text-[15px] leading-snug">
+            {p.puntos.map((x) => (
+              <li key={x} className="flex gap-2.5">
+                <Check className="mt-[3px] size-4 shrink-0 text-jade" strokeWidth={2.4} aria-hidden="true" />
+                {x}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </article>
+    </div>
   )
 }
 

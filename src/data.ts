@@ -96,7 +96,7 @@ export const otros: { nombre: string; texto: string; foto: string; con?: "titani
 
 export type Plan = {
   /** Así se guarda en la base de datos; no lo cambies aunque cambies el nombre. */
-  id: "Presencia" | "Reservas" | "Pedidos" | "Firma"
+  id: "Presencia" | "Reservas" | "Pedidos" | "Firma" | "Max"
   nombre: string
   desc: string
   /** Pago único al empezar. */
@@ -149,6 +149,16 @@ export const planes: Plan[] = [
     anual: 5990,
     puntos: ["Todo lo de Pedidos", "Diseño hecho solo para ti", "Animaciones y video de fondo", "Página en español e inglés"],
   },
+  {
+    id: "Max",
+    nombre: "Max",
+    desc: "Una página de lanzamiento para tu producto estrella.",
+    instalacion: 12000,
+    desde: true,
+    mes: 799,
+    anual: 7990,
+    puntos: ["Todo lo de Pedidos: tu tienda, con bolsa y panel", "Una película de tu producto, grabada o en 3D, que avanza al bajar la página", "Textos que entran en el momento justo", "Colores, capacidades y compra en la misma página"],
+  },
 ]
 
 export const quetzales = (n: number) => `Q${n.toLocaleString("en-US")}`
@@ -156,19 +166,20 @@ export const quetzales = (n: number) => `Q${n.toLocaleString("en-US")}`
 export const nombrePlan = (id: string) => planes.find((p) => p.id === id)?.nombre ?? id
 
 // true = incluido, false = no incluido, texto = detalle
-export const comparacion: { que: string; valores: [boolean | string, boolean | string, boolean | string, boolean | string] }[] = [
-  { que: "Dominio, hosting y certificado de seguridad", valores: [true, true, true, true] },
-  { que: "Horario, ubicación y WhatsApp", valores: [true, true, true, true] },
-  { que: "Soporte por WhatsApp", valores: [true, true, true, true] },
-  { que: "Catálogo o menú con buscador", valores: [false, true, true, true] },
-  { que: "Código QR para imprimir", valores: [false, true, true, true] },
-  { que: "Ficha de Google Business", valores: [false, true, true, true] },
-  { que: "Reservas de mesa", valores: [false, "WhatsApp", "WhatsApp", "Calendario"] },
-  { que: "Bolsa de compras", valores: [false, false, true, true] },
-  { que: "Cambios de productos y precios", valores: ["1 al mes", "4 al mes", "Tu panel", "Tu panel"] },
-  { que: "Pagos en línea", valores: [false, false, "Próximamente", "Próximamente"] },
-  { que: "Página en inglés", valores: [false, false, "Opcional", true] },
-  { que: "Diseño a la medida", valores: [false, false, false, true] },
+export const comparacion: { que: string; /** En el mismo orden que los planes. */ valores: (boolean | string)[] }[] = [
+  { que: "Dominio, hosting y certificado de seguridad", valores: [true, true, true, true, true] },
+  { que: "Horario, ubicación y WhatsApp", valores: [true, true, true, true, true] },
+  { que: "Soporte por WhatsApp", valores: [true, true, true, true, true] },
+  { que: "Catálogo o menú con buscador", valores: [false, true, true, true, true] },
+  { que: "Código QR para imprimir", valores: [false, true, true, true, true] },
+  { que: "Ficha de Google Business", valores: [false, true, true, true, true] },
+  { que: "Reservas de mesa", valores: [false, "WhatsApp", "WhatsApp", "Calendario", "WhatsApp"] },
+  { que: "Bolsa de compras", valores: [false, false, true, true, true] },
+  { que: "Cambios de productos y precios", valores: ["1 al mes", "4 al mes", "Tu panel", "Tu panel", "Tu panel"] },
+  { que: "Pagos en línea", valores: [false, false, "Próximamente", "Próximamente", "Próximamente"] },
+  { que: "Página en inglés", valores: [false, false, "Opcional", true, "Opcional"] },
+  { que: "Diseño a la medida", valores: [false, false, false, true, true] },
+  { que: "Película que avanza al bajar", valores: [false, false, false, false, true] },
 ]
 
 export const extras = [
@@ -199,7 +210,7 @@ export const preguntas = [
   },
   {
     p: "¿Quién cambia los precios después?",
-    r: "Con los planes Pedidos y Firma, tú: entras con tu correo, cambias lo que quieras y publicas. Con Presencia y Catálogo nos escribes y lo cambiamos nosotros, dentro de los cambios que incluye tu plan.",
+    r: "Con los planes Pedidos, Firma y Max, tú: entras con tu correo, cambias lo que quieras y publicas. Con Presencia y Catálogo nos escribes y lo cambiamos nosotros, dentro de los cambios que incluye tu plan.",
   },
   {
     p: "¿Puedo usar las fotos de los ejemplos?",
@@ -216,6 +227,10 @@ export const preguntas = [
   {
     p: "¿De quién es el dominio?",
     r: "Tuyo. Lo registramos a tu nombre.",
+  },
+  {
+    p: "¿Qué necesito para el plan Max?",
+    r: "El producto y una idea de qué quieres que se vea. Lo grabamos girando, usamos el video oficial si tu proveedor te lo da, o lo modelamos en 3D. Después lo separamos en cuadros para que avance con el dedo. El precio final depende de cuál de los tres caminos te conviene.",
   },
   {
     p: "¿Hacen sistemas de facturación?",
