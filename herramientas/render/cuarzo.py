@@ -1,155 +1,183 @@
-"""Cuarzo: teléfono original. Parado, con la espalda hacia -Y. La cámara en az=-90 ve la espalda; en az=90, la pantalla."""
+"""Cuarzo: teléfono original, en vidrio mate y aluminio del mismo tono. Parado, con la espalda hacia -Y.
+La cámara en az=-90 ve la espalda; en az=90, la pantalla. En el modelo, x va a la derecha viendo la espalda y z sale de ella."""
 from base import *
 import numpy as np, random
-W, H, T, RE, EXP = .726, 1.512, .078, .118, 2.35
+W, H, T, RE, EXP = .718, 1.500, .078, .124, 2.30
 COLORES = {
-    'amatista': dict(claro=(.60, .43, .80), hondo=(.17, .07, .36), metal=(.55, .47, .66)),
-    'rosa':     dict(claro=(.93, .62, .62), hondo=(.62, .20, .26), metal=(.86, .62, .58)),
-    'ahumado':  dict(claro=(.30, .26, .235), hondo=(.040, .032, .028), metal=(.24, .225, .215)),
-    'citrino':  dict(claro=(.96, .70, .28), hondo=(.55, .24, .035), metal=(.90, .68, .38)),
+    'amatista': dict(vidrio=(.520, .410, .740), metal=(.560, .480, .710)),
+    'rosa':     dict(vidrio=(.830, .520, .530), metal=(.850, .600, .590)),
+    'ahumado':  dict(vidrio=(.030, .030, .034), metal=(.150, .150, .162)),
+    'citrino':  dict(vidrio=(.860, .640, .310), metal=(.880, .700, .430)),
 }
+# Isla de las cámaras: un hexágono suave arriba a la izquierda, tallado del mismo vidrio.
+R_ISLA, R_ESQ, ALZA = .186, .078, .0125
+CX, CY = -W / 2 + .040 + R_ISLA * math.cos(math.radians(30)), H / 2 - .040 - R_ISLA * .955
+LENTES = [(CX + .094 * math.cos(math.radians(a)), CY + .094 * math.sin(math.radians(a))) for a in (90, 210, 330)]
+Z_VIDRIO = T / 2 + .0012
 
+# ---------- estudio ----------
 def entorno():
-    """Estudio en una imagen: claro alrededor, oscuro del lado de la cámara y ventanas de luz. Gira con la cámara."""
+    """Estudio en una imagen: fondo claro, oscuro del lado de la cámara y ventanas de luz de orillas suaves. Gira con la cámara."""
     w, h = 1024, 512; az = (np.arange(w) + .5) / w * 2 * np.pi - np.pi; el = np.pi / 2 - (np.arange(h) + .5) / h * np.pi  # az=0 es la cámara
     A, E = np.meshgrid(az, el); d = np.arccos(np.clip(np.cos(E) * np.cos(A), -1, 1))
     ss = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
-    luz = .05 + .93 * ss(d, .62, 1.55)
+    luz = .16 + .30 * ss(d, .60, 1.50)
     def vent(a0, e0, da, de, f, b=.10):
         k = np.abs(((A - a0 + np.pi) % (2 * np.pi)) - np.pi); q = np.abs(E - e0); return f * (1 - ss(k, da - b, da + b)) * (1 - ss(q, de - b, de + b))
-    luz = luz + vent(-1.02, .10, .15, .85, 4.2) + vent(.40, .42, .10, .26, 1.5, .07) + vent(-.30, .62, .20, .07, .9, .05) + vent(1.18, .15, .10, .80, 3.2, .07) + vent(0, 1.12, 1.0, .16, 3.4, .12) + vent(2.5, .2, .35, .7, 1.4) + vent(-2.4, .2, .3, .7, 1.2)
-    im = np.stack([luz, luz * .995, luz * 1.0, np.ones_like(luz)], -1).astype(np.float32)[::-1]
+    # Ventanas grandes a los lados y arriba; una chica cerca de la cámara, que deja un destello en los lentes.
+    luz = luz + vent(-.98, .14, .24, .95, 4.6, .20) + vent(.96, .10, .14, .95, 3.4, .12) + vent(0, 1.14, 1.0, .20, 3.6, .16) + vent(-.34, .52, .10, .07, 6.0, .04)
+    # Detrás del teléfono, franjas angostas: recorren el canto del metal mientras gira.
+    luz = luz + vent(2.38, .1, .10, 1.1, 2.6, .08) + vent(-2.30, .1, .12, 1.1, 2.4, .09) + vent(3.05, .1, .10, 1.1, 1.4, .08)
+    im = np.stack([luz, luz * .997, luz * 1.004, np.ones_like(luz)], -1).astype(np.float32)[::-1]
     b = bpy.data.images.new('estudio', w, h, alpha=False, float_buffer=True); b.pixels.foreach_set(im.ravel()); b.update(); return b
 
 def mundo(S):
     t = S.world.node_tree; bg = t.nodes['Background']; e = t.nodes.new('ShaderNodeTexEnvironment'); e.image = entorno(); m = t.nodes.new('ShaderNodeMapping'); m.name = 'giro'; c = t.nodes.new('ShaderNodeTexCoord')
     t.links.new(c.outputs['Generated'], m.inputs[0]); t.links.new(m.outputs[0], e.inputs[0]); ex = t.nodes.new('ShaderNodeVectorMath'); ex.name = 'extra'; ex.operation = 'ADD'; ex.inputs[1].default_value = (0, 0, 0); t.links.new(e.outputs[0], ex.inputs[0]); t.links.new(ex.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.0
-    S.cycles.film_transparent_glass = False; S.view_settings.view_transform = 'Khronos PBR Neutral'; S.view_settings.look = 'None'
+    S.view_settings.view_transform = 'Khronos PBR Neutral'; S.view_settings.look = 'None'
     try: S.world.cycles.sampling_method = 'MANUAL'; S.world.cycles.sample_map_resolution = 1024
     except Exception as x: print('mundo', x)
     return m
 
-def piedra():
-    m = bpy.data.materials.new('piedra'); m.use_nodes = True; t = m.node_tree; b = t.nodes['Principled BSDF']; N = t.nodes.new; L = t.links.new
-    tc = N('ShaderNodeTexCoord'); mp = N('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (0, 0, .62); mp.inputs['Scale'].default_value = (1.0, .55, 1); L(tc.outputs['Object'], mp.inputs[0])
-    # Nubes suaves
-    nu = N('ShaderNodeTexNoise'); nu.inputs['Scale'].default_value = 2.6; nu.inputs['Detail'].default_value = 5; nu.inputs['Distortion'].default_value = 1.3; L(mp.outputs[0], nu.inputs[0])
-    r1 = N('ShaderNodeMapRange'); r1.inputs['From Min'].default_value = .30; r1.inputs['From Max'].default_value = .72; r1.interpolation_type = 'SMOOTHSTEP'; L(nu.outputs[0], r1.inputs['Value'])
-    mc = N('ShaderNodeMix'); mc.data_type = 'RGBA'; mc.name = 'tono'; L(r1.outputs[0], mc.inputs[0])
-    # Vetas claras: planos de fractura
-    wa = N('ShaderNodeTexNoise'); wa.inputs['Scale'].default_value = 3; wa.inputs['Detail'].default_value = 3; L(mp.outputs[0], wa.inputs[0])
-    ad = N('ShaderNodeVectorMath'); ad.operation = 'MULTIPLY_ADD'; ad.inputs[1].default_value = (.35, .35, .35); L(wa.outputs[1], ad.inputs[0]); L(mp.outputs[0], ad.inputs[2])
-    ve = N('ShaderNodeTexVoronoi'); ve.feature = 'DISTANCE_TO_EDGE'; ve.inputs['Scale'].default_value = 2.1; L(ad.outputs[0], ve.inputs[0])
-    r2 = N('ShaderNodeMapRange'); r2.inputs['From Min'].default_value = 0; r2.inputs['From Max'].default_value = .011; r2.inputs['To Min'].default_value = .78; r2.inputs['To Max'].default_value = 0; r2.interpolation_type = 'SMOOTHSTEP'; L(ve.outputs[0], r2.inputs['Value'])
-    mv = N('ShaderNodeMix'); mv.data_type = 'RGBA'; mv.name = 'veta'; L(r2.outputs[0], mv.inputs[0]); L(mc.outputs[2], mv.inputs[6]); mv.inputs[7].default_value = (1, 1, 1, 1); L(mv.outputs[2], b.inputs['Base Color'])
-    # Facetas internas: cada celda refleja hacia un lado distinto, debajo del pulido
-    vo = N('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 5.2; L(ad.outputs[0], vo.inputs[0])
-    su = N('ShaderNodeVectorMath'); su.operation = 'SUBTRACT'; su.inputs[1].default_value = (.5, .5, .5); L(vo.outputs['Color'], su.inputs[0])
-    es = N('ShaderNodeVectorMath'); es.operation = 'SCALE'; es.inputs[3].default_value = .46; L(su.outputs[0], es.inputs[0])
-    ge = N('ShaderNodeNewGeometry'); sm = N('ShaderNodeVectorMath'); sm.operation = 'ADD'; L(es.outputs[0], sm.inputs[0]); L(ge.outputs['Normal'], sm.inputs[1]); no = N('ShaderNodeVectorMath'); no.operation = 'NORMALIZE'; L(sm.outputs[0], no.inputs[0]); L(no.outputs[0], b.inputs['Normal'])
-    for k, v in (('Roughness', .20), ('Metallic', .18), ('Specular IOR Level', .6), ('Coat Weight', 1), ('Coat Roughness', .025), ('Coat IOR', 1.52), ('Subsurface Weight', .22), ('Subsurface Scale', .06)): b.inputs[k].default_value = v
-    b.inputs['Subsurface Radius'].default_value = (1, .7, .8); return m
-
-def pinta(G, nombre=None, a=None, b=None, k=0):
-    """Cambia el color de la piedra y del metal. También mezcla dos colores."""
-    c = COLORES[nombre] if nombre else {q: mez(COLORES[a][q], COLORES[b][q], k) for q in COLORES[a]}
-    t = G['M']['piedra'].node_tree; t.nodes['tono'].inputs[6].default_value = (*c['hondo'], 1); t.nodes['tono'].inputs[7].default_value = (*c['claro'], 1)
-    G['M']['metal'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*c['metal'], 1)
-
-def hexagono(r, red, n=8, giro=0):
+# ---------- piezas ----------
+def hexagono(r, red, n=12, giro=30, cx=0, cy=0):
     """Hexágono de esquinas redondas."""
-    p = []; ap = r - red / math.cos(math.radians(30))
+    p = []; ap = r - red
     for i in range(6):
-        a = math.radians(60 * i + giro); cx, cy = ap * math.cos(a), ap * math.sin(a)
-        for j in range(n + 1): q = a + math.radians(-30 + 60 * j / n); p.append((cx + red * math.cos(q), cy + red * math.sin(q)))
+        a = math.radians(60 * i + giro); x, y = ap * math.cos(a), ap * math.sin(a)
+        for j in range(n + 1): q = a + math.radians(-30 + 60 * j / n); p.append((cx + x + red * math.cos(q), cy + y + red * math.sin(q)))
     return p
 
-def lente(M, padre, x, y, z, r=.078):
-    e = vacio('lente', padre); e.location = (x, y, z)
-    torno('aro', [(r, 0), (r + .012, 0), (r + .012, .012), (r + .009, .0165), (r + .002, .0165), (r, .014)], M['metal'], 96, padre=e, cerrado=True)
-    torno('pozo', [(r, .012), (r * .90, .0105), (r * .88, .004), (r * .72, .003), (r * .70, -.004), (r * .52, -.005), (r * .50, -.012), (0, -.012)], M['negro'], 96, padre=e)
-    for k, (rr, zz, mm) in enumerate(((.66, -.0035, 'len1'), (.47, -.0105, 'len2'))):
-        q = [(r * rr * math.sin(a), zz + r * rr * .34 * (math.cos(a) - math.cos(1.15)) / (1 - math.cos(1.15)) * .55) for a in [1.15 * i / 14 for i in range(15)]]; q = [(p[0] / math.sin(1.15), p[1]) for p in q]; torno('len', q, M[mm], 72, padre=e)
-    torno('cristal', [(0, .0138), (r + .001, .0138)], M['tapa'], 96, padre=e); return e
+def capas(nombre, niveles, m, padre=None):
+    """Une contornos del mismo número de puntos, uno encima de otro: [(puntos, z), ...]."""
+    v, f = [], []; k = len(niveles[0][0])
+    for pts, z in niveles: v += [(x, y, z) for x, y in pts]
+    for i in range(len(niveles) - 1):
+        for q in range(k): t = (q + 1) % k; f.append((i * k + q, i * k + t, (i + 1) * k + t, (i + 1) * k + q))
+    o = malla(nombre, v, f, m, False, padre); lisos(o, 50); return o
+
+def cortes(nombre, base, cajas, m, padre):
+    """Deja solo las partes de `base` que caen dentro de las cajas: así las líneas de antena siguen la curva del marco."""
+    junto = []
+    for c in cajas:
+        o = base.copy(); o.data = base.data.copy(); bpy.context.collection.objects.link(o); b = o.modifiers.new('b', 'BOOLEAN'); b.operation = 'INTERSECT'; b.solver = 'EXACT'; b.object = c
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); n = bpy.data.objects.new(nombre, me); bpy.context.collection.objects.link(n); n.data.materials.clear(); n.data.materials.append(m); n.parent = padre; lisos(n, 30); junto.append(n)
+    for c in cajas: bpy.data.objects.remove(c)
+    bpy.data.objects.remove(base); return junto
+
+def pastilla(nombre, largo, x, y, lado, M, padre):
+    """Botón lateral, apenas salido, con su ranura oscura alrededor."""
+    g = Matrix.Translation((x, y, 0)) @ Euler((0, math.pi / 2 * lado, 0)).to_matrix().to_4x4()
+    placa(nombre + '_r', [rect_redondo(.0345, largo + .0065, .0172, 8)], .0012, M['negro'], 0, .0002, 1, padre).matrix_local = g @ Matrix.Translation((0, 0, .0001))
+    placa(nombre, [rect_redondo(.0285, largo, .0142, 8)], .0070, M['metal'], 0, .0016, 3, padre).matrix_local = g @ Matrix.Translation((0, 0, .0006))
+
+def lente(M, padre, x, y, z):
+    """Lente con aro pulido, tapa de zafiro y vidrios con recubrimiento. z es la cara de la isla."""
+    e = vacio('lente', padre); e.location = (x, y, z); r = .0590
+    torno('aro', [(r, -.006), (r + .0100, -.006), (r + .0100, .0066), (r + .0092, .0082), (r + .0076, .0092), (r + .0024, .0092), (r + .0006, .0084), (r, .0070)], M['pulido'], 120, padre=e, cerrado=True, angulo=40)
+    torno('borde', [(r, .0062), (.0510, .0060), (.0500, .0052)], M['laca'], 120, padre=e)
+    torno('pozo', [(.0500, .0052), (.0492, .0020), (.0432, .0014), (.0424, -.0030), (.0366, -.0036), (.0358, -.0086), (.0290, -.0092), (.0284, -.0150), (.0170, -.0158), (.0164, -.0210), (0, -.0212)], M['negro'], 120, padre=e, angulo=20)
+    for i, (rr, zz, alto, mm) in enumerate(((.0420, -.0046, .0056, 'len1'), (.0284, -.0148, .0050, 'len2'), (.0160, -.0206, .0036, 'len3'))):
+        torno('len', [(rr * math.sin(a) / math.sin(1.1), zz + alto * (math.cos(a) - math.cos(1.1)) / (1 - math.cos(1.1))) for a in [1.1 * j / 18 for j in range(19)]], M[mm], 96, padre=e)
+    torno('zafiro', [(0, .0072), (r + .0004, .0072)], M['tapa'], 96, padre=e); return e
+
+def vidrio_tapa():
+    m = bpy.data.materials.new('tapa'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); o = t.nodes.new('ShaderNodeOutputMaterial'); mx = t.nodes.new('ShaderNodeMixShader'); tr_ = t.nodes.new('ShaderNodeBsdfTransparent'); gl = t.nodes.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = .015; fr = t.nodes.new('ShaderNodeFresnel'); fr.inputs[0].default_value = 1.19
+    t.links.new(fr.outputs[0], mx.inputs[0]); t.links.new(tr_.outputs[0], mx.inputs[1]); t.links.new(gl.outputs[0], mx.inputs[2]); t.links.new(mx.outputs[0], o.inputs[0]); return m
+
+def satinado(nombre, rugoso, **k):
+    """Metal con grano finísimo: la luz se estira a lo largo del marco."""
+    m = mat(nombre, Metallic=1, Roughness=rugoso, **k); t = m.node_tree; b = t.nodes['Principled BSDF']; tc = t.nodes.new('ShaderNodeTexCoord'); mp = t.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (6, 6, 900); no = t.nodes.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 1; no.inputs['Detail'].default_value = 2
+    mr = t.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = rugoso - .035; mr.inputs['To Max'].default_value = rugoso + .035; t.links.new(tc.outputs['Object'], mp.inputs[0]); t.links.new(mp.outputs[0], no.inputs[0]); t.links.new(no.outputs[0], mr.inputs['Value']); t.links.new(mr.outputs[0], b.inputs['Roughness']); return m
+
+def pinta(G, nombre=None, a=None, b=None, k=0):
+    """Cambia el color del vidrio y del metal. También mezcla dos colores."""
+    c = COLORES[nombre] if nombre else {q: mez(COLORES[a][q], COLORES[b][q], k) for q in COLORES[a]}; P = lambda n: G['M'][n].node_tree.nodes['Principled BSDF'].inputs['Base Color']
+    P('vidrio').default_value = (*c['vidrio'], 1); P('isla').default_value = (*(q * .94 for q in c['vidrio']), 1); P('metal').default_value = (*c['metal'], 1); P('pulido').default_value = (*mez(c['metal'], (.86, .86, .88), .30), 1); P('antena').default_value = (*(q * .78 for q in c['metal']), 1)
 
 def construir():
     M = {}
-    M['piedra'] = piedra(); M['metal'] = mat('metal', Base_Color=(.55, .47, .66), Metallic=1, Roughness=.24)
-    M['negro'] = mat('negro', Base_Color=(.006, .006, .007), Roughness=.38); M['vidrio'] = mat('vidrio', Base_Color=(.004, .004, .005), Roughness=.03, Coat_Weight=.5, IOR=1.52)
-    M['len1'] = mat('len1', Base_Color=(.003, .003, .006), Roughness=.02, Coat_Weight=1, Coat_Tint=(.55, .35, 1), Specular_Tint=(.50, .42, 1), Specular_IOR_Level=.9); M['len2'] = mat('len2', Base_Color=(.004, .010, .012), Roughness=.02, Coat_Weight=1, Specular_Tint=(.25, .9, .75), Specular_IOR_Level=1.0)
-    M['tapa'] = bpy.data.materials.new('tapa'); M['tapa'].use_nodes = True; t = M['tapa'].node_tree; t.nodes.clear(); o = t.nodes.new('ShaderNodeOutputMaterial'); mx = t.nodes.new('ShaderNodeMixShader'); tr_ = t.nodes.new('ShaderNodeBsdfTransparent'); gl = t.nodes.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = .02; fr = t.nodes.new('ShaderNodeFresnel'); fr.inputs[0].default_value = 1.35
-    t.links.new(fr.outputs[0], mx.inputs[0]); t.links.new(tr_.outputs[0], mx.inputs[1]); t.links.new(gl.outputs[0], mx.inputs[2]); t.links.new(mx.outputs[0], o.inputs[0])
-    M['cobre'] = mat('cobre', Base_Color=(.88, .45, .24), Metallic=1, Roughness=.25); M['acero'] = mat('acero', Base_Color=(.62, .62, .65), Metallic=1, Roughness=.28); M['oro'] = mat('oro', Base_Color=(.92, .66, .30), Metallic=1, Roughness=.28)
-    M['bateria'] = mat('bateria', Base_Color=(.018, .018, .020), Roughness=.46); M['pcb'] = mat('pcb', Base_Color=(.012, .030, .040), Roughness=.42, Coat_Weight=.3); M['grafito'] = mat('grafito', Base_Color=(.040, .040, .043), Metallic=.6, Roughness=.48)
-    M['ferrita'] = mat('ferrita', Base_Color=(.10, .10, .11), Roughness=.5); M['blanco'] = mat('blanco', Base_Color=(.80, .80, .80), Roughness=.5); M['naranja'] = mat('naranja', Base_Color=(.75, .30, .08), Roughness=.45)
+    M['vidrio'] = mat('vidrio', Base_Color=(.5, .4, .7), Metallic=.30, Roughness=.37, Specular_IOR_Level=.5); M['isla'] = mat('isla', Base_Color=(.5, .4, .7), Metallic=.25, Roughness=.28, Specular_IOR_Level=.55, Coat_Weight=.6, Coat_Roughness=.05, Coat_IOR=1.45)
+    M['metal'] = satinado('metal', .27, Base_Color=(.56, .48, .71)); M['pulido'] = mat('pulido', Base_Color=(.7, .66, .8), Metallic=1, Roughness=.10); M['antena'] = mat('antena', Base_Color=(.4, .35, .5), Roughness=.42)
+    M['negro'] = mat('negro', Base_Color=(.006, .006, .007), Roughness=.36); M['laca'] = mat('laca', Base_Color=(.004, .004, .005), Roughness=.05, Coat_Weight=.6); M['frente'] = mat('frente', Base_Color=(.004, .004, .005), Roughness=.03, Coat_Weight=.5, IOR=1.52)
+    M['len1'] = mat('len1', Base_Color=(.003, .003, .006), Roughness=.012, Coat_Weight=1, Coat_Tint=(.50, .34, 1), Specular_Tint=(.46, .40, 1), Specular_IOR_Level=.95); M['len2'] = mat('len2', Base_Color=(.004, .008, .012), Roughness=.012, Coat_Weight=1, Specular_Tint=(.22, .85, .80), Specular_IOR_Level=1.0); M['len3'] = mat('len3', Base_Color=(.010, .004, .008), Roughness=.012, Coat_Weight=1, Specular_Tint=(1, .45, .55), Specular_IOR_Level=1.0)
+    M['tapa'] = vidrio_tapa(); M['cobre'] = mat('cobre', Base_Color=(.88, .45, .24), Metallic=1, Roughness=.25); M['acero'] = mat('acero', Base_Color=(.60, .60, .63), Metallic=1, Roughness=.30); M['oro'] = mat('oro', Base_Color=(.92, .66, .30), Metallic=1, Roughness=.28)
+    M['bateria'] = mat('bateria', Base_Color=(.020, .020, .022), Roughness=.50); M['pcb'] = mat('pcb', Base_Color=(.010, .016, .024), Roughness=.42, Coat_Weight=.3); M['grafito'] = mat('grafito', Base_Color=(.045, .045, .049), Metallic=.6, Roughness=.46)
+    M['ferrita'] = mat('ferrita', Base_Color=(.10, .10, .11), Roughness=.5); M['blanco'] = mat('blanco', Base_Color=(.80, .80, .80), Roughness=.5); M['flex'] = mat('flex', Base_Color=(.52, .26, .06), Roughness=.40, Coat_Weight=.3); M['luzflash'] = mat('luzflash', Base_Color=(.92, .88, .70), Roughness=.22, Coat_Weight=1)
     M['pantalla'] = mat('pantalla', Base_Color=(.002, .002, .002), Roughness=.035, IOR=1.5, Coat_Weight=.2)
-    raiz = vacio('fono'); raiz.rotation_euler = (math.pi / 2, 0, 0); G = {k: vacio(k, raiz) for k in ('camaras', 'espalda', 'bobina', 'interior', 'marco', 'pantalla')}; G['raiz'] = raiz; G['M'] = M
-    cont = lambda d: rect_redondo(W - 2 * d, H - 2 * d, RE - d * .9, 18, exp=EXP)
-    HX, HY = 0, .455; hx = lambda r, red: [(HX + x, HY + y) for x, y in hexagono(r, red, 8, 0)]
+    raiz = vacio('fono'); raiz.rotation_euler = (math.pi / 2, 0, 0); G = {k: vacio(k, raiz) for k in ('espalda', 'camaras', 'bobina', 'interior', 'marco', 'pantalla')}; G['raiz'] = raiz; G['M'] = M
+    cont = lambda d: rect_redondo(W - 2 * d, H - 2 * d, RE - d * .9, 24, exp=EXP); hx = lambda d=0: hexagono(R_ISLA + d, R_ESQ + d, 12, 30, CX, CY); hoyos = [circulo(.0600, 72, x, y) for x, y in LENTES]
 
-    # Marco de metal, botones y puerto
-    m = G['marco']; placa('marco', [cont(0), cont(.020)], T, M['metal'], 0, .024, 7, m)
-    placa('chasis', [cont(.018)], .010, M['grafito'], -.024, .002, 1, m)
-    for y, l in ((.20, .13), (.02, .13)): caja('vol', .012, l, .024, M['metal'], (-W / 2 - .001, y, 0), .005, 3, m)
-    caja('enc', .012, .20, .024, M['metal'], (W / 2 + .001, .12, 0), .005, 3, m)
-    for y in (H / 2 - .20, -H / 2 + .20):
-        for s in (-1, 1): caja('ant', .0225, .0085, T + .0006, M['ferrita'], (s * (W / 2 - .0100), y, 0), .0, 1, m)
-    placa('usb', [rect_redondo(.094, .034, .0165, 10)], .006, M['negro'], 0, .001, 1, m).matrix_local = Matrix.Translation((0, -H / 2 + .0015, 0)) @ Euler((math.pi / 2, 0, 0)).to_matrix().to_4x4()
+    # Marco de aluminio de cantos planos, con botones, líneas de antena, puerto y altavoces
+    m = G['marco']; TM = T - .0056; placa('marco', [cont(0), cont(.024)], TM, M['metal'], 0, .0105, 8, m); placa('chasis', [cont(.020)], .010, M['grafito'], -.022, .002, 1, m)
+    linea = placa('linea', [cont(-.00022), cont(.0230)], TM + .00044, M['antena'], 0, .0105, 8)
+    cortes('antena', linea, [caja('c', .10, .0085, .2, M['antena'], (s * W / 2, y, 0)) for s in (-1, 1) for y in (H / 2 - .205, -H / 2 + .205)] + [caja('c', .0085, .10, .2, M['antena'], (s * .205, y, 0)) for s, y in ((1, H / 2),)] + [caja('c', .0085, .10, .2, M['antena'], (-.252, -H / 2, 0))], M['antena'], m)
+    pastilla('accion', .066, W / 2, .455, 1, M, m); pastilla('mas', .128, W / 2, .290, 1, M, m); pastilla('menos', .128, W / 2, .128, 1, M, m); pastilla('encender', .205, -W / 2, .215, -1, M, m)
+    abajo = lambda o, x, z=0: setattr(o, 'matrix_local', Matrix.Translation((x, -H / 2, z)) @ Euler((math.pi / 2, 0, 0)).to_matrix().to_4x4())
+    abajo(placa('usb', [rect_redondo(.0900, .0320, .0158, 12)], .0006, M['negro'], 0, .0001, 1, m), 0); abajo(placa('usb_aro', [rect_redondo(.0940, .0360, .0178, 12), rect_redondo(.0900, .0320, .0158, 12)], .0008, M['pulido'], 0, .0002, 1, m), 0); abajo(placa('lengua', [rect_redondo(.0640, .0072, .003, 4)], .0010, M['ferrita'], 0, .0002, 1, m), 0)
     for s in (-1, 1):
-        for i in range(5): cilindro('alt', .0085, .006, M['negro'], (s * (.115 + i * .031), -H / 2 + .0012, 0), 20, 0, m, (math.pi / 2, 0, 0))
+        for i in range(5): cilindro('alt', .0082, .0008, M['negro'], (s * (.112 + i * .0268), -H / 2, 0), 28, 0, m, (math.pi / 2, 0, 0))
+        cilindro('tornillo', .0085, .0010, M['pulido'], (s * .074, -H / 2, 0), 28, 0, m, (math.pi / 2, 0, 0)); cilindro('cruz', .0042, .0012, M['negro'], (s * .074, -H / 2, 0), 5, 0, m, (math.pi / 2, 0, 0))
 
-    # Espalda de piedra
-    v = G['espalda']; placa('espalda', [cont(.0035), hx(.236, .060)], .0095, M['piedra'], T / 2 + .0005, .0038, 4, v)
-    # Hexágono de las cámaras
-    c = G['camaras']; z0 = T / 2 + .004
-    placa('bisel', [hx(.262, .066), hx(.244, .058)], .026, M['metal'], z0 + .010, .006, 4, c); placa('tapa', [hx(.2455, .059)], .018, M['vidrio'], z0 + .0115, .003, 2, c)
-    for a in (90, 210, 330): lente(M, c, HX + .124 * math.cos(math.radians(a)), HY + .124 * math.sin(math.radians(a)), z0 + .0195)
-    cilindro('flash', .023, .003, M['blanco'], (HX, HY, z0 + .0205), 40, .001, c); torno('faro', [(.024, 0), (.029, 0), (.029, .003), (.024, .003)], M['metal'], 48, (HX, HY, z0 + .0195), c, True)
-    for a in (30, 150, 270):
-        x, y = HX + .108 * math.cos(math.radians(a)), HY + .108 * math.sin(math.radians(a)); caja('mod', .13, .13, .05, M['negro'], (HX + .124 * math.cos(math.radians(a + 60)), HY + .124 * math.sin(math.radians(a + 60)), z0 - .032), .010, 2, c)
+    # Espalda de vidrio mate; la isla de las cámaras nace del mismo vidrio con una curva suave
+    v = G['espalda']; placa('espalda', [cont(.0088)] + hoyos, .0075, M['vidrio'], Z_VIDRIO - .00375, .0034, 5, v)
+    fil = [(.0110 * (1 - math.sin(q)), .0085 * (1 - math.cos(q))) for q in [math.pi / 2 * i / 9 for i in range(10)]]; capas('filete', [(hx(d), Z_VIDRIO + z - .00004) for d, z in fil], M['isla'], v)
+    placa('isla', [hx(0)] + hoyos, ALZA + .004, M['isla'], Z_VIDRIO + ALZA / 2 - .002, .0050, 7, v)
+    placa('emblema', [hexagono(.0350, .008, 6, 30, 0, -.02), hexagono(.0262, .006, 6, 30, 0, -.02)], .0008, M['pulido'], Z_VIDRIO + .0001, .0002, 1, v)
+    zi = Z_VIDRIO + ALZA; fx, fy = CX + .118 * math.cos(math.radians(30)), CY + .118 * math.sin(math.radians(30)); torno('faro', [(.0165, -.002), (.0200, -.002), (.0200, .0012), (.0192, .0018), (.0172, .0018), (.0165, .0012)], M['pulido'], 64, (fx, fy, zi), v, True); cilindro('flash', .0166, .0010, M['luzflash'], (fx, fy, zi + .0006), 48, 0, v)
+    cilindro('micro', .0045, .0010, M['negro'], (CX + .120 * math.cos(math.radians(150)), CY + .120 * math.sin(math.radians(150)), zi), 32, 0, v)
+
+    # Cámaras: los tres lentes en su propio soporte
+    c = G['camaras']; placa('soporte', [hexagono(R_ISLA - .022, R_ESQ - .022, 8, 30, CX, CY)], .010, M['negro'], T / 2 - .016, .002, 2, c)
+    for x, y in LENTES: lente(M, c, x, y, zi); cilindro('barril', .0585, .036, M['negro'], (x, y, zi - .040), 72, .002, c); caja('modulo', .132, .132, .034, M['grafito'], (x, y, T / 2 - .034), .012, 3, c)
 
     # Carga magnética: aro de imanes y bobina de cobre
-    b = G['bobina']; placa('lamina', [rect_redondo(.60, .74, .05, 6, 0, -.16)], .003, M['grafito'], .024, .001, 1, b)
+    b = G['bobina']; BY = -.17; placa('lamina', [rect_redondo(.600, .700, .06, 8, 0, BY)], .0026, M['grafito'], .0245, .0008, 1, b)
     for i in range(18):
         if i in (13, 14): continue
-        a0, a1 = 20 * i + 1.6, 20 * i + 18.4; p = [(.262 * math.cos(math.radians(a)), -.16 + .262 * math.sin(math.radians(a))) for a in np.linspace(a0, a1, 8)] + [(.222 * math.cos(math.radians(a)), -.16 + .222 * math.sin(math.radians(a))) for a in np.linspace(a1, a0, 8)]
-        placa('iman', [p], .007, M['acero'], .029, .0015, 1, b)
-    esp = [((.070 + .0085 * a / (2 * math.pi)) * math.cos(a), -.16 + (.070 + .0085 * a / (2 * math.pi)) * math.sin(a), .0285) for a in np.linspace(0, 2 * math.pi * 15, 15 * 28)]
+        a0, a1 = 20 * i + 1.4, 20 * i + 18.6; p = [(.258 * math.cos(math.radians(a)), BY + .258 * math.sin(math.radians(a))) for a in np.linspace(a0, a1, 10)] + [(.222 * math.cos(math.radians(a)), BY + .222 * math.sin(math.radians(a))) for a in np.linspace(a1, a0, 10)]
+        placa('iman', [p], .0062, M['acero'], .0288, .0014, 2, b)
+    esp = [((.070 + .0085 * a / (2 * math.pi)) * math.cos(a), BY + (.070 + .0085 * a / (2 * math.pi)) * math.sin(a), .0282) for a in np.linspace(0, 2 * math.pi * 15, 15 * 40)]
     t_ = bpy.data.curves.new('bob', 'CURVE'); t_.dimensions = '3D'; t_.bevel_depth = .0037; t_.bevel_resolution = 2; s = t_.splines.new('POLY'); s.points.add(len(esp) - 1); [setattr(q, 'co', (*p, 1)) for q, p in zip(s.points, esp)]; o = bpy.data.objects.new('bob', t_); bpy.context.collection.objects.link(o); o.parent = b; t_.materials.append(M['cobre'])
 
-    # Interior: batería, placa, cámaras, vibración y altavoz
-    n = G['interior']; zf = -.016
-    caja('bat', .385, .80, .036, M['bateria'], (-.135, -.16, zf + .020), .010, 3, n); texto('Cuarzo', 'letras/inter-600.ttf', .060, M['blanco'], (-.135, .06, zf + .0384), (0, 0, 0), .0002, n); texto('5,200 mAh', 'letras/inter-600.ttf', .036, M['ferrita'], (-.135, -.02, zf + .0384), (0, 0, 0), .0002, n)
-    placa('placa', [rect_redondo(.225, .98, .02, 4, .215, .10)], .007, M['pcb'], zf + .010, .001, 1, n); placa('placa2', [rect_redondo(.62, .10, .02, 4, 0, .665)], .007, M['pcb'], zf + .010, .001, 1, n)
+    # Interior: batería, placa con sus blindajes, vibración, altavoz y cintas
+    n = G['interior']; zf = -.016; L = 'letras/inter-600.ttf'
+    placa('bateria', [rect_redondo(.392, .820, .022, 5, -.128, -.120)], .036, M['bateria'], zf + .020, .006, 4, n); texto('Cuarzo', L, .062, M['blanco'], (-.128, .110, zf + .0383), (0, 0, 0), .0002, n); texto('5,200 mAh', L, .034, M['ferrita'], (-.128, .034, zf + .0383), (0, 0, 0), .0002, n); texto('Li-ion  3.87 V', L, .026, M['ferrita'], (-.128, -.440, zf + .0383), (0, 0, 0), .0002, n)
+    for y in (-.520, .284): placa('ceja', [rect_redondo(.18, .020, .006, 4, -.128, y)], .012, M['grafito'], zf + .016, .002, 2, n)
+    placa('placa', [rect_redondo(.232, 1.150, .020, 5, .204, .115)], .007, M['pcb'], zf + .010, .001, 1, n)
     random.seed(9)
-    for x, y, sx, sy in ((.215, .22, .17, .19), (.215, .005, .17, .17), (.215, -.19, .17, .15), (.17, .40, .08, .10), (.27, .40, .07, .10)): caja('blin', sx, sy, .013, M['acero'], (x, y, zf + .020), .004, 2, n)
-    caja('soc', .125, .125, .004, M['vidrio'], (.215, .005, zf + .0285), .002, 1, n); texto('CZ1', 'letras/inter-600.ttf', .036, M['acero'], (.215, .005, zf + .0308), (0, 0, 0), .0002, n)
-    for _ in range(150):
-        x, y = random.uniform(.115, .315), random.uniform(-.37, .57); caja('s', *random.choice(((.010, .006), (.006, .010))), .004, M['naranja'] if random.random() < .5 else M['ferrita'], (x, y, zf + .0155), 0, 1, n)
-    for a in (90, 210, 330): caja('cm', .15, .15, .042, M['negro'], (HX + .124 * math.cos(math.radians(a)) , HY + .124 * math.sin(math.radians(a)), zf + .022), .012, 2, n); torno('cmr', [(.045, 0), (.062, 0), (.062, .006), (.045, .006)], M['oro'], 48, (HX + .124 * math.cos(math.radians(a)), HY + .124 * math.sin(math.radians(a)), zf + .043), n, True)
-    caja('vib', .24, .085, .034, M['acero'], (-.19, -.645, zf + .019), .010, 3, n); caja('alt', .24, .12, .032, M['negro'], (.19, -.645, zf + .018), .012, 3, n)
-    tubo('flex', [(-.02, -.10, zf + .030), (.05, -.08, zf + .040), (.11, -.10, zf + .022)], .010, M['naranja'], n)
+    for x, y, sx, sy in ((.204, .560, .188, .150), (.204, .375, .188, .180), (.204, .150, .188, .220), (.160, -.040, .100, .110), (.262, -.040, .072, .110), (.204, -.190, .188, .140), (.204, -.345, .188, .120)): placa('blindaje', [rect_redondo(sx, sy, .012, 4, x, y)], .013, M['acero'], zf + .020, .0035, 3, n)
+    placa('chip', [rect_redondo(.128, .128, .008, 4, .204, .150)], .003, M['laca'], zf + .0278, .0006, 1, n); texto('CZ1', L, .040, M['acero'], (.204, .150, zf + .0294), (0, 0, 0), .0002, n)
+    for _ in range(170):
+        x, y = random.uniform(.100, .308), random.uniform(-.440, .670); caja('s', *random.choice(((.010, .006), (.006, .010), (.007, .004))), .004, random.choice((M['oro'], M['ferrita'], M['ferrita'])), (x, y, zf + .0150), 0, 1, n)
+    for x, y in ((.308, .660), (.100, .660), (.308, .262), (.308, -.435), (.100, -.435), (.100, .262)): cilindro('perno', .0095, .010, M['oro'], (x, y, zf + .019), 24, .001, n)
+    placa('motor', [rect_redondo(.250, .088, .014, 5, -.186, -.640)], .034, M['acero'], zf + .019, .004, 3, n); placa('bocina', [rect_redondo(.220, .110, .018, 5, .212, -.628)], .032, M['negro'], zf + .018, .005, 3, n); placa('puerto', [rect_redondo(.110, .085, .008, 4, .010, -.655)], .028, M['acero'], zf + .016, .003, 2, n)
+    for pts, r in (([(.066, -.060, zf + .026), (.092, -.050, zf + .036), (.120, -.056, zf + .026)], .008), ([(-.030, -.600, zf + .020), (.010, -.570, zf + .032), (.070, -.520, zf + .026), (.150, -.440, zf + .020)], .007)): tubo('cinta', pts, r, M['flex'], n)
 
     # Pantalla
-    p = G['pantalla']; placa('cristal', [cont(.0035)], .0095, M['vidrio'], -T / 2 - .0005, .0038, 4, p)
-    q = placa('oled', [rect_redondo(W - .046, H - .046, RE - .020, 18, exp=EXP)], .0006, M['pantalla'], -T / 2 - .0055, .0001, 1, p); uv = q.data.uv_layers.new(name='uv')
-    for lz in q.data.loops: co = q.data.vertices[lz.vertex_index].co; uv.data[lz.index].uv = (.5 - co.x / (W - .046), .5 + co.y / (H - .046))
-    cilindro('selfie', .0175, .0008, M['negro'], (0, H / 2 - .068, -T / 2 - .0060), 40, 0, p); G['oled'] = q
-    placa('panel', [cont(.030)], .004, M['acero'], -T / 2 + .010, .001, 1, p)
-    if os.path.exists('fondo.png'):
-        t = M['pantalla'].node_tree; im = t.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(os.path.abspath('fondo.png')); t.links.new(im.outputs[0], t.nodes['Principled BSDF'].inputs['Emission Color']); t.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0
+    p = G['pantalla']; placa('cristal', [cont(.0088)], .0075, M['frente'], -Z_VIDRIO + .00375, .0034, 5, p); DW, DH = W - .0450, H - .0450
+    q = placa('oled', [rect_redondo(DW, DH, RE - .0200, 24, exp=EXP)], .0004, M['pantalla'], -Z_VIDRIO - .0001, .0001, 1, p); G['oled'] = q; G['dw'], G['dh'] = DW, DH
+    cilindro('selfie', .0170, .0006, M['negro'], (0, H / 2 - .066, -Z_VIDRIO - .0004), 48, 0, p); placa('panel', [cont(.030)], .004, M['acero'], -T / 2 + .010, .001, 1, p)
     pinta(G, 'amatista'); return G
 
 def abrir(G, e):
-    for k, z in (('camaras', .86), ('espalda', .56), ('bobina', .27), ('interior', 0), ('marco', -.22), ('pantalla', -.54)): G[k].location.z = z * e
+    for k, z in (('camaras', 1.06), ('espalda', .80), ('bobina', .36), ('interior', 0), ('marco', -.24), ('pantalla', -.58)): G[k].location.z = z * e
 
-def estudio(): return {'mundo': mundo(bpy.context.scene)}
+def estudio():
+    """El entorno y dos ventanas cercanas que giran con la cámara: dan el degradado suave del vidrio mate."""
+    E = {'mundo': mundo(bpy.context.scene), 'rig': vacio('rig')}
+    for n, w, h, f, de, a in (('clave', 1.1, 1.2, 9.5, (1.15, -1.20, 1.30), (0, -.10, .35)), ('relleno', .8, 2.4, 2.4, (1.9, 1.9, .3), (0, .1, 0))):
+        o = panel(n, w, h, f, (1, .99, .985), .5, .5, True); mira(o, de, a, frente='Z'); o.parent = E['rig']; E[n] = o; o['f'] = f
+    return E
 
-N = 120; ANCHO, ALTO, MUESTRAS = 1600, 1000, 40
+def gira(E, az):
+    E['mundo'].inputs['Rotation'].default_value = (0, 0, -math.radians(az)); E['rig'].rotation_euler.z = math.radians(az)
+
+N = 480; ANCHO, ALTO, MUESTRAS = 1600, 1000, 48
 def cuadro(G, E, C, i, n=N):
-    t = i / (n - 1); ab = tr(t, .24, .43) * (1 - tr(t, .57, .74)); on = 0
-    az, el, di, gz = ruta(t, [(0, (-126, 5, 3.45, 0)), (.21, (-70, 9, 3.45, 0)), (.43, (-47, 15, 4.35, 0)), (.57, (-37, 13, 4.35, 0)), (.78, (0, 1, 3.5, 0)), (.84, (6, 1, 3.5, 0)), (1, (90, 0, 3.45, 0))])
-    c = G['raiz'].matrix_world @ Vector((0, 0, .10 * ab)); C.data.sensor_fit = 'VERTICAL'; C.data.sensor_height = 36; mira(C, desde(az, el, di, c), c); abrir(G, ab)
-    E['mundo'].inputs['Rotation'].default_value = (0, 0, -math.radians(az)); b = G['M']['pantalla'].node_tree.nodes['Principled BSDF']; b.inputs['Emission Strength'].default_value = on
-    k = .42 * tr(t, .62, .76) * (1 - tr(t, .84, .93)); bpy.context.scene.world.node_tree.nodes['extra'].inputs[1].default_value = (k, k, k * 1.02)
+    t = i / (n - 1); ab = tr(t, .185, .43) * (1 - tr(t, .50, .73))
+    az, el, di = ruta(t, [(0, (-128, 6, 3.45)), (.19, (-79, 9, 3.45)), (.41, (-49, 14, 4.65)), (.51, (-39, 13, 4.65)), (.72, (-2, 1.5, 3.5)), (.79, (9, 1, 3.5)), (1, (90, 0, 3.45))])
+    c = G['raiz'].matrix_world @ Vector((0, 0, .21 * ab)); C.data.sensor_fit = 'VERTICAL'; C.data.sensor_height = 36; mira(C, desde(az, el, di, c), c); abrir(G, ab)
+    gira(E, az)
+    k = .30 * tr(t, .58, .71) * (1 - tr(t, .82, .93)); bpy.context.scene.world.node_tree.nodes['extra'].inputs[1].default_value = (k, k, k * 1.02)
     bpy.context.scene.render.film_transparent = True

@@ -1,7 +1,8 @@
 name: Render de las páginas Max
 
-# Saca los cuadros de las películas en los servidores de GitHub, repartidos entre varias máquinas.
+# Saca las películas en los servidores de GitHub, repartidas entre 20 máquinas.
 # Corre al cambiar herramientas/render/pedido.json, o a mano desde la pestaña Actions.
+# Si en pedido.json "usar" tiene el número de una corrida anterior, no vuelve a sacar los cuadros: solo arma los videos de nuevo.
 on:
   workflow_dispatch:
   push:
@@ -10,20 +11,49 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: render
   cancel-in-progress: true
 
 jobs:
-  cuadros:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    outputs:
+      usar: ${{ steps.lee.outputs.usar }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: lee
+        run: echo "usar=$(jq -r '.usar // ""' herramientas/render/pedido.json)" >> "$GITHUB_OUTPUT"
+
+  cuadros:
+    needs: plan
+    if: needs.plan.outputs.usar == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        modelo: [volcan, cuarzo]
-        parte: [0, 1, 2, 3, 4, 5, 6, 7]
+        include:
+          - { modelo: volcan, parte: 0, de: 11 }
+          - { modelo: volcan, parte: 1, de: 11 }
+          - { modelo: volcan, parte: 2, de: 11 }
+          - { modelo: volcan, parte: 3, de: 11 }
+          - { modelo: volcan, parte: 4, de: 11 }
+          - { modelo: volcan, parte: 5, de: 11 }
+          - { modelo: volcan, parte: 6, de: 11 }
+          - { modelo: volcan, parte: 7, de: 11 }
+          - { modelo: volcan, parte: 8, de: 11 }
+          - { modelo: volcan, parte: 9, de: 11 }
+          - { modelo: volcan, parte: 10, de: 11 }
+          - { modelo: cuarzo, parte: 0, de: 7 }
+          - { modelo: cuarzo, parte: 1, de: 7 }
+          - { modelo: cuarzo, parte: 2, de: 7 }
+          - { modelo: cuarzo, parte: 3, de: 7 }
+          - { modelo: cuarzo, parte: 4, de: 7 }
+          - { modelo: cuarzo, parte: 5, de: 7 }
+          - { modelo: cuarzo, parte: 6, de: 7 }
     defaults:
       run:
         working-directory: herramientas/render
@@ -34,23 +64,24 @@ jobs:
           python-version: "3.13"
       - run: sudo apt-get update -q && sudo apt-get install -yq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libice6 libxkbcommon0
       - run: pip install -q -r requisitos.txt
-      - run: python texturas.py && python pelicula.py ${{ matrix.modelo }} /tmp/salida ${{ matrix.parte }} 8
+      - run: python texturas.py && python pelicula.py ${{ matrix.modelo }} /tmp/salida ${{ matrix.parte }} ${{ matrix.de }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.modelo }}-cuadros-${{ matrix.parte }}
           path: /tmp/salida
-          retention-days: 1
+          retention-days: 7
+          compression-level: 0
 
   fijas:
+    needs: plan
+    if: needs.plan.outputs.usar == ''
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { modelo: volcan, parte: a, fotos: "facetas,cobre,nombre" }
-          - { modelo: volcan, parte: b, fotos: "espalda,compra" }
-          - { modelo: cuarzo, parte: a, fotos: "piedra,piedra-c" }
+          - { modelo: cuarzo, parte: a, fotos: "portada,portada-c" }
           - { modelo: cuarzo, parte: b, fotos: "camaras,canto,puerto,bobina,amatista,rosa,ahumado,citrino" }
     defaults:
       run:
@@ -62,40 +93,47 @@ jobs:
           python-version: "3.13"
       - run: sudo apt-get update -q && sudo apt-get install -yq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libice6 libxkbcommon0
       - run: pip install -q -r requisitos.txt
-      - run: python texturas.py && python fijas.py ${{ matrix.modelo }} /tmp/salida 1 64 ${{ matrix.fotos }}
+      - run: python texturas.py && python fijas.py ${{ matrix.modelo }} /tmp/salida 1 72 ${{ matrix.fotos }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.modelo }}-fijas-${{ matrix.parte }}
           path: /tmp/salida
-          retention-days: 1
+          retention-days: 7
+          compression-level: 0
 
   guardar:
-    needs: [cuadros, fijas]
+    needs: [plan, cuadros, fijas]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.plan.outputs.usar != '' || (needs.cuadros.result == 'success' && needs.fijas.result == 'success')) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - { modelo: cuarzo, tono: claro }
+          - { modelo: volcan, tono: oscuro }
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pip install -q numpy pillow opencv-python-headless
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg && pip install -q numpy pillow opencv-python-headless
       - uses: actions/download-artifact@v4
         with:
-          pattern: volcan-*
-          path: /tmp/volcan
+          pattern: ${{ matrix.modelo }}-*
+          path: /tmp/${{ matrix.modelo }}
           merge-multiple: true
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: cuarzo-*
-          path: /tmp/cuarzo
-          merge-multiple: true
-      - run: |
-          python herramientas/render/convierte.py oscuro /tmp/volcan public/max/volcan
-          python herramientas/render/convierte.py claro /tmp/cuarzo public/max/cuarzo
+          run-id: ${{ needs.plan.outputs.usar || github.run_id }}
+          github-token: ${{ github.token }}
+      - run: python herramientas/render/convierte.py ${{ matrix.tono }} /tmp/${{ matrix.modelo }} public/max/${{ matrix.modelo }}
       - name: Guardar en el repositorio
         run: |
           git config user.name "$(git log -1 --format=%an)"
           git config user.email "$(git log -1 --format=%ae)"
           git add public/max
-          git commit -m "Cuadros y fotos de las páginas Max" || exit 0
+          git commit -m "Película de ${{ matrix.modelo }}" || exit 0
           git pull --rebase
           git push

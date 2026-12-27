@@ -24,19 +24,29 @@ if cual == 'volcan':
     foto('facetas', 1640, 1120, facetas); foto('cobre', 880, 1120, cobre); foto('espalda', 1640, 1120, espalda); foto('nombre', 880, 1120, nombre); foto('compra', 1400, 1000, compra)
 else:
     from cuarzo import *
-    G = construir(); E = estudio(); w = lambda x, y, z=0: G['raiz'].matrix_world @ Vector((x, y, z)); bpy.context.view_layer.update()
+    G = construir(); E = estudio(); w = lambda x, y, z=0: G['raiz'].matrix_world @ Vector((x, y, z)); bpy.context.view_layer.update(); IX, IY = CX, CY
     def base(az, ab=0, claro=0, color='amatista'):
-        abrir(G, ab); pinta(G, color); E['mundo'].inputs['Rotation'].default_value = (0, 0, -math.radians(az)); bpy.context.scene.world.node_tree.nodes['extra'].inputs[1].default_value = (claro,) * 3
-    def piedra_(): base(-70); pose(-70, 12, 1.06, w(.022, .05, .04), 70, 3.2, 1.04, 86)
-    def piedra_c(): base(-66); pose(-66, 14, 2.0, w(.0, .12, .04), 70, 3.2, 1.95)
-    def camaras(): base(-52); pose(-54, 14, 1.18, w(.0, .435, .06), 70, 3.6, 1.12)
-    def canto(): base(-36, claro=.10); pose(-36, 12, .92, w(.30, .16, .0), 70, 3.6, .86, 12)
-    def puerto(): base(-62, claro=.18); pose(-62, -26, 1.02, w(.02, -.72, .0), 70, 4.5, .98)
+        abrir(G, ab); pinta(G, color); gira(E, az); bpy.context.scene.world.node_tree.nodes['extra'].inputs[1].default_value = (claro,) * 3
+    def noche(az):
+        """Estudio a oscuras para la portada: solo dos luces rasantes que dibujan la isla, los aros y el canto."""
+        base(az); bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value = .035; fuerza(E['clave'], 0); fuerza(E['relleno'], 0); bpy.context.scene.world.cycles_visibility.camera = False; bpy.data.objects['emblema'].hide_render = True
+        for n, a, h, f, col, de, ha in (('n1', 1.5, .34, 36, (1, .97, .99), (.55, -1.15, 1.35), (.0, .0, .42)), ('n2', .16, 2.6, 16, (.86, .80, 1), (.30, 1.35, .35), (0, .1, .35)), ('n3', 1.6, .9, 4.6, (.80, .70, 1), (1.7, .2, -1.3), (0, 0, .2)), ('n4', 2.0, .22, 14, (1, .96, 1), (-1.5, .1, 1.32), (0, 0, .75)), ('n5', .20, 2.0, 12, (.95, .90, 1), (-1.41, -.75, .5), (0, 0, .4))):
+            o = panel(n, a, h, f, col, .5, .5, True); mira(o, de, ha, frente='Z'); o.parent = E['rig']; luces_n.append(o)
+    luces_n = []
+    def portada(): noche(-104); pose(-104, 20, 1.30, w(-.075, .37, .04), 70, 3.2, 1.24, 90)
+    def portada_c(): noche(-104); pose(-104, 16, 1.76, w(-.13, .35, .04), 70, 3.2, 1.70)
+    def dia():
+        bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value = 1; bpy.data.objects['emblema'].hide_render = False
+        for o in luces_n: o.hide_render = True
+        for k in ('clave', 'relleno'): fuerza(E[k], E[k]['f'])
+    def camaras(): base(-58); pose(-58, 16, 1.10, w(IX + .10, IY - .02, .05), 70, 3.6, 1.06)
+    def canto(): base(-34, claro=.06); pose(-34, 10, 1.05, w(.32, .27, .0), 70, 3.6, 1.0, 8)
+    def puerto(): base(-62, claro=.10); pose(-62, -24, 1.10, w(.02, -.70, .0), 70, 4.5, 1.06)
     def bobina():
         base(-58, 1.0)
         for k in ('camaras', 'espalda'):
             for o in G[k].children_recursive: o.hide_render = True
-        pose(-58, 20, 1.55, w(.02, -.10, .26), 70, 5)
-    foto('piedra', 2400, 1500, piedra_); foto('piedra-c', 1000, 2000, piedra_c); foto('camaras', 1640, 1120, camaras, True); foto('canto', 880, 1120, canto, True); foto('puerto', 1640, 1120, puerto, True); foto('bobina', 880, 1120, bobina, True)
+        pose(-58, 20, 1.62, w(.03, -.08, .30), 70, 5)
+    foto('portada', 2400, 1500, portada); foto('portada-c', 1000, 2000, portada_c); dia(); foto('camaras', 1640, 1120, camaras, True); foto('canto', 880, 1120, canto, True); foto('puerto', 1640, 1120, puerto, True); foto('bobina', 880, 1120, bobina, True)
     for o in bpy.data.objects: o.hide_render = False
-    for n in COLORES: foto(n, 1000, 1250, lambda n=n: (base(-64, color=n), pose(-64, 7, 3.25, (0, 0, 0))), True)
+    for n in COLORES: foto(n, 1000, 1250, lambda n=n: (base(-116, color=n), pose(-116, 7, 3.25, (0, 0, 0))), True)

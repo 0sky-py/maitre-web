@@ -1,4 +1,5 @@
 {
-  "nota": "Cambia algo aquí y súbelo a main para volver a sacar las películas en GitHub.",
-  "vuelta": 1
+  "nota": "Cambia algo aquí y súbelo a main para volver a sacar las películas en GitHub. Con el número de una corrida en \"usar\", solo se arman los videos de nuevo.",
+  "usar": "",
+  "vuelta": 2
 }

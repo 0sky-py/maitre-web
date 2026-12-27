@@ -236,7 +236,7 @@ def abrir(G, e, fuera=0):
     G['cubierta'].location.z = 1.78 * e + 3.6 * fuera; G['aspas'].location.z = 1.02 * e + 3.4 * fuera; G['disipador'].location.z = .14 * e + 3.0 * fuera
     G['pcb'].location.z = -.72 * e; G['trasera'].location.z = -1.32 * e
 
-N = 120
+N = 480
 ANCHO, ALTO, MUESTRAS = 1600, 1000, 40
 def cuadro(G, E, C, i, n=N):
     t = i / (n - 1)

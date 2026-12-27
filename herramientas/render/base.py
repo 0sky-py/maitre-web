@@ -139,8 +139,9 @@ def texto(t, ttf, tam, m, loc=(0, 0, 0), rot=(0, 0, 0), grosor=.002, padre=None,
     return o
 
 # ---------- estudio ----------
-def panel(nombre, w, h, fuerza, color=(1, 1, 1), borde=.35, borde_y=None):
-    """Panel de luz con orillas suaves: en los reflejos se ve como una ventana difusa, no como un rectángulo."""
+def panel(nombre, w, h, fuerza, color=(1, 1, 1), borde=.35, borde_y=None, aire=False):
+    """Panel de luz con orillas suaves: en los reflejos se ve como una ventana difusa, no como un rectángulo.
+    Con `aire`, solo suma luz: no tapa lo que tiene detrás."""
     m = bpy.data.materials.new(nombre); m.use_nodes = True; t = m.node_tree; t.nodes.clear()
     out = t.nodes.new('ShaderNodeOutputMaterial'); em = t.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (*color, 1)
     uv = t.nodes.new('ShaderNodeTexCoord'); sep = t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(uv.outputs['Generated'], sep.inputs[0])
@@ -154,7 +155,9 @@ def panel(nombre, w, h, fuerza, color=(1, 1, 1), borde=.35, borde_y=None):
     g = t.nodes.new('ShaderNodeMath'); g.name = 'fuerza'; g.operation = 'MULTIPLY'; g.inputs[1].default_value = fuerza; t.links.new(fac, g.inputs[0]); t.links.new(g.outputs[0], em.inputs[1])
     # Solo alumbra por delante.
     geo = t.nodes.new('ShaderNodeNewGeometry'); mix = t.nodes.new('ShaderNodeMixShader'); nada = t.nodes.new('ShaderNodeBsdfTransparent')
-    t.links.new(geo.outputs['Backfacing'], mix.inputs[0]); t.links.new(em.outputs[0], mix.inputs[1]); t.links.new(nada.outputs[0], mix.inputs[2]); t.links.new(mix.outputs[0], out.inputs[0])
+    t.links.new(geo.outputs['Backfacing'], mix.inputs[0]); frente = em
+    if aire: frente = t.nodes.new('ShaderNodeAddShader'); t.links.new(em.outputs[0], frente.inputs[0]); t.links.new(nada.outputs[0], frente.inputs[1])
+    t.links.new(frente.outputs[0], mix.inputs[1]); t.links.new(nada.outputs[0], mix.inputs[2]); t.links.new(mix.outputs[0], out.inputs[0])
     o = malla(nombre, [(-w / 2, -h / 2, 0), (w / 2, -h / 2, 0), (w / 2, h / 2, 0), (-w / 2, h / 2, 0)], [(0, 1, 2, 3)], m)
     o.visible_camera = False; o.visible_shadow = False
     return o
