@@ -2,6 +2,7 @@ import { Fragment, useState } from "react"
 import { Check, ChevronDown, Minus } from "lucide-react"
 
 import { verFoto } from "@/armar/fotos"
+import { Tarjeta, type Acabado } from "@/componentes/pago"
 import { Button } from "@/components/ui/button"
 import { comparacion, extras, planes, quetzales, type Plan } from "@/data"
 import { waHref } from "@/lib/whatsapp"
@@ -143,9 +144,30 @@ function TarjetaMax({ p, anual }: { p: Plan; anual: boolean }) {
               </li>
             ))}
           </ul>
+          <Asoma acabado="brasa" className="mt-8 max-w-sm lg:absolute lg:right-10 lg:bottom-10 lg:mt-0 lg:w-[290px]" />
         </div>
       </article>
     </div>
+  )
+}
+
+/** Una tarjeta se asoma al pie del plan: ahí se puede cobrar con tarjeta. Lleva a la muestra. */
+function Asoma({ acabado, className }: { acabado: Acabado; className?: string }) {
+  return (
+    <a
+      href="#pagos"
+      data-pago=""
+      className={cn(
+        "group/pago relative block overflow-hidden rounded-[22px] bg-black/5 px-5 pt-4.5 text-[15px] leading-snug outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-white/10 dark:backdrop-blur-xl",
+        className
+      )}
+    >
+      <span className="block font-semibold">Pagos con tarjeta</span>
+      <span className="block text-foreground/75">Con cotización aparte</span>
+      <span className="mx-auto mt-4 block h-[92px] w-[88%]">
+        <Tarjeta acabado={acabado} className="transition-transform duration-500 ease-out group-hover/pago:-translate-y-3" />
+      </span>
+    </a>
   )
 }
 
@@ -183,6 +205,11 @@ function Columna({ p, anual, primera }: { p: Plan; anual: boolean; primera: bool
           </Fragment>
         ))}
       </ul>
+      {p.tarjeta && (
+        <div className="mt-auto pt-8">
+          <Asoma acabado={p.tarjeta} />
+        </div>
+      )}
     </article>
   )
 }

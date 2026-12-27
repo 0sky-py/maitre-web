@@ -9,7 +9,7 @@ import { waHref } from "@/lib/whatsapp"
 
 // Textos legales. Revísalos con un abogado antes de vender en serio; aquí se describe
 // lo que la página hace de verdad con los datos. Si cambia algo del sitio, cámbialo también aquí.
-const ACTUALIZADO = "24 de diciembre de 2026"
+const ACTUALIZADO = "27 de diciembre de 2026"
 
 type Seccion = { h: string; p: string[] }
 
@@ -27,6 +27,7 @@ const PRIVACIDAD: Seccion[] = [
     h: "Los clientes de tu negocio",
     p: [
       `Los pedidos y las reservas van directo del celular del cliente a tu WhatsApp. ${MARCA} no recibe ni guarda esos nombres, direcciones ni pedidos.`,
+      "Si tu página acepta tarjetas, los datos de la tarjeta van directo a la pasarela: no pasan por nosotros.",
       "Lo que un cliente deja en su bolsa o en sus favoritos se guarda solo en su propio dispositivo.",
     ],
   },
@@ -81,6 +82,7 @@ const TERMINOS: Seccion[] = [
     h: "Tus ventas",
     p: [
       `La venta es entre tu negocio y tu cliente. ${MARCA} no cobra, no entrega ni responde por los productos, y no recibe comisión.`,
+      `Si tu página acepta tarjetas, el cobro lo procesa la pasarela que contrataste a tu nombre, con sus propias condiciones y comisiones. ${MARCA} no recibe ese dinero ni guarda datos de tarjetas.`,
     ],
   },
   { h: "Tu dominio", p: ["El dominio incluido en tu plan se registra a tu nombre y es tuyo."] },

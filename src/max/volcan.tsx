@@ -67,14 +67,14 @@ function Pagina() {
         <Cine
           id="diseno"
           className="-mt-[52px]"
+          antes="450%"
           nombre="volcan"
-          total={120}
           largo={7.4}
           fondo="#000000"
           tomas={tomas}
           pelicula={[
-            [0, 0],
-            [0.15, 0.08],
+            [0, 0.045],
+            [0.15, 0.105],
             [0.3, 0.25],
             [0.42, 0.38],
             [0.7, 0.71],
@@ -169,7 +169,9 @@ function Pagina() {
             </h2>
             <p className="mt-4 text-[21px] font-medium tabular-nums">Q14,990</p>
             <p className="mt-1 mb-7 text-[17px] text-suave">o Q1,249.17 al mes en 12 cuotas</p>
-            <BotonComprar>Comprar</BotonComprar>
+            <BotonComprar articulo="Volcán X" detalle="24 GB GDDR7" precio={14990} acabado="brasa" tono="oscuro">
+              Comprar
+            </BotonComprar>
           </div>
         </section>
         <Llamado nombre="Volcán X" otra={{ nombre: "Cuarzo", href: "cuarzo.html" }} />

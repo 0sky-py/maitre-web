@@ -1,5 +1,6 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from "react"
 
+import { VentanaPago, type Acabado } from "@/componentes/pago"
 import { Repisa } from "@/componentes/repisa"
 import { Button } from "@/components/ui/button"
 import { MARCA } from "@/lib/marca"
@@ -106,17 +107,27 @@ export function Ficha({ titulo, datos, nota }: { titulo: string; datos: [string,
   )
 }
 
-/** Botón de compra de los ejemplos: explica qué pasaría en una página de verdad. */
-export function BotonComprar({ children }: { children: ReactNode }) {
-  const [tocado, setTocado] = useState(false)
+/** Botón de compra de los ejemplos: abre un pago con tarjeta de muestra. */
+export function BotonComprar({ children, ...pago }: { children: ReactNode; articulo: string; detalle: string; precio: number; acabado?: Acabado; tono?: "claro" | "oscuro" }) {
+  const [abierta, setAbierta] = useState(false)
   return (
     <div>
-      <Button size="lg" onClick={() => setTocado(true)}>
+      <Button size="lg" onClick={() => setAbierta(true)}>
         {children}
       </Button>
-      <p role="status" className={cn("mt-4 max-w-sm text-[15px] leading-snug text-suave", !tocado && "sr-only")}>
-        {tocado ? "En tu página, este botón abre WhatsApp con el pedido ya escrito, o lo agrega a la bolsa de tu tienda." : ""}
-      </p>
+      <p className="mt-4 max-w-sm text-[14px] leading-snug text-pretty text-suave">Es una muestra: puedes probar el pago, no se cobra nada.</p>
+      <VentanaPago
+        {...pago}
+        abierta={abierta}
+        cerrar={() => setAbierta(false)}
+        final={
+          <Button asChild className="mt-1 h-11 px-6">
+            <a href={waHref(`Hola, me interesa una página como la de ${pago.articulo}, con pagos con tarjeta. Mi producto es: `) ?? "../#contacto"} target="_blank" rel="noopener">
+              Quiero una así
+            </a>
+          </Button>
+        }
+      />
     </div>
   )
 }

@@ -18,16 +18,23 @@ export function Laptop({ children, className }: { children: ReactNode; className
 }
 
 export function Telefono({ children, className, techo }: { children: ReactNode; className?: string; techo: { fondo: string; tinta: string } }) {
+  const boton = "absolute w-[1cqw] bg-[linear-gradient(to_bottom,#3c3c40,#8d8d93_8%,#5e5e63_50%,#8d8d93_92%,#3c3c40)]"
   return (
     <div className={cn("@container", className)}>
-      <div className="relative rounded-[16.4cqw] bg-[#060607] p-[3cqw] shadow-[inset_0_0_0_0.6cqw_#77777d,inset_0_0_0_1.2cqw_#1a1a1c]">
-        <span className="absolute top-[38cqw] -left-[0.7cqw] h-[13cqw] w-[0.9cqw] rounded-l-full bg-[#4d4d52]" />
-        <span className="absolute top-[54cqw] -left-[0.7cqw] h-[13cqw] w-[0.9cqw] rounded-l-full bg-[#4d4d52]" />
-        <span className="absolute top-[46cqw] -right-[0.7cqw] h-[20cqw] w-[0.9cqw] rounded-r-full bg-[#4d4d52]" />
-        <div className="relative aspect-[390/844] overflow-hidden rounded-[13.5cqw]" style={{ background: techo.fondo }}>
-          <BarraEstado tinta={techo.tinta} />
-          <div className="absolute inset-x-0 top-[6.4%] bottom-0 overflow-hidden">{children}</div>
-          <span className="absolute top-[2.8cqw] left-1/2 h-[8.4cqw] w-[28cqw] -translate-x-1/2 rounded-full bg-black" />
+      {/* Marco de titanio, bisel negro y pantalla. */}
+      <div className="relative rounded-[16.6cqw] bg-[linear-gradient(100deg,#55555a_0%,#d9d9de_2.2%,#8f8f95_5%,#6d6d72_12%,#94949a_50%,#6d6d72_88%,#8f8f95_95%,#e2e2e6_97.8%,#55555a_100%)] p-[0.95cqw] shadow-[inset_0_0_0.5cqw_rgba(0,0,0,0.55)]">
+        <span className={cn(boton, "top-[27cqw] -left-[0.75cqw] h-[7cqw] rounded-l-[0.6cqw]")} />
+        <span className={cn(boton, "top-[40cqw] -left-[0.75cqw] h-[13cqw] rounded-l-[0.6cqw]")} />
+        <span className={cn(boton, "top-[56cqw] -left-[0.75cqw] h-[13cqw] rounded-l-[0.6cqw]")} />
+        <span className={cn(boton, "top-[45cqw] -right-[0.75cqw] h-[21cqw] rounded-r-[0.6cqw]")} />
+        <div className="rounded-[15.7cqw] bg-[#040405] p-[2cqw] shadow-[inset_0_0_0_0.25cqw_#2b2b2e]">
+          <div className="relative aspect-[390/844] overflow-hidden rounded-[13.8cqw]" style={{ background: techo.fondo }}>
+            <BarraEstado tinta={techo.tinta} />
+            <div className="absolute inset-x-0 top-[6.4%] bottom-0 overflow-hidden">{children}</div>
+            <span className="absolute top-[2.8cqw] left-1/2 h-[8.4cqw] w-[28cqw] -translate-x-1/2 rounded-full bg-black after:absolute after:top-1/2 after:right-[2.2cqw] after:size-[4cqw] after:-translate-y-1/2 after:rounded-full after:bg-[radial-gradient(circle_at_38%_35%,#2c3566_0%,#0d0f1c_45%,#050507_75%)]" />
+            <span className="pointer-events-none absolute bottom-[1.9cqw] left-1/2 h-[1.25cqw] w-[34cqw] -translate-x-1/2 rounded-full bg-neutral-500/80" />
+            <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(118deg,rgba(255,255,255,0.09)_0%,rgba(255,255,255,0.03)_20%,transparent_31%)]" />
+          </div>
         </div>
       </div>
     </div>

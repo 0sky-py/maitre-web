@@ -43,18 +43,30 @@ npm run build    # genera la versión final en la carpeta dist
 
 ## Páginas Max
 
-Una película en cuadros sueltos que avanza al bajar la página, como las de los lanzamientos de Apple. Están en `demos/volcan.html` y `demos/cuarzo.html`.
+Una película que avanza con el dedo al bajar la página, como las de los lanzamientos de Apple. Están en `demos/volcan.html` y `demos/cuarzo.html`.
 
 **Hacer una nueva a partir de un video:**
 
-1. Graba el producto girando despacio, con fondo negro o blanco parejo (o usa el video oficial, si te dieron permiso).
-2. `sh herramientas/video-a-cuadros.sh producto.mp4 nombre 120`. Deja los cuadros en `public/max/nombre/`.
+1. Graba el producto girando despacio, a 60 cuadros por segundo y con fondo negro o blanco parejo (o usa el video oficial, si te dieron permiso).
+2. `sh herramientas/video-a-pelicula.sh producto.mp4 nombre`. Deja la película en `public/max/nombre/`.
 3. Copia `src/max/volcan.tsx` con otro nombre y cambia `nombre`, los textos (`tomas`) y los datos. Cada toma dice en qué parte del recorrido aparece (`de`) y se va (`a`), de 0 a 1.
 4. Copia `demos/volcan.html`, apunta el `script` a tu archivo y agrégala en `vite.config.ts`.
 
-**Hacerla en 3D:** `herramientas/render/` tiene los modelos de Volcán X y Cuarzo, hechos con Blender desde Python. Al cambiar `pedido.json` y subirlo a `main`, GitHub saca todos los cuadros en 15 a 20 minutos, repartidos entre 20 máquinas, y los guarda en `public/max/`. En repositorios públicos es gratis.
+**Hacerla en 3D:** `herramientas/render/` tiene los modelos de Volcán X y Cuarzo, hechos con Blender desde Python. Al cambiar `pedido.json` y subirlo a `main`, GitHub saca los 960 cuadros en unos 45 minutos, repartidos entre 20 máquinas, y guarda las películas en `public/max/`. Si solo quieres cambiar la calidad del video, pon en `usar` el número de la última corrida: los cuadros se guardan 7 días. En repositorios públicos es gratis.
 
-Qué hace cada pieza de `src/max/`: `motor.ts` mide el avance, `pelicula.ts` carga y dibuja los cuadros, `cine.tsx` los junta con los textos, y `ventana.tsx` mete la foto en las letras. Si la persona pide menos movimiento en su teléfono, la película se muestra como fotos fijas.
+**Por qué se ve fluida:** cada película lleva 480 cuadros en un MP4, y el decodificador del propio teléfono los abre uno por uno (WebCodecs). Los navegadores que no pueden usan 120 fotos sueltas de respaldo (`g/` y `c/`). El avance sigue al dedo con un resorte, así la rueda del ratón tampoco da tirones.
+
+Qué hace cada pieza de `src/max/`: `motor.ts` mide el avance, `video.ts` abre los cuadros del MP4, `pelicula.ts` elige entre el video y las fotos, `cine.tsx` los junta con los textos, y `ventana.tsx` mete la foto en las letras. Si la persona pide menos movimiento en su teléfono, la película se muestra como fotos fijas.
+
+## Pagos con tarjeta
+
+Lo que hay en la página es una **muestra** (`src/componentes/pago.tsx`): la tarjeta se llena sola con datos de prueba y no se cobra, no se guarda ni se envía nada. Aparece en `#pagos`, al pie de los planes Pedidos, Firma y Max, en el pago de las tiendas de ejemplo y en el botón Comprar de las páginas Max.
+
+Para cobrar de verdad en la página de un cliente:
+
+1. El cliente abre la cuenta en la pasarela a su nombre (Recurrente, BAC, NeoNet u otra). El dinero le llega a él.
+2. El cobro se crea desde una función del servidor (Supabase Edge Functions), con la clave secreta de la pasarela guardada ahí. **Nunca pongas esa clave en este repositorio ni en `public/config.js`.**
+3. La persona paga en el formulario de la propia pasarela, así los datos de la tarjeta no pasan por tu página. La pasarela avisa por webhook cuando se aprueba.
 
 ## Fotos
 

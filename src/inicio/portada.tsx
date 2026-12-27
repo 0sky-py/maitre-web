@@ -147,7 +147,7 @@ function Encendido({ children, demora }: { children: ReactNode; demora: number }
   )
 }
 
-// La página baja sola a tirones cortos, como alguien deslizando con el dedo, y al final vuelve arriba.
+// La página baja sola y de corrido, y al final vuelve arriba.
 // El reflejo recibe la misma animación. Se detiene si no está a la vista.
 function useRecorrido(refs: RefObject<HTMLImageElement | null>[], corre: boolean) {
   const anims = useRef<Animation[]>([])
@@ -183,27 +183,24 @@ function useRecorrido(refs: RefObject<HTMLImageElement | null>[], corre: boolean
   useEffect(aplicar, [corre])
 }
 
+/** Baja sin detenerse: frena un poco en cada sección, para que se alcance a ver, y vuelve a tomar velocidad. */
 function recorrer(el: HTMLImageElement): Animation | null {
   const alto = el.offsetHeight
   const marco = el.parentElement!.clientHeight
   const total = alto - marco
   if (total < 40) return null
-  const pasos = Math.ceil(total / (marco * 0.7))
-  const cuadros: { y: number; t: number; easing: string }[] = [{ y: 0, t: 0, easing: "linear" }]
-  let t = 2200
-  for (let i = 1; i <= pasos; i++) {
-    cuadros.push({ y: (total * (i - 1)) / pasos, t, easing: "cubic-bezier(0.2, 0.75, 0.25, 1)" })
-    t += 950
-    cuadros.push({ y: (total * i) / pasos, t, easing: "linear" })
-    t += i === pasos ? 1900 : 1350
-  }
-  cuadros.push({ y: total, t, easing: "cubic-bezier(0.65, 0, 0.35, 1)" })
-  t += 1700
-  cuadros.push({ y: 0, t, easing: "linear" })
-  t += 600
-  cuadros.push({ y: 0, t, easing: "linear" })
-  return el.animate(
-    cuadros.map((c) => ({ transform: `translateY(${(-c.y / alto) * 100}%)`, offset: c.t / t, easing: c.easing })),
-    { duration: t, iterations: Infinity }
-  )
+  const secciones = Math.max(2, Math.round(total / (marco * 0.85)))
+  const [espera, baja, abajo, sube] = [900, secciones * 2300, 700, 2400]
+  const dura = espera + baja + abajo + sube
+  const pone = (y: number, t: number) => ({ transform: `translateY(${((-y * total) / alto) * 100}%)`, offset: t / dura })
+  const suave = (x: number) => x * x * x * (x * (x * 6 - 15) + 10)
+
+  // Se suma la velocidad en muchos puntos: así la curva no tiene quiebres y el navegador la recorre a toda su tasa.
+  const n = secciones * 24
+  const vel = (u: number) => suave(Math.min(1, u / 0.06)) * suave(Math.min(1, (1 - u) / 0.06)) * (1 - 0.72 * Math.cos(2 * Math.PI * secciones * u))
+  const suma = [0]
+  for (let i = 1; i <= n; i++) suma.push(suma[i - 1] + vel((i - 0.5) / n))
+  const cuadros = [pone(0, 0), ...suma.map((s, i) => pone(s / suma[n], espera + (baja * i) / n))]
+  for (let i = 0; i <= 40; i++) cuadros.push(pone(1 - suave(i / 40), espera + baja + abajo + (sube * i) / 40))
+  return el.animate(cuadros, { duration: dura, iterations: Infinity })
 }

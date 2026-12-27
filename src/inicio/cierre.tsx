@@ -135,6 +135,7 @@ export function Pie() {
           <a className={a} href="armar/">Armar mi página</a>
           <a className={a} href="cuenta/">Entrar a mi cuenta</a>
           <a className={a} href="#precios">Precios</a>
+          <a className={a} href="#pagos">Pagos con tarjeta</a>
           <a className={a} href="#preguntas">Preguntas frecuentes</a>
         </nav>
         <nav aria-label="Legal" className="grid content-start">

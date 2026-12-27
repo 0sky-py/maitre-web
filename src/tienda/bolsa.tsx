@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react"
+import { lazy, Suspense, useEffect, useId, useState, type FormEvent, type ReactNode } from "react"
 import { ArrowLeft, Check, Copy, ShoppingBag, Trash2 } from "lucide-react"
 
 import type { Pago } from "@/armar/tipos"
@@ -16,20 +16,27 @@ const PAGO: Record<Pago, [string, string]> = {
   tarjeta: ["Tarjeta", "Te mandamos un enlace de pago por WhatsApp."],
 }
 
-type Paso = "bolsa" | "datos" | "listo"
+/** Solo en los ejemplos: cómo se ve cobrar con tarjeta dentro de la página. Las tiendas de verdad no lo cargan. */
+const HojaPago = lazy(() => import("@/componentes/pago").then((m) => ({ default: m.HojaPago })))
+const PAGO_MUESTRA: [string, string] = ["Tarjeta de crédito o débito", "Paga aquí mismo, de una vez o en cuotas."]
+
+type Paso = "bolsa" | "datos" | "pago" | "listo"
 
 export function Bolsa() {
   const t = useTienda()
   const { sitio, lineas, unidades, total, envio, envioPendiente, faltaEnvio, bolsa, setBolsa, origen } = t
   const [paso, setPaso] = useState<Paso>("bolsa")
   const [mensaje, setMensaje] = useState("")
-  const pagos = sitio.pagos?.length ? sitio.pagos : (["efectivo"] as Pago[])
+  const muestra = origen.tipo === "demo"
+  const acepta = sitio.pagos?.length ? sitio.pagos : (["efectivo"] as Pago[])
+  const pagos = muestra ? [...acepta].sort((a, b) => Number(b === "tarjeta") - Number(a === "tarjeta")) : acepta
   const conEnvio = sitio.domicilio !== false
   const conRecoger = sitio.recoger !== false || !conEnvio
   const [d, setD] = useState({ nombre: "", entrega: conEnvio ? "envio" : "recoger", direccion: "", pago: pagos[0], nota: "" })
   const [mal, setMal] = useState<Record<string, string>>({})
   const paga = total + (d.entrega === "envio" ? envio : 0)
   const porConfirmar = d.entrega === "envio" && envioPendiente
+  const conTarjeta = muestra && d.pago === "tarjeta"
 
   useEffect(() => {
     if (bolsa) setPaso("bolsa")
@@ -57,22 +64,23 @@ export function Bolsa() {
       "",
       `Nombre: ${d.nombre.trim()}`,
       d.entrega === "envio" ? `Entrega: envío a ${d.direccion.trim()}` : "Entrega: paso a recogerlo",
-      `Pago: ${PAGO[d.pago][0].toLowerCase()}`,
+      conTarjeta ? "Pago: con tarjeta, ya aprobado" : `Pago: ${PAGO[d.pago][0].toLowerCase()}`,
       ...(d.nota.trim() ? [`Nota: ${d.nota.trim()}`] : []),
     ].join("\n")
     setMensaje(texto)
+    if (conTarjeta) return setPaso("pago")
     if (sitio.whatsapp && origen.tipo !== "editor") window.open(enlaceWa(sitio.whatsapp, texto), "_blank", "noopener")
     setPaso("listo")
   }
 
-  const titulo = paso === "bolsa" ? "Tu bolsa" : paso === "datos" ? "Entrega y pago" : sitio.whatsapp ? "Tu pedido está listo" : "Así llega el pedido"
+  const titulo = paso === "bolsa" ? "Tu bolsa" : paso === "datos" ? "Entrega y pago" : paso === "pago" ? "Pago con tarjeta" : sitio.whatsapp ? "Tu pedido está listo" : "Así llega el pedido"
 
   return (
     <Sheet open={bolsa} onOpenChange={setBolsa}>
       <SheetContent className="w-full gap-0 border-0 p-0 sm:max-w-[440px] [&>button:last-child]:top-4 [&>button:last-child]:right-3.5 [&>button:last-child]:grid [&>button:last-child]:size-10 [&>button:last-child]:place-items-center">
         <header className="flex h-[72px] shrink-0 items-center gap-1 px-5">
-          {paso === "datos" && (
-            <button type="button" onClick={() => setPaso("bolsa")} aria-label="Volver a la bolsa" className="-ml-3 grid size-11 place-items-center rounded-full hover:bg-placa">
+          {(paso === "datos" || paso === "pago") && (
+            <button type="button" onClick={() => setPaso(paso === "pago" ? "datos" : "bolsa")} aria-label={paso === "pago" ? "Volver a la entrega" : "Volver a la bolsa"} className="-ml-3 grid size-11 place-items-center rounded-full hover:bg-placa">
               <ArrowLeft className="size-5" />
             </button>
           )}
@@ -174,8 +182,8 @@ export function Bolsa() {
                     <label key={v} className="cursor-pointer">
                       <input type="radio" name="pago" value={v} checked={d.pago === v} onChange={() => setD({ ...d, pago: v })} className="peer sr-only" />
                       <span className="block rounded-2xl px-4 py-3 inset-ring inset-ring-linea transition peer-checked:inset-ring-2 peer-checked:inset-ring-texto peer-focus-visible:outline-3 peer-focus-visible:outline-enlace">
-                        <span className="block font-medium">{PAGO[v][0]}</span>
-                        <span className="block text-[14px] text-suave">{PAGO[v][1]}</span>
+                        <span className="block font-medium">{(muestra && v === "tarjeta" ? PAGO_MUESTRA : PAGO[v])[0]}</span>
+                        <span className="block text-[14px] text-suave">{(muestra && v === "tarjeta" ? PAGO_MUESTRA : PAGO[v])[1]}</span>
                       </span>
                     </label>
                   ))}
@@ -190,25 +198,44 @@ export function Bolsa() {
               {d.entrega === "envio" && <Suma t="Envío" v={porConfirmar ? "Te lo confirman" : envio ? dinero(envio) : "Gratis"} />}
               <Suma t="Total" v={dinero(paga)} fuerte />
               <button type="submit" className="mt-3 h-13 w-full rounded-full bg-boton font-medium text-sobre transition hover:opacity-90">
-                Enviar pedido por WhatsApp
+                {conTarjeta ? "Continuar al pago" : "Enviar pedido por WhatsApp"}
               </button>
             </footer>
           </form>
         )}
 
-        {paso === "listo" && <Listo mensaje={mensaje} />}
+        {paso === "pago" && (
+          <div className="flex-1 overflow-y-auto px-5 pt-3 pb-10">
+            <Suspense fallback={null}>
+              <HojaPago
+                tono="tienda"
+                marca="Tarjeta de prueba"
+                articulo={unidades === 1 ? lineas[0].p.nombre : `${unidades} productos`}
+                detalle={sitio.nombre}
+                precio={paga}
+                className="mx-auto"
+                final={
+                  <button type="button" onClick={() => setPaso("listo")} className="h-11 rounded-full bg-boton px-6 font-medium text-sobre">
+                    Ver cómo llega el pedido
+                  </button>
+                }
+              />
+            </Suspense>
+          </div>
+        )}
+        {paso === "listo" && <Listo mensaje={mensaje} pagado={conTarjeta} />}
       </SheetContent>
     </Sheet>
   )
 }
 
-function Listo({ mensaje }: { mensaje: string }) {
+function Listo({ mensaje, pagado }: { mensaje: string; pagado: boolean }) {
   const { sitio, vaciar, setBolsa, avisar } = useTienda()
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex-1 overflow-y-auto px-5 pb-6">
         <p className="text-suave">
-          {sitio.whatsapp ? "Se abrió WhatsApp con el pedido escrito. Envíalo para que la tienda lo confirme." : "En tu tienda, este botón abre WhatsApp con el pedido escrito y listo para enviar a tu número."}
+          {pagado ? "Así le llega a la tienda, ya pagado. Los pagos con tarjeta se agregan con una cotización aparte." : sitio.whatsapp ? "Se abrió WhatsApp con el pedido escrito. Envíalo para que la tienda lo confirme." : "En tu tienda, este botón abre WhatsApp con el pedido escrito y listo para enviar a tu número."}
         </p>
         <p className="mt-5 rounded-[20px] rounded-br-md bg-[#d9fdd3] px-4 py-3 text-[15px] leading-relaxed whitespace-pre-wrap text-[#111b21]">{mensaje}</p>
       </div>

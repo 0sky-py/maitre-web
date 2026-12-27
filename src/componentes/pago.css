@@ -1,0 +1,569 @@
+/* Muestra de pagos con tarjeta: la tarjeta de vidrio y la hoja donde se paga. */
+@property --vuelta {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.pg-tarjeta {
+  --x: 0;
+  --y: 0;
+  --vuelta: 0deg;
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 1.586;
+  perspective: 1200px;
+  transition: --vuelta 0.85s cubic-bezier(0.35, 0.9, 0.3, 1);
+  user-select: none;
+}
+.pg-tarjeta[data-volteada] {
+  --vuelta: 180deg;
+}
+/* La sombra se corre al lado contrario de la inclinación. */
+.pg-tarjeta::before {
+  content: "";
+  position: absolute;
+  inset: 12% 5% -7%;
+  border-radius: 50%;
+  background: rgb(10 8 20 / 0.5);
+  filter: blur(26px);
+  transform: translate(calc(var(--x) * -14px), calc(var(--y) * -8px));
+}
+.pg-cuerpo {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(calc(var(--y) * -13deg)) rotateY(calc(var(--x) * 17deg + var(--vuelta)));
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.pg-cara {
+  --tinta: #fff;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 4.9cqw;
+  background: radial-gradient(130% 150% at 12% -10%, #45454f 0%, #1b1b21 36%, #08080a 74%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.13),
+    inset 0 1.5px 0 rgb(255 255 255 / 0.22);
+  color: var(--tinta);
+  backface-visibility: hidden;
+}
+.pg-atras {
+  transform: rotateY(180deg);
+}
+[data-acabado="brasa"] .pg-cara {
+  background: radial-gradient(85% 120% at 104% 112%, #ff7a35 0%, #c8340a 22%, #4d0d02 46%, transparent 72%), radial-gradient(130% 150% at 12% -10%, #3d383a 0%, #171416 38%, #070606 76%);
+}
+[data-acabado="perla"] .pg-cara {
+  --tinta: #26262b;
+  background: linear-gradient(128deg, #fdfcfb 4%, #e9e5f0 38%, #dfe8ee 62%, #f6efe8 96%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.9),
+    0 0 0 1px rgb(0 0 0 / 0.05);
+}
+[data-acabado="amatista"] .pg-cara {
+  --tinta: #2a1c47;
+  background: linear-gradient(128deg, #e9dcfd 4%, #c9b3f0 46%, #a98be0 96%);
+}
+.pg-facetas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pg-facetas polygon {
+  fill: #fff;
+  fill-opacity: calc(var(--b) + (var(--x) + var(--y)) * var(--k));
+  stroke: #fff;
+  stroke-opacity: 0.07;
+}
+[data-acabado="perla"] .pg-facetas polygon,
+[data-acabado="amatista"] .pg-facetas polygon {
+  fill-opacity: calc((var(--b) + (var(--x) + var(--y)) * var(--k)) * 3);
+  stroke-opacity: 0.35;
+}
+/* Reflejo de colores que recorre el vidrio al inclinarlo. */
+.pg-iris {
+  position: absolute;
+  inset: -30%;
+  background: conic-gradient(from calc(200deg + var(--x) * 80deg) at calc(50% + var(--x) * 22%) calc(46% + var(--y) * 22%), #8f7bff, #ff7a4d, #ffd27a, #57d9c2, #6aa8ff, #8f7bff);
+  mask-image: linear-gradient(112deg, transparent 30%, #000 50%, transparent 68%);
+  mask-size: 220% 100%;
+  mask-position: calc(50% - var(--x) * 46%) 0;
+  mix-blend-mode: screen;
+  opacity: 0.24;
+}
+[data-acabado="perla"] .pg-iris,
+[data-acabado="amatista"] .pg-iris {
+  mix-blend-mode: soft-light;
+  opacity: 0.75;
+}
+.pg-brillo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(106deg, transparent 38%, rgb(255 255 255 / 0.2) 49%, rgb(255 255 255 / 0.05) 53%, transparent 62%);
+  transform: translateX(calc(var(--x) * 62%));
+}
+.pg-marca {
+  position: absolute;
+  top: 7.4cqw;
+  left: 7.4cqw;
+  display: flex;
+  align-items: center;
+  gap: 2.1cqw;
+  font-size: 5.3cqw;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.pg-ondas {
+  position: absolute;
+  top: 6.6cqw;
+  right: 6.8cqw;
+  width: 8cqw;
+  opacity: 0.85;
+}
+.pg-chip {
+  position: absolute;
+  top: 21cqw;
+  left: 7.4cqw;
+  width: 12.4cqw;
+}
+.pg-numero,
+.pg-nombre,
+.pg-vence {
+  position: absolute;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.pg-numero {
+  bottom: 16.4cqw;
+  left: 7.4cqw;
+  font-size: 6.9cqw;
+  font-weight: 500;
+  letter-spacing: 0.035em;
+  white-space: nowrap;
+}
+.pg-nombre {
+  bottom: 7.4cqw;
+  left: 7.4cqw;
+  font-size: 4.1cqw;
+  font-weight: 500;
+  opacity: 0.85;
+}
+.pg-vence {
+  right: 7.4cqw;
+  bottom: 7.4cqw;
+  font-size: 4.1cqw;
+  font-weight: 500;
+  opacity: 0.85;
+}
+.pg-banda {
+  position: absolute;
+  inset: 13% 0 auto;
+  height: 20%;
+  background: #000;
+}
+.pg-firma {
+  position: absolute;
+  top: 46%;
+  left: 7.4cqw;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 62%;
+  height: 9.6cqw;
+  padding-right: 3cqw;
+  border-radius: 1.2cqw;
+  background: repeating-linear-gradient(115deg, #f4f2ee 0 1.4cqw, #e6e3dc 1.4cqw 2.8cqw);
+}
+.pg-firma i {
+  min-width: 9cqw;
+  color: #1d1d1f;
+  font-size: 5cqw;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- hoja de pago ---------- */
+.pg-hoja {
+  --hoja: #fff;
+  --texto: #1d1d1f;
+  --gris: #6e6e73;
+  --campo: #f5f5f7;
+  --raya: #e3e3e8;
+  --boton: #1d1d1f;
+  --sobre: #fff;
+  --bien: #0a7a55;
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  color: var(--texto);
+}
+.pg-hoja[data-tono="oscuro"] {
+  --hoja: #1c1c1e;
+  --texto: #f5f5f7;
+  --gris: #a1a1a6;
+  --campo: #2a2a2d;
+  --raya: #3a3a3e;
+  --boton: #f5f5f7;
+  --sobre: #000;
+  --bien: #4fd1a1;
+}
+.pg-hoja[data-tono="tienda"] {
+  --hoja: var(--tarjeta);
+  --texto: inherit;
+  --gris: var(--suave);
+  --campo: var(--placa);
+  --raya: var(--linea);
+  --boton: inherit;
+  --sobre: inherit;
+  --bien: var(--enlace);
+}
+.pg-arriba {
+  z-index: 2;
+  width: 82%;
+  margin-inline: auto;
+}
+.pg-panel {
+  position: relative;
+  display: grid;
+  margin-top: -23%;
+  padding: calc(23% + 24px) 22px 20px;
+  border-radius: 30px;
+  background: var(--hoja);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.04),
+    0 34px 70px -28px rgb(20 18 40 / 0.34);
+}
+.pg-datos,
+.pg-listo {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.45s,
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pg-cabeza {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.pg-cabeza p {
+  display: grid;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.pg-cabeza b {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.pg-cabeza span,
+.pg-cuanto,
+.pg-nota {
+  color: var(--gris);
+}
+.pg-cabeza strong {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.pg-campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+.pg-campos > span {
+  display: grid;
+  gap: 3px;
+  padding: 9px 14px 10px;
+  border-radius: 14px;
+  background: var(--campo);
+  box-shadow: inset 0 0 0 0 var(--texto);
+  transition: box-shadow 0.25s;
+}
+.pg-campos > span:first-child {
+  grid-column: 1 / -1;
+}
+.pg-campos > [data-activo] {
+  box-shadow: inset 0 0 0 2px var(--texto);
+}
+.pg-campos small {
+  color: var(--gris);
+  font-size: 12.5px;
+}
+.pg-campos em {
+  height: 1.35em;
+  color: var(--gris);
+  font-size: 17px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.pg-campos [data-lleno] em {
+  color: var(--texto);
+}
+.pg-campos [data-activo] em::after {
+  content: "";
+  display: inline-block;
+  width: 1.5px;
+  height: 1em;
+  margin-left: 2px;
+  background: var(--texto);
+  vertical-align: -0.14em;
+  animation: pg-cursor 0.9s steps(2, start) infinite;
+}
+@keyframes pg-cursor {
+  to {
+    visibility: hidden;
+  }
+}
+.pg-cuotas {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--campo);
+}
+.pg-cuotas label {
+  position: relative;
+  cursor: pointer;
+}
+.pg-cuotas input {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+.pg-cuotas span {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background 0.25s;
+}
+.pg-cuotas input:checked + span {
+  background: var(--hoja);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.14);
+}
+.pg-hoja[data-tono="oscuro"] .pg-cuotas input:checked + span {
+  background: #48484c;
+}
+.pg-cuotas input:focus-visible + span {
+  outline: 3px solid color-mix(in srgb, var(--bien) 60%, transparent);
+}
+.pg-cuanto {
+  margin-top: 9px;
+  font-size: 14px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.pg-pagar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 52px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--boton);
+  color: var(--sobre);
+  font-size: 17px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    opacity 0.3s,
+    transform 0.2s;
+}
+.pg-pagar:active {
+  transform: scale(0.98);
+}
+.pg-pagar:disabled {
+  cursor: default;
+}
+[data-paso="espera"] .pg-pagar,
+[data-paso="escribe"] .pg-pagar {
+  opacity: 0.35;
+}
+.pg-pagar:focus-visible,
+.pg-otra:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--bien) 60%, transparent);
+  outline-offset: 2px;
+}
+.pg-gira {
+  width: 17px;
+  height: 17px;
+  border: 2.2px solid color-mix(in srgb, var(--sobre) 35%, transparent);
+  border-top-color: var(--sobre);
+  border-radius: 50%;
+  animation: pg-gira 0.8s linear infinite;
+}
+@keyframes pg-gira {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.pg-nota {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+.pg-listo {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  opacity: 0;
+  text-align: center;
+  transform: translateY(18px);
+  visibility: hidden;
+}
+.pg-listo > svg {
+  width: 68px;
+  stroke: var(--bien);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pg-listo > svg circle {
+  stroke-dasharray: 183;
+  stroke-dashoffset: 183;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+.pg-listo > svg path {
+  stroke-dasharray: 38;
+  stroke-dashoffset: 38;
+}
+.pg-listo p {
+  display: grid;
+  gap: 4px;
+}
+.pg-listo b {
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.pg-listo p span {
+  max-width: 17rem;
+  color: var(--gris);
+  font-size: 15px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.pg-otra {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding-inline: 14px;
+  border-radius: 999px;
+  color: var(--gris);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.pg-otra:hover {
+  color: var(--texto);
+}
+[data-paso="listo"] .pg-datos {
+  opacity: 0;
+  transform: translateY(-14px);
+  visibility: hidden;
+  transition-property: opacity, transform, visibility;
+}
+[data-paso="listo"] .pg-listo {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+}
+[data-paso="listo"] .pg-listo > svg circle {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.7s 0.1s cubic-bezier(0.6, 0, 0.3, 1);
+}
+[data-paso="listo"] .pg-listo > svg path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.35s 0.65s ease-out;
+}
+
+/* ---------- la hoja dentro de una ventana ---------- */
+.pg-ventana {
+  width: min(100vw, 448px);
+  max-width: none;
+  max-height: 100dvh;
+  margin: auto;
+  padding: 58px 24px 24px;
+  overflow: hidden auto;
+  background: transparent;
+  scrollbar-width: none;
+}
+.pg-ventana::backdrop {
+  background: rgb(0 0 0 / 0.62);
+  backdrop-filter: blur(14px);
+}
+.pg-ventana[open] {
+  animation: pg-entra 0.6s cubic-bezier(0.2, 0.85, 0.2, 1);
+}
+.pg-ventana[open]::backdrop {
+  animation: pg-aclara 0.4s;
+}
+@keyframes pg-entra {
+  from {
+    opacity: 0;
+    transform: translateY(70px) scale(0.97);
+  }
+}
+@keyframes pg-aclara {
+  from {
+    opacity: 0;
+  }
+}
+.pg-cierra {
+  position: absolute;
+  top: 10px;
+  right: 22px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  cursor: pointer;
+}
+.pg-cierra:focus-visible {
+  outline: 3px solid #fff;
+}
+@media (max-width: 767px) {
+  .pg-ventana {
+    margin-bottom: 0;
+    padding-inline: 12px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .pg-ventana .pg-hoja {
+    max-width: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-tarjeta,
+  .pg-datos,
+  .pg-listo,
+  .pg-listo * {
+    transition: none !important;
+  }
+  .pg-ventana[open],
+  .pg-ventana[open]::backdrop {
+    animation: none;
+  }
+}

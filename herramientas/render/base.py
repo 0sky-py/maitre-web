@@ -10,6 +10,7 @@ def limpio():
     c = s.cycles
     c.use_adaptive_sampling = True; c.adaptive_threshold = .015
     c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'
+    c.sampling_pattern = 'TABULATED_SOBOL'  # con ruido azul, el limpiador deja dibujos en los vidrios
     c.max_bounces = 7; c.diffuse_bounces = 2; c.glossy_bounces = 5; c.transmission_bounces = 6; c.transparent_max_bounces = 8
     c.caustics_reflective = False; c.caustics_refractive = False
     c.sample_clamp_indirect = 6; c.blur_glossy = .5

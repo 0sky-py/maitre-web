@@ -3,6 +3,7 @@ import { Barra } from "@/inicio/barra"
 import { Contacto, Pasos, Pie, Preguntas } from "@/inicio/cierre"
 import { Detalle } from "@/inicio/detalle"
 import { Max } from "@/inicio/max"
+import { Pagos } from "@/inicio/pagos"
 import { Panel } from "@/inicio/panel"
 import { Otros, Plantillas } from "@/inicio/plantillas"
 import { Portada } from "@/inicio/portada"
@@ -18,6 +19,7 @@ export default function App() {
         <Max />
         <Detalle />
         <Panel />
+        <Pagos />
         <Otros />
         <Precios />
         <Pasos />

@@ -107,6 +107,8 @@ export type Plan = {
   /** Año completo: 10 mensualidades. */
   anual: number
   puntos: string[]
+  /** Se le pueden agregar pagos con tarjeta, con cotización aparte. Es el acabado de la tarjeta que se muestra. */
+  tarjeta?: "perla" | "obsidiana" | "brasa"
   destacado?: string
 }
 
@@ -136,7 +138,8 @@ export const planes: Plan[] = [
     instalacion: 3900,
     mes: 399,
     anual: 3990,
-    puntos: ["Todo lo de Catálogo", "Bolsa de compras y pedidos por WhatsApp", "Panel para cambiar productos y precios tú mismo", "Pagos en línea (próximamente)"],
+    puntos: ["Todo lo de Catálogo", "Bolsa de compras y pedidos por WhatsApp", "Panel para cambiar productos y precios tú mismo"],
+    tarjeta: "perla",
     destacado: "Para tiendas en línea",
   },
   {
@@ -148,6 +151,7 @@ export const planes: Plan[] = [
     mes: 599,
     anual: 5990,
     puntos: ["Todo lo de Pedidos", "Diseño hecho solo para ti", "Animaciones y video de fondo", "Página en español e inglés"],
+    tarjeta: "obsidiana",
   },
   {
     id: "Max",
@@ -158,8 +162,12 @@ export const planes: Plan[] = [
     mes: 799,
     anual: 7990,
     puntos: ["Todo lo de Pedidos: tu tienda, con bolsa y panel", "Una película de tu producto, grabada o en 3D, que avanza al bajar la página", "Textos que entran en el momento justo", "Colores, capacidades y compra en la misma página"],
+    tarjeta: "brasa",
   },
 ]
+
+/** Pasarelas que dan servicio en Guatemala para cobrar con tarjeta en una página. */
+export const pasarelas = "Recurrente, BAC, NeoNet u otra"
 
 export const quetzales = (n: number) => `Q${n.toLocaleString("en-US")}`
 /** El nombre con el que se muestra un plan guardado. */
@@ -176,7 +184,7 @@ export const comparacion: { que: string; /** En el mismo orden que los planes. *
   { que: "Reservas de mesa", valores: [false, "WhatsApp", "WhatsApp", "Calendario", "WhatsApp"] },
   { que: "Bolsa de compras", valores: [false, false, true, true, true] },
   { que: "Cambios de productos y precios", valores: ["1 al mes", "4 al mes", "Tu panel", "Tu panel", "Tu panel"] },
-  { que: "Pagos en línea", valores: [false, false, "Próximamente", "Próximamente", "Próximamente"] },
+  { que: "Pagos con tarjeta", valores: [false, false, "Se cotiza", "Se cotiza", "Se cotiza"] },
   { que: "Página en inglés", valores: [false, false, "Opcional", true, "Opcional"] },
   { que: "Diseño a la medida", valores: [false, false, false, true, true] },
   { que: "Película que avanza al bajar", valores: [false, false, false, false, true] },
@@ -202,7 +210,11 @@ export const preguntas = [
   },
   {
     p: "¿Cómo me pagan mis clientes?",
-    r: "El pedido te llega por WhatsApp con los productos, el total y la dirección. Tú confirmas las existencias y cobras como ya lo haces: efectivo, transferencia o tarjeta. El pago en línea con tarjeta estará disponible próximamente.",
+    r: "El pedido te llega por WhatsApp con los productos, el total y la dirección. Tú confirmas las existencias y cobras como ya lo haces: efectivo o transferencia. Si quieres que paguen con tarjeta dentro de tu página, lo agregamos con una cotización aparte.",
+  },
+  {
+    p: "¿Cómo funcionan los pagos con tarjeta?",
+    r: `Se pueden agregar a los planes Pedidos, Firma y Max. Conectamos tu página con la pasarela que elijas: ${pasarelas}. La cuenta se abre a tu nombre con los papeles de tu negocio, y el dinero te llega directo: nosotros no lo tocamos ni vemos los datos de las tarjetas. La conexión se cotiza aparte, y la pasarela cobra su propia comisión por cada venta.`,
   },
   {
     p: "¿Quién sube mis productos?",

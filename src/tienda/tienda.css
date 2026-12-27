@@ -4,6 +4,8 @@
 @source "./";
 @source "../components/ui/sheet.tsx";
 @source "../componentes/repisa.tsx";
+@source "../componentes/pago.tsx";
+@source "../componentes/logo.tsx";
 
 /* Cada paleta (public/demos/datos/*.js) define estas variables. */
 @theme inline {

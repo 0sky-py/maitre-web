@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from "react"
-import { AlertCircle, Check, Copy, ExternalLink, Loader2, Send, Upload, UserRound } from "lucide-react"
+import { AlertCircle, CreditCard, Check, Copy, ExternalLink, Loader2, Send, Upload, UserRound } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -275,6 +275,12 @@ function TarjetaPlan({ plan: p, sugerido, elegido, elegir }: { plan: Plan; suger
             {f}
           </li>
         ))}
+        {p.tarjeta && (
+          <li className="flex gap-2">
+            <CreditCard className="mt-0.5 size-4 shrink-0 text-jade" strokeWidth={2} aria-hidden="true" />
+            Pagos con tarjeta, con cotización aparte
+          </li>
+        )}
       </ul>
     </div>
   )

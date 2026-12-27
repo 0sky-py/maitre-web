@@ -10,6 +10,7 @@ const enlaces = [
   { href: "#plantillas", texto: "Plantillas" },
   { href: "#max", texto: "Max" },
   { href: "#detalle", texto: "Por dentro" },
+  { href: "#pagos", texto: "Pagos" },
   { href: "#precios", texto: "Precios" },
   { href: "#preguntas", texto: "Preguntas" },
 ]
@@ -20,7 +21,7 @@ export function Barra() {
     <header className="dark sticky top-0 z-40 h-14 bg-black/85 text-foreground backdrop-blur-xl backdrop-saturate-150">
       <div className="contenido flex h-14 items-center gap-2">
         <Logo />
-        <nav aria-label="Secciones" className="ml-auto hidden items-center gap-7 text-[14px] md:flex">
+        <nav aria-label="Secciones" className="ml-auto hidden items-center gap-7 text-[14px] lg:flex">
           {enlaces.map((e) => (
             <a key={e.href} href={e.href} className="text-foreground/80 transition-colors hover:text-foreground">
               {e.texto}
@@ -30,12 +31,12 @@ export function Barra() {
             Entrar
           </a>
         </nav>
-        <Button size="sm" asChild className="ml-auto max-[339px]:hidden md:ml-5">
+        <Button size="sm" asChild className="ml-auto max-[339px]:hidden lg:ml-5">
           <a href="armar/">Armar mi página</a>
         </Button>
         <Sheet open={abierto} onOpenChange={setAbierto}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="-mr-2 md:hidden" aria-label="Abrir el menú">
+            <Button variant="ghost" size="icon" className="-mr-2 lg:hidden" aria-label="Abrir el menú">
               <Menu className="size-5" />
             </Button>
           </SheetTrigger>

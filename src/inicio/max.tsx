@@ -33,9 +33,7 @@ export function Max() {
         id="max"
         className="-scroll-mt-18"
         nombre="volcan"
-        total={120}
-        salto={2}
-        largo={5.2}
+        largo={6}
         fondo="#000000"
         tomas={tomas}
         pelicula={[

@@ -43,11 +43,18 @@ function sitio(): Plugin {
   }
 }
 
+// La huella de cada película va en su dirección: si se cambia, nadie sigue viendo la anterior.
+function peliculas() {
+  const raiz = path.resolve(aqui, "public/max")
+  const videos = fs.readdirSync(raiz, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".mp4"))
+  return Object.fromEntries(videos.map((f) => [f.replaceAll(path.sep, "/").slice(0, -4), createHash("sha256").update(fs.readFileSync(path.join(raiz, f))).digest("hex").slice(0, 8)]))
+}
+
 // base "./" hace que funcione igual en GitHub Pages (/nombre-del-repo/) y en un dominio propio.
 export default defineConfig({
   base: "./",
   plugins: [react(), tailwindcss(), sitio()],
-  define: { __VERSION__: JSON.stringify(Date.now().toString(36)) },
+  define: { __VERSION__: JSON.stringify(Date.now().toString(36)), __PELIS__: JSON.stringify(peliculas()) },
   resolve: { alias: { "@": path.resolve(aqui, "./src") } },
   build: {
     rollupOptions: {
