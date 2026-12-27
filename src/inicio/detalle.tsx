@@ -11,6 +11,7 @@ import { QR } from "@/components/qr"
 import { quetzales } from "@/data"
 import { RAIZ } from "@/lib/marca"
 import { cn } from "@/lib/utils"
+import { alVer } from "@/lib/ver"
 import { buscar, dinero, todos } from "@/tienda/util"
 import { Telefono } from "@/componentes/equipos"
 import { techo, vista } from "./vistas"
@@ -222,16 +223,16 @@ function Buscador() {
   const caja = useRef<HTMLDivElement>(null)
   // El catálogo de Titanio se carga cuando esta parte está por verse.
   useEffect(() => {
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return
-        io.disconnect()
+    const deja = alVer(
+      caja.current!,
+      (seVe) => {
+        if (!seVe) return
+        deja()
         cargarPlantilla("titanio").then((d) => setSitio(d.sitio), () => undefined)
       },
       { rootMargin: "600px" }
     )
-    io.observe(caja.current!)
-    return () => io.disconnect()
+    return deja
   }, [])
   const r = sitio ? buscar(todos(sitio), sitio, q) : []
   return (

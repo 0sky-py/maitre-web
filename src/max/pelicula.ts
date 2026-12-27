@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react"
 
 import { RAIZ } from "@/lib/marca"
+import { alVer } from "@/lib/ver"
 import { puedeVideo, Video } from "./video"
 
 declare const __PELIS__: Record<string, string>
@@ -134,18 +135,18 @@ export function usePelicula(nombre: string, cerca: RefObject<HTMLElement | null>
       const memoria = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8
       if (vivo) pone(new Video(`${ruta}.mp4?${version}`, avisa, fotos, memoria <= 3 ? 3 : 4))
     }
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return
-        io.disconnect()
+    const deja = alVer(
+      el,
+      (seVe) => {
+        if (!seVe) return
+        deja()
         void empieza()
       },
       { rootMargin: `${margen} 0px` }
     )
-    io.observe(el)
     return () => {
       vivo = false
-      io.disconnect()
+      deja()
       rollo.current?.parar()
       rollo.current = null
     }

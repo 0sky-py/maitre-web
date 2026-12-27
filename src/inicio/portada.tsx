@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { planes, plantillas, quetzales } from "@/data"
 import { cn } from "@/lib/utils"
+import { alVer } from "@/lib/ver"
 import { Laptop, Telefono } from "@/componentes/equipos"
 import { techo, vista } from "./vistas"
 
@@ -161,11 +162,10 @@ function useRecorrido(refs: RefObject<HTMLImageElement | null>[], corre: boolean
     let vivo = true
     const imgs = refs.map((r) => r.current).filter((x): x is HTMLImageElement => !!x)
     if (!imgs.length) return
-    const io = new IntersectionObserver(([e]) => {
-      ve.current = e.isIntersecting
+    const deja = alVer(imgs[0], (seVe) => {
+      ve.current = seVe
       aplicar()
     })
-    io.observe(imgs[0])
     Promise.all(imgs.map((i) => i.decode().catch(() => undefined))).then(() => {
       if (!vivo) return
       anims.current = imgs.map(recorrer).filter((a): a is Animation => !!a)
@@ -173,7 +173,7 @@ function useRecorrido(refs: RefObject<HTMLImageElement | null>[], corre: boolean
     })
     return () => {
       vivo = false
-      io.disconnect()
+      deja()
       anims.current.forEach((a) => a.cancel())
       anims.current = []
     }

@@ -3,6 +3,7 @@ import { Lock, RotateCcw, X } from "lucide-react"
 
 import { MARCA } from "@/lib/marca"
 import { cn } from "@/lib/utils"
+import { alVer } from "@/lib/ver"
 import { Disco } from "./logo"
 import "./pago.css"
 
@@ -127,12 +128,11 @@ function useInclina(ref: RefObject<HTMLElement | null>, viva: boolean) {
       el.style.setProperty("--y", s.y.toFixed(4))
       pedido = requestAnimationFrame(paso)
     }
-    const io = new IntersectionObserver(([e]) => {
+    const deja = alVer(el, (seVe) => {
       cancelAnimationFrame(pedido)
       antes = 0
-      if (e.isIntersecting) pedido = requestAnimationFrame(paso)
+      if (seVe) pedido = requestAnimationFrame(paso)
     })
-    io.observe(el)
     // El puntero se sigue en una zona más grande que la tarjeta, para que reaccione antes de tocarla.
     const zona = el.closest<HTMLElement>("[data-pago]") ?? el
     const mueve = (e: PointerEvent) => {
@@ -150,7 +150,7 @@ function useInclina(ref: RefObject<HTMLElement | null>, viva: boolean) {
     zona.addEventListener("pointerleave", sale)
     return () => {
       cancelAnimationFrame(pedido)
-      io.disconnect()
+      deja()
       zona.removeEventListener("pointermove", mueve)
       zona.removeEventListener("pointerleave", sale)
     }
@@ -197,9 +197,7 @@ export function HojaPago({
   // Empieza a llenarse cuando ya se ve.
   useEffect(() => {
     if (paso !== "espera") return
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setPaso("escribe"), { threshold: 0.55 })
-    io.observe(caja.current!)
-    return () => io.disconnect()
+    return alVer(caja.current!, (seVe) => seVe && setPaso("escribe"), { threshold: 0.55 })
   }, [paso])
 
   useEffect(() => {

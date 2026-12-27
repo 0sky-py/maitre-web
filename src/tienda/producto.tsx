@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { ChevronLeft, MessageCircle, Minus, Plus, ShoppingBag, Store, Truck } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { alVer } from "@/lib/ver"
 import { Repisa } from "@/componentes/repisa"
 import { Galeria } from "./carrusel"
 import { precioCon, useTienda } from "./estado"
@@ -48,9 +49,7 @@ function Ficha({ p, tecnica }: { p: Producto; tecnica: boolean }) {
     const el = boton.current
     if (!el) return
     // Se estira hacia abajo para que solo deje de verse cuando queda arriba de la pantalla.
-    const io = new IntersectionObserver(([e]) => setBarra(!e.isIntersecting), { rootMargin: "0px 0px 100000px 0px" })
-    io.observe(el)
-    return () => io.disconnect()
+    return alVer(el, (seVe) => setBarra(!seVe), { rootMargin: "0px 0px 100000px 0px" })
   }, [])
 
   const juntos = useMemo(() => {
