@@ -46,3 +46,15 @@
     --borde: max(32px, calc(50% - 588px));
   }
 }
+
+/*
+ * Barra pegada arriba: de vidrio en computadora. En celular es de color sólido, porque Safari pinta con él la franja de la
+ * hora, y porque el teléfono no tiene que desenfocar lo que pasa por atrás en cada movimiento.
+ */
+@utility barra-fija {
+  background-color: var(--barra);
+  @media (min-width: 1024px) {
+    background-color: color-mix(in srgb, var(--barra) 82%, transparent);
+    backdrop-filter: blur(24px) saturate(1.5);
+  }
+}

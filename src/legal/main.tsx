@@ -115,7 +115,7 @@ function Legal() {
   const wa = waHref(`Hola, tengo una pregunta sobre mis datos o los términos de ${MARCA}.`)
   return (
     <>
-      <header className="dark sticky top-0 z-40 bg-black/85 text-foreground backdrop-blur-xl backdrop-saturate-150">
+      <header className="dark sticky top-0 z-40 barra-fija text-foreground [--barra:#000]">
         <div className="mx-auto flex h-14 max-w-2xl items-center px-5 sm:px-6">
           <Logo href="../" />
         </div>

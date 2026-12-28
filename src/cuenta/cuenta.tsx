@@ -51,7 +51,7 @@ export function Cuenta() {
 
   return (
     <div className="min-h-svh bg-muted">
-      <header className="dark sticky top-0 z-40 bg-black/85 text-foreground backdrop-blur-xl backdrop-saturate-150">
+      <header className="dark sticky top-0 z-40 barra-fija text-foreground [--barra:#000]">
         <div className="mx-auto flex h-14 max-w-4xl items-center gap-3 px-4 sm:px-6">
           <Logo href="../" />
           {sesion && (

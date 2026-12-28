@@ -49,7 +49,7 @@ export function Barra({ tecnica }: { tecnica: boolean }) {
   const icono = "relative grid size-11 place-items-center rounded-full transition hover:bg-texto/7"
 
   return (
-    <header className="sticky top-0 z-30 border-b border-linea/60 bg-fondo/80 backdrop-blur-xl backdrop-saturate-150" style={{ viewTransitionName: "barra" }}>
+    <header className="sticky top-0 z-30 barra-fija border-b border-linea/60 [--barra:var(--fondo)]" style={{ viewTransitionName: "barra" }}>
       <div className="contenido flex h-14 items-center gap-2 md:gap-4">
         <button type="button" onClick={() => setMenu(true)} aria-label="Abrir el menú" className={cn(icono, "-ml-3", !tecnica && "lg:hidden")}>
           <Menu className="size-[22px]" strokeWidth={1.75} />

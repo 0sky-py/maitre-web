@@ -31,7 +31,7 @@ export function Franja({ nombre, que }: { nombre: string; que: string }) {
 /** Barra del producto: se queda arriba mientras bajas. */
 export function Producto({ nombre, precio, enlaces }: { nombre: string; precio: string; enlaces: [string, string][] }) {
   return (
-    <nav aria-label={nombre} className="sticky top-0 z-30 bg-background/75 backdrop-blur-xl backdrop-saturate-150">
+    <nav aria-label={nombre} className="barra-fija sticky top-0 z-30 [--barra:var(--background)]">
       <div className="contenido flex h-[52px] items-center gap-6 text-[14px]">
         <a href="#inicio" className="mr-auto text-[17px] tracking-[-0.02em]" style={{ fontFamily: "var(--letra)", fontWeight: 600 }}>
           {nombre}

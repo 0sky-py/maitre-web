@@ -197,7 +197,7 @@ class Grafica implements Pantalla {
   /** Si la tarjeta gráfica aceptó el programa. Se pregunta hasta el primer dibujo, para no detener la página mientras lo prepara. */
   private lista() {
     const { gl, prog } = this
-    if (!prog || this.perdida) return false
+    if (!prog || this.perdida || gl.isContextLost()) return false
     if (this.u.caja !== undefined) return true
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(`La tarjeta gráfica no aceptó el programa: ${gl.getProgramInfoLog(prog)}`)
     for (const n of ["caja", "A", "B", "mapa", "ia", "ib", "columnas", "pasos", "f", "k", "luz", "celda", "hoja", "alcance", "tam", "orilla", "nivel"]) this.u[n] = gl.getUniformLocation(prog, n)

@@ -18,7 +18,7 @@ const enlaces = [
 export function Barra() {
   const [abierto, setAbierto] = useState(false)
   return (
-    <header className="dark sticky top-0 z-40 h-14 bg-black/85 text-foreground backdrop-blur-xl backdrop-saturate-150">
+    <header className="dark sticky top-0 z-40 h-14 barra-fija text-foreground [--barra:#000]">
       <div className="contenido flex h-14 items-center gap-2">
         <Logo />
         <nav aria-label="Secciones" className="ml-auto hidden items-center gap-7 text-[14px] lg:flex">
