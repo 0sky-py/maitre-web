@@ -3,7 +3,7 @@ Corre en las Mac de GitHub (ver .github/workflows/iphone.yml) o en cualquier Mac
 Con --fotos, además imprime cada captura en el registro, en texto (base64), para poder verla sin bajar nada."""
 import sys, os, json, subprocess, threading, time, base64, http.server, urllib.parse
 aqui = os.path.dirname(os.path.abspath(__file__)); raiz = os.path.abspath(sys.argv[1]); fotos = '--fotos' in sys.argv; PUERTO = 8765
-PAGINAS = [('demos/volcan.html', 'diseno'), ('index.html', 'pagos'), ('index.html', 'precios'), ('index.html', 'max'), ('demos/cuarzo.html', 'diseno'), ('index.html', 'inicio')]
+PAGINAS = [('demos/seda.html', 'root'), ('demos/lona.html', 'root'), ('demos/lino.html', 'root'), ('index.html', 'caso'), ('demos/volcan.html', 'diseno'), ('index.html', 'pagos'), ('index.html', 'precios'), ('index.html', 'max'), ('demos/cuarzo.html', 'diseno'), ('index.html', 'inicio')]
 corre = lambda *a, **k: subprocess.run(a, check=k.pop('check', True), capture_output=True, text=True, **k)
 llego = threading.Event(); datos = {}; aparato = None; os.makedirs('fotos-iphone', exist_ok=True)
 

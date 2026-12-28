@@ -109,3 +109,9 @@ html:root {
 .sueltos .prenda-foto {
   object-fit: contain;
 }
+
+/* Sin foto, el recuadro queda del color de las placas. */
+span.prenda-foto,
+span.funde {
+  mix-blend-mode: normal;
+}

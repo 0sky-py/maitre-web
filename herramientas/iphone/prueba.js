@@ -76,7 +76,7 @@
     const largo = Math.max(0, s.offsetHeight - innerHeight)
     scrollTo({ top: Math.max(0, y - innerHeight * 0.4), behavior: "instant" })
     await espera(5000)
-    const paradas = largo > innerHeight ? [0.33, 0.62] : [0]
+    const paradas = donde === "root" ? [0, 0.33, 0.62] : largo > innerHeight ? [0.33, 0.62] : [0]
     const extra = () => ({ ...nota, camino: undefined, ancho: innerWidth, desborde: document.documentElement.scrollWidth - innerWidth, dpr: devicePixelRatio, agente: navigator.userAgent.replace(/.*(iPhone OS [\d_]+).*(Version\/[\d.]+).*/, "$1 $2") })
     const sal = { paradas: [] }
     for (const q of paradas) {
