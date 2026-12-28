@@ -123,7 +123,7 @@ function Catalogo({ titulo, resto, base, vacio }: { titulo: string; resto: strin
         vacio
       ) : (
         <div className={cn("mt-7 md:mt-10", conFiltros && "lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12")}>
-          {conFiltros && <aside aria-label="Filtros" className="hidden lg:block"><div className="sticky top-24 max-h-[calc(100svh-7rem)] overflow-y-auto pr-2 pb-4">{panel}</div></aside>}
+          {conFiltros && <aside aria-label="Filtros" className="hidden lg:block"><div className="sticky top-24 max-h-[calc(100svh-7rem)] overflow-y-auto -ml-1 pr-2 pb-4 pl-1">{panel}</div></aside>}
           <div>
             <div className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-3 text-[15px]">
               <p className="text-suave max-sm:w-full" role="status">
