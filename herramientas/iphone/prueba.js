@@ -68,15 +68,16 @@
   const espera = (ms) => new Promise((r) => setTimeout(r, ms))
   const manda = (ruta, x) => fetch(ruta, { method: "POST", body: JSON.stringify(x) }).catch(() => {})
   addEventListener("load", async () => {
-    await espera(2500)
+    await espera(2000)
     const donde = new URLSearchParams(location.search).get("prueba")
     const s = document.querySelector(donde.startsWith("#") ? donde : "#" + donde)
     if (!s) return manda("/listo", { error: "no existe " + donde })
     const y = s.getBoundingClientRect().top + scrollY
     const largo = Math.max(0, s.offsetHeight - innerHeight)
     scrollTo({ top: Math.max(0, y - innerHeight * 0.4), behavior: "instant" })
-    await espera(6000)
-    const paradas = largo > innerHeight ? [0.2, 0.33, 0.6] : [0]
+    await espera(5000)
+    const paradas = largo > innerHeight ? [0.33, 0.62] : [0]
+    const extra = () => ({ ...nota, camino: undefined, ancho: innerWidth, desborde: document.documentElement.scrollWidth - innerWidth, dpr: devicePixelRatio, agente: navigator.userAgent.replace(/.*(iPhone OS [\d_]+).*(Version\/[\d.]+).*/, "$1 $2") })
     const sal = { paradas: [] }
     for (const q of paradas) {
       // Baja como con el dedo: rápido y frenando de a poco. Cuenta los latidos y cuánto tarda cada uno.
@@ -90,19 +91,18 @@
         const f = (t) => {
           L.push(t - u)
           u = t
-          const k = 1 - Math.exp(-(t - t0) / 420)
+          const k = 1 - Math.exp(-(t - t0) / 300)
           scrollTo({ top: de + (a - de) * Math.min(1, k * 1.004), behavior: "instant" })
-          t - t0 < 2600 ? requestAnimationFrame(f) : ok()
+          t - t0 < 1900 ? requestAnimationFrame(f) : ok()
         }
         requestAnimationFrame(f)
       })
-      await espera(1500)
+      await espera(1800)
       L.sort((m, n) => m - n)
       sal.paradas.push({ q, latidos: L.length, mediano: Math.round(L[L.length >> 1]), peor: Math.round(L[L.length - 1]), ultimo: nota.ultimo, frenada: nota.camino.slice(-14) })
-      await manda("/foto?" + donde.replace("#", "") + "-" + q, {})
-      await espera(1500)
+      // Lo que lleva hasta aquí se manda en cada parada, por si la Mac es lenta y no alcanza a terminar.
+      await manda("/foto?" + donde.replace("#", "") + "-" + q, { ...sal, ...extra() })
     }
-    delete nota.camino
-    manda("/listo", { ...sal, ...nota, ancho: innerWidth, desborde: document.documentElement.scrollWidth - innerWidth, dpr: devicePixelRatio, agente: navigator.userAgent.replace(/.*(iPhone OS [\d_]+).*(Version\/[\d.]+).*/, "$1 $2") })
+    manda("/listo", { ...sal, ...extra() })
   })
 })()

@@ -3,7 +3,7 @@ Corre en las Mac de GitHub (ver .github/workflows/iphone.yml) o en cualquier Mac
 Con --fotos, además imprime cada captura en el registro, en texto (base64), para poder verla sin bajar nada."""
 import sys, os, json, subprocess, threading, time, base64, http.server, urllib.parse
 aqui = os.path.dirname(os.path.abspath(__file__)); raiz = os.path.abspath(sys.argv[1]); fotos = '--fotos' in sys.argv; PUERTO = 8765
-PAGINAS = [('demos/cuarzo.html', 'diseno'), ('demos/volcan.html', 'diseno'), ('index.html', 'max'), ('index.html', 'pagos'), ('index.html', 'precios'), ('demos/titanio.html', 'inicio')]
+PAGINAS = [('demos/volcan.html', 'diseno'), ('index.html', 'pagos'), ('index.html', 'precios'), ('index.html', 'max'), ('demos/cuarzo.html', 'diseno'), ('index.html', 'inicio')]
 corre = lambda *a, **k: subprocess.run(a, check=k.pop('check', True), capture_output=True, text=True, **k)
 llego = threading.Event(); datos = {}; aparato = None; os.makedirs('fotos-iphone', exist_ok=True)
 
@@ -18,12 +18,13 @@ class Sitio(http.server.SimpleHTTPRequestHandler):
         else: super().do_GET()
     def do_POST(self):
         t = self.rfile.read(int(self.headers.get('content-length') or 0)); u = urllib.parse.urlparse(self.path)
-        if u.path == '/foto': captura(u.query)
-        else: datos.clear(); datos.update(json.loads(t)); llego.set()
+        n = datos.get('_', ''); datos.clear(); datos.update(json.loads(t), _=n)
+        if u.path == '/foto': captura(n + u.query)
+        else: llego.set()
         self.send_response(204); self.end_headers()
 
 def captura(nombre):
-    n = f'fotos-iphone/{datos.get("_", "")}{nombre}.png'; corre('xcrun', 'simctl', 'io', aparato, 'screenshot', n, check=False)
+    n = f'fotos-iphone/{nombre}.png'; corre('xcrun', 'simctl', 'io', aparato, 'screenshot', n, check=False)
     if fotos and os.path.exists(n):
         corre('sips', '-Z', '760', '-s', 'format', 'jpeg', '-s', 'formatOptions', '45', n, '--out', n[:-3] + 'jpg', check=False); b = base64.b64encode(open(n[:-3] + 'jpg', 'rb').read()).decode(); print('FOTO', n[13:-4], len(b))
         for i in range(0, len(b), 3000): print('F>', b[i:i + 3000])
@@ -38,10 +39,13 @@ if __name__ == '__main__':
     threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1', PUERTO), Sitio).serve_forever, daemon=True).start(); mal = 0
     for k, (pagina, seccion) in enumerate(PAGINAS):
         llego.clear(); datos.clear(); datos['_'] = f'{k}-{pagina.split("/")[-1][:-5]}-'
-        corre('xcrun', 'simctl', 'openurl', aparato, f'http://localhost:{PUERTO}/{pagina}?prueba={seccion}'); listo = llego.wait(120); r = dict(datos)
+        for _ in range(4):
+            if corre('xcrun', 'simctl', 'openurl', aparato, f'http://localhost:{PUERTO}/{pagina}?prueba={seccion}', check=False).returncode == 0: break
+            time.sleep(20)
+        listo = llego.wait(300); r = dict(datos); r.pop('_', None)
         print(f'\n== {pagina} #{seccion}', '' if listo else 'NO TERMINÓ', flush=True)
         for q in r.pop('paradas', []): print('  ', json.dumps(q), flush=True)
         print('  ', json.dumps(r, ensure_ascii=False), flush=True)
-        if not listo: captura(datos.get('_', '') + 'atorada')
+        if not listo: captura(f'{k}-atorada')
         if not listo or r.get('errores') or r.get('desborde', 0) > 0 or (seccion in ('diseno', 'max') and not r.get('dibujos')): mal += 1
     print('\nPáginas con algo que revisar:', mal); sys.exit(1 if mal else 0)
