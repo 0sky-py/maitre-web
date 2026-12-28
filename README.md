@@ -1,6 +1,6 @@
 # Páginas web para negocios
 
-Sitio para vender tiendas en línea y páginas web: página principal, seis plantillas de ejemplo, un armador donde el cliente hace su propia página y cuentas para administrarla. Hecho con React, Tailwind CSS y [shadcn/ui](https://ui.shadcn.com).
+Sitio para vender tiendas en línea y páginas web: página principal, nueve plantillas de ejemplo, un armador donde el cliente hace su propia página y cuentas para administrarla. Hecho con React, Tailwind CSS y [shadcn/ui](https://ui.shadcn.com).
 
 ## Correrlo en tu computadora
 
@@ -21,7 +21,8 @@ npm run build    # genera la versión final en la carpeta dist
 | Carpeta | Qué es |
 | --- | --- |
 | `src/inicio/` | La página principal: portada con laptop y teléfono, plantillas, galería interactiva, panel de muestra, precios y contacto. |
-| `src/tienda/` | Las tiendas **Titanio** y **Silicio**: carruseles, bolsa, buscador, filtros, ficha de producto, comparador y Arma tu PC. |
+| `src/tienda/` | El motor de todas las tiendas (bolsa, buscador, filtros, favoritos, pedido por WhatsApp) y el aspecto de **Titanio** y **Silicio**, con comparador y Arma tu PC. |
+| `src/ropa/` | Las tiendas de ropa **Lino**, **Lona** y **Seda**: tallas, guía de medidas, fotos con prendas marcadas, lanzamientos y citas. |
 | `public/demos/` | Las páginas de restaurante **Ceniza**, **Bruma**, **Chispa** y **Asta** (HTML independiente). |
 | `public/demos/datos/` | El contenido de ejemplo y los colores de cada plantilla. |
 | `src/armar/` | El armador: plantilla, negocio, productos o menú, contacto y ventas, dominio y envío. |
@@ -40,6 +41,21 @@ npm run build    # genera la versión final en la carpeta dist
 - **Catálogo sin bolsa**: cada producto se pregunta por WhatsApp. Es lo que toca con el plan Catálogo.
 - **Nada del ejemplo se publica solo**: el aviso, el carrusel, las razones para comprar, las cuotas y el envío gratis empiezan sin definir.
 - En el armador se puede **pegar una lista de Excel** con Nombre, Precio, Precio anterior, Marca, Existencias, Descripción y Categoría.
+
+## Tiendas de ropa
+
+Lino, Lona y Seda usan el mismo motor que las demás tiendas; en `src/ropa/` está solo lo que las distingue. Cada una tiene su archivo `.tsx` (la portada y la barra) y su `.css` (letra, formas y detalles). Los colores y el ejemplo están en `public/demos/datos/`.
+
+- **Tallas**: son un grupo de opciones que se llama `Talla`, y cada una lleva sus existencias (`quedan`). Con 0 sale tachada y no se puede pedir. La talla que elige la persona se recuerda en su navegador.
+- **Lino**: la portada es una foto con prendas marcadas (`looks`). Los puntos se guardan en porcentajes de la foto, así que siguen en su lugar aunque se recorte.
+- **Lona**: "¿Qué talla eres?" filtra la portada, y `estreno` pone la cuenta regresiva de un lanzamiento. La fecha va en hora de Guatemala. Cuando pasa, la página dice que ya salió.
+- **Seda**: "¿A dónde vas?" sale del dato `Ocasión` de cada prenda ("Boda, graduación y gala" cuenta como tres). La foto de portada con fondo blanco se funde con la página; si el fondo es de otro color, la portada entera toma ese color. Las citas usan el horario de la tienda y se piden por WhatsApp.
+- **Guía de tallas** (`guias`): tablas que se escriben o se pegan de Excel en el armador.
+- Al **pegar un inventario** en el armador también se reconocen las columnas Talla y Color. Si cada talla viene en su propia fila, se juntan en un solo producto.
+
+En los datos de ejemplo, una foto puede llevar encuadre: `p:8053677@0,60,240` la acerca a 240 % hacia el punto 0 %, 60 %.
+
+La tienda real que aparece en la página principal (`#caso`) se cambia en `caso`, dentro de `src/data.ts`, y sus capturas son `mf-pc.webp` y `mf-cel.webp`, en `src/inicio/vistas/`.
 
 ## Páginas Max
 

@@ -3,16 +3,39 @@ import { useState } from "react"
 import { Repisa } from "@/componentes/repisa"
 import { Button } from "@/components/ui/button"
 import { WaButton } from "@/components/wa-button"
-import { otros, plantillas, type PlantillaVenta } from "@/data"
+import { otros, plantillas, tipos, type PlantillaVenta } from "@/data"
 import { cn } from "@/lib/utils"
 import { verFoto } from "@/armar/fotos"
 import { Telefono } from "@/componentes/equipos"
 import { techo, vista } from "./vistas"
 
 export function Plantillas() {
+  const [tipo, setTipo] = useState("")
+  const lista = plantillas.filter((p) => !tipo || p.tipo === tipo)
   return (
-    <Repisa id="plantillas" titulo="Plantillas." resto="Cada una, de un material distinto." className="bg-placa pt-16 pb-12 md:pt-24 md:pb-16">
-      {plantillas.map((p) => (
+    <Repisa
+      id="plantillas"
+      titulo="Plantillas."
+      resto="Cada una, de un material distinto."
+      className="bg-placa pt-16 pb-12 md:pt-24 md:pb-16"
+      clave={tipo}
+      filtro={
+        <div role="group" aria-label="Tipo de negocio" className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+          {[{ id: "", nombre: "Todas" }, ...tipos].map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              aria-pressed={tipo === t.id}
+              onClick={() => setTipo(t.id)}
+              className="h-11 shrink-0 rounded-full bg-background px-5 text-[15px] font-medium transition-colors outline-none hover:bg-texto/8 focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-pressed:bg-texto aria-pressed:text-background"
+            >
+              {t.nombre}
+            </button>
+          ))}
+        </div>
+      }
+    >
+      {lista.map((p) => (
         <Tarjeta key={p.id} p={p} />
       ))}
     </Repisa>

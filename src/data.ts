@@ -2,8 +2,17 @@
 
 export type Acabado = { id: string; nombre: string; color: string }
 
+/** Los filtros de la zona de plantillas. */
+export const tipos = [
+  { id: "ropa", nombre: "Ropa" },
+  { id: "tecnologia", nombre: "Tecnología" },
+  { id: "restaurante", nombre: "Restaurantes" },
+  { id: "medida", nombre: "A la medida" },
+] as const
+
 export type PlantillaVenta = {
-  id: "titanio" | "silicio" | "ceniza" | "bruma" | "chispa" | "asta"
+  id: "lino" | "lona" | "seda" | "titanio" | "silicio" | "ceniza" | "bruma" | "chispa" | "asta"
+  tipo: (typeof tipos)[number]["id"]
   nombre: string
   para: string
   detalle: string
@@ -14,7 +23,50 @@ export type PlantillaVenta = {
 
 export const plantillas: PlantillaVenta[] = [
   {
+    id: "lino",
+    tipo: "ropa",
+    nombre: "Lino",
+    para: "Ropa de mujer, de hombre y de niños",
+    detalle: "Se toca la prenda en la foto, se elige la talla y listo.",
+    acabados: [
+      { id: "anil", nombre: "Añil", color: "#2a4278" },
+      { id: "cochinilla", nombre: "Cochinilla", color: "#a1233f" },
+      { id: "musgo", nombre: "Musgo", color: "#3d5f41" },
+      { id: "nogal", nombre: "Nogal", color: "#4b3425" },
+    ],
+    armable: true,
+  },
+  {
+    id: "lona",
+    tipo: "ropa",
+    nombre: "Lona",
+    para: "Tenis, gorras y ropa urbana",
+    detalle: "Cada quien dice su talla y ve solo lo que hay. Con cuenta regresiva para lanzamientos.",
+    acabados: [
+      { id: "azul", nombre: "Azul", color: "#2340ff" },
+      { id: "asfalto", nombre: "Asfalto", color: "#0d0d0e" },
+      { id: "cancha", nombre: "Cancha", color: "#0a6a3d" },
+      { id: "balon", nombre: "Balón", color: "#ff5b1f" },
+    ],
+    armable: true,
+  },
+  {
+    id: "seda",
+    tipo: "ropa",
+    nombre: "Seda",
+    para: "Vestidos, trajes y calzado de ocasión",
+    detalle: "Se busca por evento, y la prueba se agenda desde la página.",
+    acabados: [
+      { id: "malva", nombre: "Malva", color: "#a67f8a" },
+      { id: "salvia", nombre: "Salvia", color: "#74907d" },
+      { id: "niebla", nombre: "Niebla", color: "#7c89a6" },
+      { id: "champan", nombre: "Champán", color: "#a08551" },
+    ],
+    armable: true,
+  },
+  {
     id: "titanio",
+    tipo: "tecnologia",
     nombre: "Titanio",
     para: "Productos Apple, celulares y accesorios",
     detalle: "Carruseles, colores, capacidades y bolsa de compras.",
@@ -28,6 +80,7 @@ export const plantillas: PlantillaVenta[] = [
   },
   {
     id: "silicio",
+    tipo: "tecnologia",
     nombre: "Silicio",
     para: "Computadoras, componentes y tecnología",
     detalle: "Filtros por ficha técnica, comparador y Arma tu PC.",
@@ -41,6 +94,7 @@ export const plantillas: PlantillaVenta[] = [
   },
   {
     id: "chispa",
+    tipo: "restaurante",
     nombre: "Chispa",
     para: "Hamburguesas, pizza y comida rápida",
     detalle: "Pedidos para recoger o a domicilio, sin comisión.",
@@ -53,6 +107,7 @@ export const plantillas: PlantillaVenta[] = [
   },
   {
     id: "ceniza",
+    tipo: "restaurante",
     nombre: "Ceniza",
     para: "Asadores y restaurantes a la carta",
     detalle: "Carta por secciones, galería y reservas por WhatsApp.",
@@ -65,6 +120,7 @@ export const plantillas: PlantillaVenta[] = [
   },
   {
     id: "bruma",
+    tipo: "restaurante",
     nombre: "Bruma",
     para: "Cafés, panaderías y heladerías",
     detalle: "Menú con fotos para el código QR de las mesas.",
@@ -77,6 +133,7 @@ export const plantillas: PlantillaVenta[] = [
   },
   {
     id: "asta",
+    tipo: "medida",
     nombre: "Asta",
     para: "Marcas que quieren algo único",
     detalle: "Un ejemplo de lo que hacemos a la medida, con el plan Firma.",
@@ -85,9 +142,23 @@ export const plantillas: PlantillaVenta[] = [
   },
 ]
 
+/** Una tienda real. Los datos son los que se ven en su página; si cambian, cámbialos aquí. */
+export const caso = {
+  nombre: "Market Fashion",
+  direccion: "https://marketfashion.com.gt",
+  dominio: "marketfashion.com.gt",
+  texto: "Una tienda de ropa guatemalteca que ya vende en línea. La hicimos de principio a fin: la tienda y el sistema con el que se maneja.",
+  hechos: [
+    { titulo: "Unas 800 prendas", texto: "Cada una con sus tallas y cuántas quedan." },
+    { titulo: "Se busca con una foto", texto: "La clienta sube una imagen y ve prendas parecidas." },
+    { titulo: "Se paga al recibir o con tarjeta", texto: "Contra entrega en zonas seleccionadas, o tarjeta con PayPal." },
+    { titulo: "Se maneja desde un solo panel", texto: "Ventas, compras, cupones y guías de Cargo Expreso." },
+  ],
+}
+
 /** Otros negocios. foto: id de Unsplash (la parte después de "photo-" en su dirección). */
-export const otros: { nombre: string; texto: string; foto: string; con?: "titanio" | "silicio"; plan?: "Reservas" }[] = [
-  { nombre: "Ropa y calzado", texto: "Con Titanio: tallas, colores y varias fotos por prenda.", foto: "1567401893414-76b7b1e5a7a5", con: "titanio" },
+export const otros: { nombre: string; texto: string; foto: string; con?: PlantillaVenta["id"]; plan?: "Reservas" }[] = [
+  { nombre: "Uniformes y ropa de trabajo", texto: "Con Lino: tallas, existencias y guía de medidas.", foto: "1567401893414-76b7b1e5a7a5", con: "lino" },
   { nombre: "Repuestos y talleres", texto: "Con Silicio: cada pieza con su ficha técnica.", foto: "1558618666-fcd25c85cd64", con: "silicio" },
   { nombre: "Ferretería y abarrotes", texto: "Con Silicio: categorías, buscador y existencias.", foto: "1601598851547-4302969d0614", con: "silicio" },
   { nombre: "Belleza y spa", texto: "Con Titanio, sin bolsa: tus clientes preguntan por WhatsApp.", foto: "1556741533-6e6a62bd8b49", con: "titanio", plan: "Reservas" },
@@ -206,7 +277,11 @@ export const pasos = [
 export const preguntas = [
   {
     p: "¿Sirve para cualquier negocio?",
-    r: "Sí. Titanio y Silicio son tiendas: sirven para celulares y computadoras, y también para ropa, repuestos, ferretería o belleza, con tus fotos y tus categorías. Ceniza, Bruma y Chispa son para restaurantes. Si necesitas algo distinto, la diseñamos a la medida.",
+    r: "Sí. Lino, Lona y Seda son para tiendas de ropa y calzado. Titanio y Silicio nacieron para celulares y computadoras, y también sirven para repuestos, ferretería o belleza, con tus fotos y tus categorías. Ceniza, Bruma y Chispa son para restaurantes. Si necesitas algo distinto, la diseñamos a la medida.",
+  },
+  {
+    p: "¿Cómo se manejan las tallas?",
+    r: "Cada prenda lleva sus tallas y cuántas hay de cada una. Cuando una llega a cero, sale tachada y ya no se puede pedir. Las existencias las cambias tú, una por una o pegando tu inventario de Excel: si cada talla viene en su propia fila, las juntamos en una sola prenda.",
   },
   {
     p: "¿Cómo me pagan mis clientes?",

@@ -58,7 +58,7 @@ export function TarjetaRopa({ p, className, linea }: { p: Producto; className?: 
   const medidas = "(min-width: 1024px) 300px, 48vw"
   return (
     <article data-producto className={cn("prenda group relative flex min-w-0 flex-col", className)}>
-      <div className="relative overflow-hidden rounded-foto bg-placa">
+      <div className="relative isolate overflow-hidden rounded-foto bg-placa">
         <button type="button" onClick={abrir} tabIndex={-1} aria-hidden="true" className="block w-full">
           <span data-foto className="block bg-placa">
             <Foto key={foto} id={foto} alt="" ratio={ratio} widths={[300, 480, 720]} sizes={medidas} className={cn("prenda-foto w-full transition-opacity duration-300", segunda && "pointer-fine:group-hover:opacity-0", fuera && "opacity-55")} style={{ aspectRatio: ratio }} />

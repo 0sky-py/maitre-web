@@ -1,5 +1,6 @@
 import { Toaster } from "@/components/ui/sonner"
 import { Barra } from "@/inicio/barra"
+import { Caso } from "@/inicio/caso"
 import { Contacto, Pasos, Pie, Preguntas } from "@/inicio/cierre"
 import { Detalle } from "@/inicio/detalle"
 import { Max } from "@/inicio/max"
@@ -16,6 +17,7 @@ export default function App() {
       <main>
         <Portada />
         <Plantillas />
+        <Caso />
         <Max />
         <Detalle />
         <Panel />

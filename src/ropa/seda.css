@@ -104,7 +104,7 @@ html:root {
 
 /* Zapatos y bolsos: sin recuadro, solos sobre la página. */
 .sueltos {
-  --placa: transparent;
+  --placa: var(--fondo);
 }
 .sueltos .prenda-foto {
   object-fit: contain;

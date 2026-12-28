@@ -288,7 +288,7 @@ export function Pie() {
   const demo = origen.tipo === "demo"
   const deApple = productos.some((p) => p.marca === "Apple")
   return (
-    <footer className="mt-10 bg-placa text-[14px] text-suave">
+    <footer className="pie mt-10 bg-placa text-[14px] text-suave">
       <div className="contenido grid grid-cols-2 gap-x-6 gap-y-10 py-12 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:gap-x-10">
         <div className="max-lg:col-span-2">
           <p className="marca text-[19px] font-semibold tracking-[-0.02em] text-texto">{sitio.nombre}</p>

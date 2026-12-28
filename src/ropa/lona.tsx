@@ -310,7 +310,7 @@ function Puestos() {
   const { cats } = useVitrina()
   if (cats.length < 2) return null
   return (
-    <nav aria-label="Categorías" className="contenido mt-20 md:mt-28">
+    <nav aria-label="Explorar por categoría" className="contenido mt-20 md:mt-28">
       <ul className="border-t-2 border-texto">
         {cats.map((c) => (
           <li key={c.id} className="border-b-2 border-texto">

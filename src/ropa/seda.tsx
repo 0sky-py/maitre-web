@@ -151,13 +151,13 @@ function Salones() {
   const salas = cats.filter((c) => !c.extras).slice(0, 4)
   if (salas.length < 2) return null
   return (
-    <nav aria-label="Categorías" className="contenido mt-16 md:mt-24">
+    <nav aria-label="Explorar por categoría" className="contenido mt-16 md:mt-24">
       <ul className={cn("grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-4", salas.length === 3 && "md:grid-cols-3", salas.length === 4 && "md:grid-cols-4")}>
         {salas.map((c, i) => (
           // Con tres, en el celular la primera va a todo lo ancho.
           <li key={c.id} className={cn(salas.length === 3 && i === 0 && "max-md:col-span-2")}>
             <Enlace a={{ v: "categoria", id: c.id }} className="group block w-full text-center">
-              <span className={cn("block overflow-hidden bg-placa", salas.length === 3 && i === 0 ? "aspect-square md:aspect-2/3" : "aspect-2/3")}>
+              <span className={cn("isolate block overflow-hidden bg-placa", salas.length === 3 && i === 0 ? "aspect-square md:aspect-2/3" : "aspect-2/3")}>
                 <Foto id={c.foto || c.items.find((p) => p.foto)?.foto} alt="" ratio={2 / 3} widths={[400, 700, 1000]} sizes="(min-width: 768px) 400px, 92vw" className="funde size-full transition-transform duration-1000 ease-out group-hover:scale-[1.025]" style={{ objectPosition: "50% 20%" }} />
               </span>
               <span className="t-seda mt-4 block text-[clamp(1.7rem,1.35rem+1.5vw,2.7rem)] text-balance decoration-1 underline-offset-8 group-hover:underline">{c.nombre}</span>

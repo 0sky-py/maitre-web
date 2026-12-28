@@ -51,7 +51,7 @@ export function Preguntas() {
   )
 }
 
-const NEGOCIOS = ["una tienda de celulares", "una tienda de computadoras", "un restaurante", "una tienda de ropa", "una ferretería", "un taller", "un salón de belleza", "otro negocio"]
+const NEGOCIOS = ["una tienda de ropa", "una tienda de celulares", "una tienda de computadoras", "un restaurante", "una ferretería", "un taller", "un salón de belleza", "otro negocio"]
 const QUIERO = ["una tienda en línea", "un catálogo", "un menú con código QR", "una página para que me encuentren", "algo a la medida"]
 
 /** Una frase para completar en lugar de un formulario: es el mensaje que se envía por WhatsApp. */
@@ -124,6 +124,9 @@ export function Pie() {
         </div>
         <nav aria-label="Plantillas" className="grid content-start">
           <p className="mb-1 font-semibold">Plantillas</p>
+          <a className={a} href="demos/lino.html">Lino, ropa</a>
+          <a className={a} href="demos/lona.html">Lona, tenis y gorras</a>
+          <a className={a} href="demos/seda.html">Seda, vestidos y trajes</a>
           <a className={a} href="demos/titanio.html">Titanio, productos Apple</a>
           <a className={a} href="demos/silicio.html">Silicio, computadoras</a>
           <a className={a} href="demos/chispa.html">Chispa, comida rápida</a>
@@ -149,7 +152,7 @@ export function Pie() {
         <div className="grid gap-2.5 border-t pt-6 text-[12px] leading-[1.5] text-suave">
           <p>Precios en quetzales. El pago para empezar cubre el diseño y la puesta en línea; los planes Firma y Max se cotizan según el proyecto.</p>
           <p>
-            Los negocios de los ejemplos son ficticios, igual que sus precios. Fotos de Unsplash y Pexels. Apple, iPhone, Mac, iPad, Apple Watch, AirPods, GeForce, Ryzen, Core y las demás marcas son de sus dueños; {MARCA} no está afiliada a ellas ni vende sus productos.
+            Los negocios de los ejemplos son ficticios, igual que sus precios. Fotos de Unsplash y Pexels. Apple, iPhone, Mac, iPad, Apple Watch, AirPods, GeForce, Ryzen, Core, Jordan, Nike, New Balance y las demás marcas son de sus dueños; {MARCA} no está afiliada a ellas ni vende sus productos.
           </p>
           <p>© 2026 {MARCA}</p>
         </div>

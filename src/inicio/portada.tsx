@@ -11,7 +11,8 @@ import { techo, vista } from "./vistas"
 
 const ESCENAS = [
   { id: "titanio", corto: "Apple", largo: "Productos Apple" },
-  { id: "silicio", corto: "Computadoras", largo: "Componentes de PC" },
+  { id: "seda", corto: "Ropa", largo: "Ropa" },
+  { id: "silicio", corto: "PC", largo: "Componentes de PC" },
   { id: "ceniza", corto: "Restaurante", largo: "Restaurante" },
 ] as const
 

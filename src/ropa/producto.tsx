@@ -265,11 +265,12 @@ function Fotos({ fotos, nombre }: { fotos: string[]; nombre: string }) {
         ref={pista}
         role="group"
         aria-label={`Fotos de ${nombre}`}
+        tabIndex={lista.length > 1 ? 0 : undefined}
         onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
         className={cn("flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] lg:grid lg:gap-2 lg:overflow-visible [&::-webkit-scrollbar]:hidden", lista.length > 1 && "lg:grid-cols-2")}
       >
         {lista.map((f, k) => (
-          <div key={f + k} className={cn("w-full flex-none snap-center overflow-hidden bg-placa lg:rounded-foto", lista.length % 2 === 1 && k === 0 && lista.length > 1 && "lg:col-span-2")}>
+          <div key={f + k} className={cn("isolate w-full flex-none snap-center overflow-hidden bg-placa lg:rounded-foto", lista.length % 2 === 1 && k === 0 && lista.length > 1 && "lg:col-span-2")}>
             <Foto
               id={f}
               alt={k === 0 ? nombre : `${nombre}, foto ${k + 1}`}

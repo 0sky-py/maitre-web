@@ -22,7 +22,7 @@ export function Flecha({ lado, onClick, disabled, className }: { lado: "izq" | "
 }
 
 /** Fila de tarjetas que se desliza con el dedo (es el scroll normal del celular) y con flechas en computadora. */
-export function Repisa({ id, titulo, resto, accion, children, className, enfocable }: { id?: string; titulo: string; resto?: string; accion?: ReactNode; children: ReactNode; className?: string; /** Cuando adentro no hay enlaces ni botones, la fila se recorre con el teclado. */ enfocable?: boolean }) {
+export function Repisa({ id, titulo, resto, accion, filtro, clave, children, className, enfocable }: { id?: string; titulo: string; resto?: string; accion?: ReactNode; /** Va entre el título y la fila. */ filtro?: ReactNode; /** Cuando cambia, la fila vuelve al principio. */ clave?: string; children: ReactNode; className?: string; /** Cuando adentro no hay enlaces ni botones, la fila se recorre con el teclado. */ enfocable?: boolean }) {
   const pista = useRef<HTMLDivElement>(null)
   const [borde, setBorde] = useState({ ini: true, fin: true })
   const medir = useCallback(() => {
@@ -37,6 +37,9 @@ export function Repisa({ id, titulo, resto, accion, children, className, enfocab
     ro.observe(el)
     return () => ro.disconnect()
   }, [medir, children])
+  useEffect(() => {
+    if (pista.current) pista.current.scrollLeft = 0
+  }, [clave])
   const mover = (d: number) => {
     const el = pista.current
     if (el) el.scrollBy({ left: d * Math.max(280, el.clientWidth * 0.8), behavior: reducido() ? "auto" : "smooth" })
@@ -49,6 +52,7 @@ export function Repisa({ id, titulo, resto, accion, children, className, enfocab
         </h2>
         {accion}
       </div>
+      {filtro && <div className="contenido mt-5 md:mt-6">{filtro}</div>}
       <div ref={pista} onScroll={medir} {...(enfocable ? { tabIndex: 0, role: "group", "aria-label": titulo } : {})} className="repisa mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 md:mt-8 md:gap-5">
         {children}
       </div>

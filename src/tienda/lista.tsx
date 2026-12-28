@@ -153,6 +153,7 @@ function Catalogo({ titulo, resto, base, vacio }: { titulo: string; resto: strin
                 )}
               </div>
             </div>
+            {vista.length > 0 && <h2 className="sr-only">Productos</h2>}
             {vista.length ? (
               <div className={cn("grid grid-cols-2 gap-x-3.5 gap-y-9 sm:gap-x-5", conFiltros ? "md:grid-cols-3" : "md:grid-cols-3 lg:grid-cols-4")}>
                 {vista.map((p) => (
