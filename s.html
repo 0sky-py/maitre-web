@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>S</title>
+<style>html,body{margin:0;background:#fff;overflow:hidden}#g{display:grid}#g i{display:block;background:#444 center/cover no-repeat}</style></head>
+<body><div id="g" aria-hidden="true"></div><script>
+const q=new URLSearchParams(location.search),c=+q.get('c')||6,r=q.get('r')||'2/3',W=innerWidth/c,[a,b]=r.split('/').map(Number),w=Math.ceil(W*1.6);
+g.style.gridTemplateColumns=`repeat(${c},1fr)`;
+let n=0;const l=(q.get('u')||'').split(',').filter(Boolean);
+l.forEach((x,k)=>{const h=Math.round(w*b/a),p=/^\d{4,9}$/.test(x),s=p?`https://images.pexels.com/photos/${x}/pexels-photo-${x}.jpeg?auto=compress&cs=tinysrgb&w=${w}&h=${h}&fit=crop`:`https://images.unsplash.com/photo-${x}?auto=format&w=${w}&h=${h}&fit=crop&q=80`;
+const e=document.createElement('i');e.style.aspectRatio=r;g.append(e);const im=new Image;im.onload=()=>{e.style.backgroundImage=`url('${s}')`;document.title='S '+ ++n+'/'+l.length};im.src=s})
+</script></body></html>
