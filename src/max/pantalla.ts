@@ -19,6 +19,8 @@ export interface Pantalla {
   limpia(w: number, h: number, maximo: number): void
   /** Dibuja el momento `f`, que cae entre los cuadros a y b. `k` es cuánto se ve de b, de 0 a 1. */
   pinta(c: Caja, f: number, a: number, b: number, k: number): void
+  /** Aclara lo oscuro sin quemar lo claro: 1 es sin cambio y 3 es mucha luz. Solo con tarjeta gráfica. */
+  luz: number
   cierra(): void
 }
 
@@ -53,7 +55,7 @@ in vec2 uv;
 out vec4 color;
 uniform sampler2D A, B, mapa;
 uniform int ia, ib, columnas, pasos;
-uniform float f, k;
+uniform float f, k, luz;
 uniform vec2 celda, hoja, alcance, tam, orilla, nivel;
 
 float lee(int n, vec2 p) {
@@ -108,6 +110,12 @@ void main() {
   c /= (wa > .004 ? wa : 0.) + (wb > .004 ? wb : 0.);
   // Safari abre el blanco del video un poco gris: se empareja para que el cuadro no se note sobre el fondo.
   c = clamp(c * nivel.x + nivel.y, 0., 1.);
+  if (luz > 1.) {
+    c = 1. - pow(1. - c, vec3(luz));
+    // Al aclarar se notan los cuadritos de la compresión: un grano muy fino los disimula, sin tocar el negro del fondo.
+    float grano = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5;
+    c += grano * .02 * min(1., (luz - 1.) / 2.) * smoothstep(0., .06, c.g);
+  }
   float v = 1.;
   if (orilla.x > 0.) v *= clamp(uv.y / orilla.x, 0., 1.);
   if (orilla.y > 0.) v *= clamp((1. - uv.y) / orilla.y, 0., 1.);
@@ -120,6 +128,7 @@ const COLUMNAS = { g: 25, c: 40 }
 
 /** Con la tarjeta gráfica (WebGL 2). */
 class Grafica implements Pantalla {
+  luz = 1
   private cuadros = new Map<number, WebGLTexture>()
   private libres: WebGLTexture[] = []
   private prog: WebGLProgram | null = null
@@ -190,7 +199,7 @@ class Grafica implements Pantalla {
     if (!prog || this.perdida) return false
     if (this.u.caja !== undefined) return true
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(`La tarjeta gráfica no aceptó el programa: ${gl.getProgramInfoLog(prog)}`)
-    for (const n of ["caja", "A", "B", "mapa", "ia", "ib", "columnas", "pasos", "f", "k", "celda", "hoja", "alcance", "tam", "orilla", "nivel"]) this.u[n] = gl.getUniformLocation(prog, n)
+    for (const n of ["caja", "A", "B", "mapa", "ia", "ib", "columnas", "pasos", "f", "k", "luz", "celda", "hoja", "alcance", "tam", "orilla", "nivel"]) this.u[n] = gl.getUniformLocation(prog, n)
     gl.useProgram(prog)
     gl.uniform1i(this.u.A, 0)
     gl.uniform1i(this.u.B, 1)
@@ -299,6 +308,7 @@ class Grafica implements Pantalla {
     gl.uniform2f(u.hoja, this.tamHoja[0], this.tamHoja[1])
     gl.uniform1f(u.f, f)
     gl.uniform1f(u.k, k)
+    gl.uniform1f(u.luz, this.luz)
     gl.uniform2f(u.orilla, c.y > 0 ? ORILLA : 0, c.y + c.h < h ? ORILLA : 0)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   }
@@ -330,6 +340,7 @@ async function copiar(vf: VideoFrame): Promise<ImageBitmap | HTMLCanvasElement> 
 
 /** Sin tarjeta gráfica: mezcla los dos cuadros vecinos en un lienzo normal. */
 class Sencilla implements Pantalla {
+  luz = 1
   private cuadros = new Map<number, ImageBitmap | HTMLCanvasElement | HTMLImageElement>()
   private ctx: CanvasRenderingContext2D
   private h = 1

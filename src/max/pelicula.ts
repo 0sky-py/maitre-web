@@ -212,8 +212,9 @@ export function usePelicula(nombre: string, seccion: RefObject<HTMLElement | nul
   }, [seccion, lienzo, fondo, margen, movil, nombre, plana])
 
   /** Dibuja el avance p de la película en la caja dada, dentro de un escenario de w por h. */
-  const dibuja = (p: number, w: number, h: number, c: Caja, calma: number) => {
+  const dibuja = (p: number, w: number, h: number, c: Caja, calma: number, luz = 1) => {
     try {
+      if (pantalla.current) pantalla.current.luz = luz
       pantalla.current?.limpia(w, h, movil ? 2 : 1.5)
       rollo.current?.dibujar(p, c, calma)
     } catch (e) {

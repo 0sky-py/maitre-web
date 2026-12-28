@@ -60,7 +60,9 @@ Si algo de eso falta, hay respaldo: 120 fotos sueltas (`g/` y `c/`) cuando no se
 
 Qué hace cada pieza de `src/max/`: `motor.ts` mide el avance, `video.ts` abre los cuadros del MP4, `pelicula.ts` elige entre el video y las fotos, `pantalla.ts` los dibuja, `cine.tsx` los junta con los textos, y `ventana.tsx` mete la foto en las letras. Si la persona pide menos movimiento en su teléfono, la película se muestra como fotos fijas.
 
-**Prueba en iPhone:** cada vez que cambia algo de esto, GitHub abre las páginas en Safari dentro de un iPhone simulado y revisa que no haya errores (`.github/workflows/iphone.yml`). Se ve en la pestaña Actions.
+**Prueba en iPhone:** en la pestaña Actions, "Prueba en iPhone" y luego "Run workflow". GitHub abre las páginas en Safari dentro de un iPhone simulado, revisa que no haya errores y deja las capturas (`herramientas/iphone/`).
+
+**Tomas muy oscuras:** la propiedad `luz` de `Cine` aclara la película por tramos, sin volver a hacerla (mira `src/max/volcan.tsx`).
 
 ## Pagos con tarjeta
 

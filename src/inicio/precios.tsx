@@ -11,6 +11,9 @@ import { cn } from "@/lib/utils"
 export function Precios() {
   const [anual, setAnual] = useState(false)
   const [abierta, setAbierta] = useState(false)
+  // En celular se ve un plan a la vez, y arriba se comparan los nombres y precios de todos.
+  const chicos = planes.filter((p) => p.id !== "Max")
+  const [cual, setCual] = useState(chicos.find((p) => p.destacado)?.id)
   return (
     <section id="precios" className="py-16 md:py-28">
       <div className="contenido flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
@@ -27,9 +30,21 @@ export function Precios() {
         </div>
       </div>
 
-      <div className="mt-8 md:mt-12 max-lg:repisa max-lg:flex max-lg:snap-x max-lg:snap-mandatory max-lg:gap-3 max-lg:overflow-x-auto max-lg:pb-2 lg:contenido lg:grid lg:grid-cols-4">
-        {planes.filter((p) => p.id !== "Max").map((p, k) => (
-          <Columna key={p.id} p={p} anual={anual} primera={k === 0} />
+      <div role="radiogroup" aria-label="Plan" className="contenido mt-7 grid grid-cols-4 gap-1.5 md:hidden">
+        {chicos.map((p) => (
+          <label
+            key={p.id}
+            className="relative grid cursor-pointer gap-0.5 rounded-2xl bg-placa py-3 text-center text-[clamp(12px,3.5vw,13.5px)] leading-tight font-semibold tracking-[-0.01em] ring-foreground transition has-checked:bg-background has-checked:ring-2 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
+          >
+            <input type="radio" name="plan" checked={cual === p.id} onChange={() => setCual(p.id)} className="absolute inset-0 cursor-pointer opacity-0" />
+            {p.nombre}
+            <span className="font-normal text-suave tabular-nums">{quetzales(anual ? p.anual : p.mes)}</span>
+          </label>
+        ))}
+      </div>
+      <div className="contenido mt-3 md:mt-12 md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:gap-3 lg:grid lg:grid-cols-4">
+        {chicos.map((p, k) => (
+          <Columna key={p.id} p={p} anual={anual} primera={k === 0} oculta={cual !== p.id} />
         ))}
       </div>
       <TarjetaMax p={planes.find((p) => p.id === "Max")!} anual={anual} />
@@ -171,13 +186,13 @@ function Asoma({ acabado, className }: { acabado: Acabado; className?: string })
   )
 }
 
-function Columna({ p, anual, primera }: { p: Plan; anual: boolean; primera: boolean }) {
+function Columna({ p, anual, primera, oculta }: { p: Plan; anual: boolean; primera: boolean; /** En celular solo se ve el plan elegido. */ oculta: boolean }) {
   const armable = p.id !== "Firma"
   return (
-    <article className={cn("flex w-[min(80vw,310px)] flex-col rounded-[28px] bg-placa p-7 lg:w-auto lg:rounded-none lg:bg-transparent lg:px-6 lg:py-2", primera ? "lg:pl-0" : "lg:border-l")}>
-      <p className="h-5 text-[14px] font-medium text-jade">{p.destacado}</p>
+    <article className={cn("flex flex-col rounded-[28px] bg-placa p-7 lg:rounded-none lg:bg-transparent lg:px-6 lg:py-2", primera ? "lg:pl-0" : "lg:border-l", oculta && "max-md:hidden")}>
+      <p className={cn("h-5 text-[14px] font-medium text-jade", !p.destacado && "max-md:hidden")}>{p.destacado}</p>
       <h3 className="mt-1 text-[26px] leading-none font-semibold tracking-[-0.03em]">{p.nombre}</h3>
-      <p className="mt-2.5 min-h-[2.8em] text-[15px] leading-snug text-pretty text-suave">{p.desc}</p>
+      <p className="mt-2.5 text-[15px] md:min-h-[2.8em] leading-snug text-pretty text-suave">{p.desc}</p>
       <p className="mt-5 flex items-baseline gap-1.5" aria-live="polite">
         <span className="text-[38px] leading-none font-semibold tracking-[-0.045em] tabular-nums">{quetzales(anual ? p.anual : p.mes)}</span>
         <span className="text-[15px] text-suave">{anual ? "al año" : "al mes"}</span>
@@ -207,7 +222,7 @@ function Columna({ p, anual, primera }: { p: Plan; anual: boolean; primera: bool
       </ul>
       {p.tarjeta && (
         <div className="mt-auto pt-8">
-          <Asoma acabado={p.tarjeta} />
+          <Asoma acabado={p.tarjeta} className="max-md:max-w-sm" />
         </div>
       )}
     </article>

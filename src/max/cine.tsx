@@ -41,6 +41,7 @@ export function Cine({
   cel,
   fondo,
   pelicula,
+  luz,
   encima,
   alPintar,
   antes = "200%",
@@ -56,6 +57,8 @@ export function Cine({
   fondo: string
   /** Relación entre el avance de la sección y el de la película. */
   pelicula: Claves
+  /** Luz extra según el avance, para tomas muy oscuras: 1 es como salió la película. */
+  luz?: Claves
   encima?: ReactNode
   alPintar?: (p: number, m: Medida, caja: { x: number; y: number; w: number; h: number }) => void
   /** Desde qué tan lejos se empieza a bajar la película, en alturas de pantalla. */
@@ -88,7 +91,7 @@ export function Cine({
       const x = w / 2 - ancho / 2 + dx * w
       const centro = h / 2 + dy * h
       const y = (cuadrada && e.despeja ? Math.max(centro, TEXTO + claves(p, e.despeja) * alto) : centro) - alto / 2
-      dibuja(claves(p, cinta), w, h, { x, y, w: ancho, h: alto }, m.calma)
+      dibuja(claves(p, cinta), w, h, { x, y, w: ancho, h: alto }, m.calma, luz && claves(p, luz))
       sec.current?.style.setProperty("--p", p.toFixed(4))
       tomas.forEach((t, i) => {
         const el = textos.current[i]

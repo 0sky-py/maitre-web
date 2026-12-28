@@ -36,7 +36,7 @@ export function Barra() {
         </Button>
         <Sheet open={abierto} onOpenChange={setAbierto}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="-mr-2 lg:hidden" aria-label="Abrir el menú">
+            <Button variant="ghost" size="icon" className="-mr-2 max-[339px]:ml-auto lg:hidden" aria-label="Abrir el menú">
               <Menu className="size-5" />
             </Button>
           </SheetTrigger>
