@@ -6,6 +6,7 @@ import type { Caja, Pantalla } from "./pantalla"
  * Así la película lleva cuatro veces más cuadros que con fotos sueltas y pesa lo mismo, y se puede avanzar,
  * regresar o saltar sin esperas. Los videos salen de herramientas/ con un cuadro completo de cada ocho: con esos y el
  * mapa de movimiento ya se arma cualquier momento, y los demás se abren para que se vea nítido al ir despacio.
+ * En el archivo, los completos van primero y repartidos por toda la película, así que sirve desde que empieza a bajar.
  */
 type Trozo = { ini: number; tam: number; clave: boolean }
 type Indice = { config: VideoDecoderConfig; trozos: Trozo[]; /** Primer cuadro de cada grupo; el último valor es el total. */ grupos: number[] }
@@ -103,8 +104,12 @@ export class Video {
   /** Segundos que lleva sin tener listo el cuadro que toca. */
   private tarde = 0
   private vistos: number[] = []
+  /** Si un cuadro todavía hace falta donde va la película ahora. */
+  private sirve: (i: number) => boolean = () => true
   private fallas = 0
   private empuje = 0
+  /** Cuándo salió el último cuadro del decodificador. */
+  private salio = 0
   private vivo = true
 
   constructor(
@@ -153,9 +158,15 @@ export class Video {
     const d = new VideoDecoder({
       output: (vf) => {
         // Hay navegadores que regresan los cuadros con el número equivocado, pero siempre en orden: si no cuadra, es el que sigue en la cola.
+        this.salio = performance.now()
         const [i] = cola.splice(Math.max(0, cola.indexOf(Math.round(vf.timestamp / 1000))), 1)
         if (cola !== this.camino || i === undefined) vf.close()
-        else void this.recibe(i, vf)
+        else if (this.sirve(i)) void this.recibe(i, vf)
+        else {
+          // La persona ya pasó de ahí: ni se guarda.
+          vf.close()
+          this.llenos.delete(this.grupo(i))
+        }
       },
       error: (e) => {
         if (cola !== this.camino) return
@@ -213,26 +224,33 @@ export class Video {
     const g = this.grupo(tope(Math.round(this.f + this.vel * 0.025), 0, ix.trozos.length - 1))
     const d = this.vel >= 0 ? 1 : -1
     // Primero, el cuadro completo de este grupo y del que sigue: con esos dos ya se puede dibujar cualquier momento de en medio.
-    // Después todos los de este grupo, si va a una velocidad en que se alcanzan a ver y el equipo no viene atrasado.
+    // Si todavía no han llegado, los más cercanos que sí. Después todos los de este grupo, si va a una velocidad en que se
+    // alcanzan a ver y el equipo no viene atrasado.
+    const llego = (i: number) => ix.trozos[i].ini + ix.trozos[i].tam <= this.hay
+    const busca = (x: number, hacia: number) => {
+      while (x >= 0 && x < n && !llego(ix.grupos[x])) x += hacia
+      return x
+    }
     const rapidez = Math.abs(this.vel)
     const rapido = rapidez > 110 || (this.tarde > 0.09 && rapidez > 20)
-    const claves = [g, g + 1, g + (d > 0 ? 2 : -1), g + 3 * d, g + 4 * d].filter((x) => x >= 0 && x < n)
+    const claves = [...new Set([busca(g, -1), busca(g + 1, 1), busca(g + (d > 0 ? 2 : -1), d), busca(g + 3 * d, d), busca(g + 4 * d, d)])].filter((x) => x >= 0 && x < n)
     const enteros = rapido ? [] : [g, g + d].filter((x) => x >= 0 && x < n)
 
-    const sobra = (x: number) => !enteros.includes(x) && x !== g
-    for (const i of pantalla.guardados()) {
+    this.sirve = (i) => {
       const x = this.grupo(i)
-      if (this.vistos.includes(i) || (ix.trozos[i].clave ? Math.abs(x - g) <= 5 : !sobra(x))) continue
+      return ix.trozos[i].clave ? Math.abs(x - g) <= 5 || claves.includes(x) : x === g || enteros.includes(x)
+    }
+    for (const i of pantalla.guardados()) {
+      if (this.sirve(i) || this.vistos.includes(i)) continue
       pantalla.quita(i)
-      this.llenos.delete(x)
+      this.llenos.delete(this.grupo(i))
     }
     // Lo que venía en camino ya no sirve: se cancela para atender lo de ahora.
-    if (this.camino.length && this.camino.every((i) => Math.abs(this.grupo(i) - g) > 3)) this.olvida()
+    if (this.camino.length && this.camino.every((i) => Math.abs(this.grupo(i) - g) > 3 && !claves.includes(this.grupo(i)))) this.olvida()
     const pide = (x: number, completo: boolean) => {
       const ini = ix.grupos[x]
       const fin = completo ? ix.grupos[x + 1] : ini + 1
-      const ult = ix.trozos[fin - 1]
-      if (this.camino.length > 9 || this.llenos.has(x) || this.camino.includes(fin - 1) || ult.ini + ult.tam > this.hay || (!completo && (pantalla.tiene(ini) || this.camino.includes(ini)))) return
+      if (this.camino.length > 9 || this.llenos.has(x) || this.camino.includes(fin - 1) || !llego(ini) || !llego(fin - 1) || (!completo && (pantalla.tiene(ini) || this.camino.includes(ini)))) return
       const dec = this.motor()
       for (let i = ini; i < fin; i++) {
         const t = ix.trozos[i]
@@ -242,17 +260,35 @@ export class Video {
       if (completo) this.llenos.add(x)
     }
     try {
-      claves.slice(0, 2).forEach((x) => pide(x, false))
-      if (enteros.length) pide(enteros[0], true)
-      claves.slice(2).forEach((x) => pide(x, false))
-      if (enteros.length > 1) pide(enteros[1], true)
+      claves.forEach((x) => pide(x, false))
+      enteros.forEach((x) => pide(x, true))
     } catch (e) {
       if (++this.fallas > 3) return this.falla(e)
       this.olvida()
     }
-    // Algunos decodificadores se guardan los últimos cuadros hasta recibir más: si no llegan, se les pide que los suelten.
-    clearTimeout(this.empuje)
-    if (this.camino.length) this.empuje = window.setTimeout(() => this.dec?.state === "configured" && this.dec.flush().catch(() => {}), 45)
+    this.apura()
+  }
+
+  /** Algunos decodificadores se guardan los últimos cuadros hasta recibir más: si no sale nada en un rato, se les pide que los suelten. */
+  private apura() {
+    if (this.empuje || !this.camino.length) return
+    this.empuje = window.setTimeout(() => {
+      this.empuje = 0
+      const cola = this.camino
+      const antes = [...cola]
+      if (this.dec?.state === "configured" && performance.now() - this.salio > 90) {
+        this.dec.flush().then(
+          () => {
+            // Ya soltó todo lo que tenía: si algo de eso no salió, no va a salir. Se vuelve a pedir.
+            if (cola !== this.camino || !antes.some((i) => cola.includes(i))) return
+            this.olvida()
+            this.abrir()
+          },
+          () => {}
+        )
+      }
+      this.apura()
+    }, 45)
   }
 
   /**
@@ -274,8 +310,8 @@ export class Video {
     let a = Math.floor(f)
     let b = Math.ceil(f)
     this.tarde = pantalla.tiene(a) && pantalla.tiene(b) ? Math.max(0, this.tarde - dt * 0.5) : this.tarde + dt
-    while (a >= 0 && !pantalla.tiene(a) && f - a < 24) a--
-    while (b <= ult && !pantalla.tiene(b) && b - f < 24) b++
+    while (a >= 0 && !pantalla.tiene(a) && f - a < 72) a--
+    while (b <= ult && !pantalla.tiene(b) && b - f < 72) b++
     const hayA = pantalla.tiene(a)
     const hayB = pantalla.tiene(b)
     if (hayA || hayB) {

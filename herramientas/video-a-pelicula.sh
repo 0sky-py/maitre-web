@@ -33,6 +33,7 @@ ffmpeg -v error -y -i "$maestro" -an -filter_complex "[0:v]select='lt(mod(n*120\
   -map "[a]" -frames:v 120 -c:v libwebp -q:v 78 -f image2 -start_number 0 "$salida/g/%03d.webp" \
   -map "[c]" -fps_mode passthrough -frames:v 120 -c:v libwebp -q:v 70 -f image2 -start_number 0 "$salida/c/%03d.webp"
 rm -f "$maestro"
+python3 "$(dirname "$0")/ordena.py" "$salida/g.mp4" "$salida/c.mp4"
 echo "Falta el mapa de movimiento. Tarda unos minutos."
 python3 "$(dirname "$0")/movimiento.py" "$salida"
 echo "Listo: public/max/$nombre"

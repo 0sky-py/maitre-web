@@ -91,9 +91,10 @@ void main() {
     m = mueve(i, uv - (t - .5) * m);
     pa -= t * m;
     pb += (1. - t) * m;
-    // Si faltan cuadros de en medio, se sigue el camino paso por paso hasta el que sí está.
-    for (int j = i - 1; j >= ia; j--) pa -= mueve(j, pa - .5 * mueve(j, pa));
-    for (int j = i + 1; j < ib; j++) pb += mueve(j, pb + .5 * mueve(j, pb));
+    // Si faltan cuadros de en medio, se sigue el camino paso por paso hasta el que sí está. Si falta mucho, con menos detalle.
+    bool fino = ib - ia <= 8;
+    for (int j = i - 1; j >= ia; j--) pa -= mueve(j, fino ? pa - .5 * mueve(j, pa) : pa);
+    for (int j = i + 1; j < ib; j++) pb += mueve(j, fino ? pb + .5 * mueve(j, pb) : pb);
     // Lo que en un cuadro quedó fuera de la imagen se toma del otro.
     float da = dentro(pa), db = dentro(pb);
     if (da + db > .01) {

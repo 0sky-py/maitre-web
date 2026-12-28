@@ -130,8 +130,9 @@ jobs:
           run-id: ${{ needs.plan.outputs.usar || github.run_id }}
           github-token: ${{ github.token }}
       - run: python herramientas/render/convierte.py ${{ matrix.tono }} /tmp/${{ matrix.modelo }} public/max/${{ matrix.modelo }}
-      - name: Mapa de movimiento
+      - name: Orden del video y mapa de movimiento
         run: |
+          python herramientas/ordena.py public/max/${{ matrix.modelo }}/g.mp4 public/max/${{ matrix.modelo }}/c.mp4
           (cd herramientas/render && python texturas.py && python movimiento.py ${{ matrix.modelo }} /tmp/movimiento.npy)
           python herramientas/movimiento.py public/max/${{ matrix.modelo }} /tmp/movimiento.npy
       - name: Guardar en el repositorio
