@@ -1,13 +1,14 @@
 import { tope } from "./motor"
+import type { Caja, Pantalla } from "./pantalla"
 
 /**
  * Abre un MP4 cuadro por cuadro con el decodificador del propio teléfono o computadora (WebCodecs).
  * Así la película lleva cuatro veces más cuadros que con fotos sueltas y pesa lo mismo, y se puede avanzar,
- * regresar o saltar sin esperas. Los videos salen de herramientas/ con un cuadro completo de cada ocho.
+ * regresar o saltar sin esperas. Los videos salen de herramientas/ con un cuadro completo de cada ocho: con esos y el
+ * mapa de movimiento ya se arma cualquier momento, y los demás se abren para que se vea nítido al ir despacio.
  */
 type Trozo = { ini: number; tam: number; clave: boolean }
 type Indice = { config: VideoDecoderConfig; trozos: Trozo[]; /** Primer cuadro de cada grupo; el último valor es el total. */ grupos: number[] }
-type Cuadro = ImageBitmap | HTMLCanvasElement
 
 /** Lee el índice del MP4: dónde está cada cuadro y con qué se abre. Devuelve null si todavía no ha llegado completo. */
 function indice(b: Uint8Array): Indice | null {
@@ -92,9 +93,8 @@ export class Video {
   private ix: Indice | null = null
   private dec: VideoDecoder | null = null
   private corte = new AbortController()
-  private cuadros = new Map<number, Cuadro>()
-  /** Cuadros que ya se mandaron a abrir y todavía no regresan. */
-  private camino = new Set<number>()
+  /** Cuadros que ya se mandaron a abrir y todavía no regresan, en orden. */
+  private camino: number[] = []
   /** Grupos abiertos completos. */
   private llenos = new Set<number>()
   private f = 0
@@ -102,17 +102,16 @@ export class Video {
   private hora = 0
   /** Segundos que lleva sin tener listo el cuadro que toca. */
   private tarde = 0
-  private ultimo = -1
+  private vistos: number[] = []
   private fallas = 0
   private empuje = 0
   private vivo = true
 
   constructor(
     private url: string,
+    private pantalla: Pantalla,
     private avisa: () => void,
-    private falla: (e: unknown) => void,
-    /** Cuántos grupos de ocho cuadros se guardan abiertos: más es más fluido, pero usa más memoria. */
-    private cupo = 4
+    private falla: (e: unknown) => void
   ) {}
 
   async cargar() {
@@ -140,14 +139,27 @@ export class Video {
     }
   }
 
+  /** La pantalla perdió todo lo que tenía guardado: se vuelve a abrir. */
+  repite() {
+    this.llenos.clear()
+    this.vistos = []
+    this.abrir()
+  }
+
   private motor() {
     if (this.dec && this.dec.state !== "closed") return this.dec
     this.olvida()
+    const cola = this.camino
     const d = new VideoDecoder({
-      output: (vf) => void this.recibe(vf),
+      output: (vf) => {
+        // Hay navegadores que regresan los cuadros con el número equivocado, pero siempre en orden: si no cuadra, es el que sigue en la cola.
+        const [i] = cola.splice(Math.max(0, cola.indexOf(Math.round(vf.timestamp / 1000))), 1)
+        if (cola !== this.camino || i === undefined) vf.close()
+        else void this.recibe(i, vf)
+      },
       error: (e) => {
+        if (cola !== this.camino) return
         // El navegador puede cerrar el decodificador si la pestaña estuvo escondida: se abre otro. Si falla seguido, se usan las fotos.
-        this.dec = null
         this.olvida()
         if (this.vivo && ++this.fallas > 3) this.falla(e)
         else setTimeout(() => this.abrir(), 60)
@@ -158,32 +170,24 @@ export class Video {
     return d
   }
 
-  /** Lo que iba en camino no va a llegar: sus grupos se tienen que abrir otra vez. */
+  /** Suelta el decodificador con lo que llevaba en camino: esos grupos se tienen que abrir otra vez. */
   private olvida() {
     this.camino.forEach((i) => this.llenos.delete(this.grupo(i)))
-    this.camino.clear()
+    this.camino = []
+    if (this.dec && this.dec.state !== "closed") this.dec.close()
+    this.dec = null
   }
 
-  private async recibe(vf: VideoFrame) {
-    const i = Math.round(vf.timestamp / 1000)
-    let c: Cuadro
+  private async recibe(i: number, vf: VideoFrame) {
     try {
-      c = await createImageBitmap(vf)
-    } catch {
-      // Navegadores que no copian el cuadro directo: se dibuja en un lienzo aparte.
-      const l = document.createElement("canvas")
-      l.width = vf.displayWidth
-      l.height = vf.displayHeight
-      l.getContext("2d", { alpha: false })!.drawImage(vf, 0, 0)
-      c = l
+      if (this.vivo) await this.pantalla.pon(i, vf)
+      this.fallas = 0
+    } catch (e) {
+      this.llenos.delete(this.grupo(i))
+      if (this.vivo && ++this.fallas > 3) this.falla(e)
     }
     vf.close()
-    this.camino.delete(i)
-    if (!this.vivo) return suelta(c)
-    const viejo = this.cuadros.get(i)
-    if (viejo) suelta(viejo)
-    this.cuadros.set(i, c)
-    this.fallas = 0
+    if (!this.vivo) return this.pantalla.quita(i)
     this.avisa()
     this.abrir()
   }
@@ -202,111 +206,91 @@ export class Video {
 
   /** Decide qué abrir según dónde está y hacia dónde va, y suelta lo que quedó lejos. */
   private abrir() {
-    const { ix } = this
+    const { ix, pantalla } = this
     if (!ix || !this.vivo) return
     const n = ix.grupos.length - 1
     // Se adelanta un poco: lo que se abre ahora se va a ver dentro de unos milisegundos.
     const g = this.grupo(tope(Math.round(this.f + this.vel * 0.025), 0, ix.trozos.length - 1))
     const d = this.vel >= 0 ? 1 : -1
-    // Muy rápido no da tiempo de ver cada cuadro, y un equipo lento no alcanza a abrirlos todos:
-    // en esos casos se abre solo el primero de cada grupo, y la mezcla une uno con otro.
+    // Primero, el cuadro completo de este grupo y del que sigue: con esos dos ya se puede dibujar cualquier momento de en medio.
+    // Después todos los de este grupo, si va a una velocidad en que se alcanzan a ver y el equipo no viene atrasado.
     const rapidez = Math.abs(this.vel)
-    const rapido = rapidez > 190 || (this.tarde > 0.09 && rapidez > 30)
-    const quiero = (rapido ? [g, g + d, g + 2 * d, g - d, g + 3 * d] : [g, g + d, g - d, g + 2 * d].slice(0, this.cupo)).filter((x) => x >= 0 && x < n)
+    const rapido = rapidez > 110 || (this.tarde > 0.09 && rapidez > 20)
+    const claves = [g, g + 1, g + (d > 0 ? 2 : -1), g + 3 * d, g + 4 * d].filter((x) => x >= 0 && x < n)
+    const enteros = rapido ? [] : [g, g + d].filter((x) => x >= 0 && x < n)
 
-    for (const [i, c] of this.cuadros) {
+    const sobra = (x: number) => !enteros.includes(x) && x !== g
+    for (const i of pantalla.guardados()) {
       const x = this.grupo(i)
-      if (quiero.includes(x) || i === this.ultimo || (this.cuadros.size < this.cupo * 8 && Math.abs(x - g) <= this.cupo)) continue
-      suelta(c)
-      this.cuadros.delete(i)
+      if (this.vistos.includes(i) || (ix.trozos[i].clave ? Math.abs(x - g) <= 5 : !sobra(x))) continue
+      pantalla.quita(i)
       this.llenos.delete(x)
     }
     // Lo que venía en camino ya no sirve: se cancela para atender lo de ahora.
-    if (this.camino.size && this.dec && [...this.camino].every((i) => Math.abs(this.grupo(i) - g) > 2)) {
-      this.olvida()
-      this.dec.reset()
-      this.dec.configure(ix.config)
-    }
-    for (const x of quiero) {
-      if (this.camino.size > 9) break
+    if (this.camino.length && this.camino.every((i) => Math.abs(this.grupo(i) - g) > 3)) this.olvida()
+    const pide = (x: number, completo: boolean) => {
       const ini = ix.grupos[x]
-      const fin = rapido ? ini + 1 : ix.grupos[x + 1]
+      const fin = completo ? ix.grupos[x + 1] : ini + 1
       const ult = ix.trozos[fin - 1]
-      if (this.llenos.has(x) || this.camino.has(fin - 1) || ult.ini + ult.tam > this.hay || (rapido && this.cuadros.has(ini))) continue
+      if (this.camino.length > 9 || this.llenos.has(x) || this.camino.includes(fin - 1) || ult.ini + ult.tam > this.hay || (!completo && (pantalla.tiene(ini) || this.camino.includes(ini)))) return
       const dec = this.motor()
-      try {
-        for (let i = ini; i < fin; i++) {
-          const t = ix.trozos[i]
-          this.camino.add(i)
-          dec.decode(new EncodedVideoChunk({ type: t.clave ? "key" : "delta", timestamp: i * 1000, duration: 1000, data: this.b.subarray(t.ini, t.ini + t.tam) }))
-        }
-        if (!rapido) this.llenos.add(x)
-      } catch (e) {
-        if (++this.fallas > 3) return this.falla(e)
-        this.dec = null
-        this.olvida()
+      for (let i = ini; i < fin; i++) {
+        const t = ix.trozos[i]
+        this.camino.push(i)
+        dec.decode(new EncodedVideoChunk({ type: t.clave ? "key" : "delta", timestamp: i * 1000, duration: 1000, data: this.b.subarray(t.ini, t.ini + t.tam) }))
       }
+      if (completo) this.llenos.add(x)
+    }
+    try {
+      claves.slice(0, 2).forEach((x) => pide(x, false))
+      if (enteros.length) pide(enteros[0], true)
+      claves.slice(2).forEach((x) => pide(x, false))
+      if (enteros.length > 1) pide(enteros[1], true)
+    } catch (e) {
+      if (++this.fallas > 3) return this.falla(e)
+      this.olvida()
     }
     // Algunos decodificadores se guardan los últimos cuadros hasta recibir más: si no llegan, se les pide que los suelten.
     clearTimeout(this.empuje)
-    if (this.camino.size) this.empuje = window.setTimeout(() => this.dec?.state === "configured" && this.dec.flush().catch(() => {}), 45)
+    if (this.camino.length) this.empuje = window.setTimeout(() => this.dec?.state === "configured" && this.dec.flush().catch(() => {}), 45)
   }
 
   /**
-   * Dibuja el avance p (0 a 1) en la caja dada, mezclando los dos cuadros vecinos.
-   * `calma` va de 0 a 1 al detenerse: la mezcla se resuelve en un solo cuadro, para que quede nítido.
+   * Dibuja el avance p (0 a 1) en la caja dada, con los dos cuadros más cercanos que estén abiertos.
+   * `calma` va de 0 a 1 al detenerse: queda en un cuadro real, sin mezcla.
    */
-  dibujar(ctx: CanvasRenderingContext2D, p: number, x: number, y: number, w: number, h: number, calma: number) {
-    if (!this.ix) return false
-    const ult = this.ix.trozos.length - 1
-    const f = p * ult
+  dibujar(p: number, c: Caja, calma: number) {
+    const { ix, pantalla } = this
+    if (!ix) return
+    const ult = ix.trozos.length - 1
+    const exacto = p * ult
+    const f = exacto + (Math.round(exacto) - exacto) * calma
     const ahora = performance.now()
     const dt = Math.min(Math.max(ahora - this.hora, 4), 200) / 1000
     this.vel += ((f - this.f) / dt - this.vel) * Math.min(1, dt / 0.08)
+    if (calma === 1) this.vel = 0
     this.hora = ahora
     this.f = f
     let a = Math.floor(f)
-    let b = Math.min(a + 1, ult)
-    this.tarde = this.cuadros.has(a) || this.cuadros.has(b) ? Math.max(0, this.tarde - dt * 0.5) : this.tarde + dt
+    let b = Math.ceil(f)
+    this.tarde = pantalla.tiene(a) && pantalla.tiene(b) ? Math.max(0, this.tarde - dt * 0.5) : this.tarde + dt
+    while (a >= 0 && !pantalla.tiene(a) && f - a < 24) a--
+    while (b <= ult && !pantalla.tiene(b) && b - f < 24) b++
+    const hayA = pantalla.tiene(a)
+    const hayB = pantalla.tiene(b)
+    if (hayA || hayB) {
+      if (!hayA) a = b
+      if (!hayB) b = a
+      this.vistos = [a, b]
+      pantalla.pinta(c, tope(f, a, b), a, b, b > a ? tope((f - a) / (b - a)) : 0)
+    } else if (this.vistos.length) pantalla.pinta(c, this.vistos[0], this.vistos[0], this.vistos[0], 0)
     this.abrir()
-    while (a >= 0 && !this.cuadros.has(a) && f - a < 20) a--
-    while (b <= ult && !this.cuadros.has(b) && b - f < 20) b++
-    const A = this.cuadros.get(a)
-    const B = this.cuadros.get(b)
-    if (!A && !B) {
-      const c = this.cuadros.get(this.ultimo)
-      if (c) ctx.drawImage(c, x, y, w, h)
-      return !!c
-    }
-    if (A && B && b > a) {
-      const r = (f - a) / (b - a)
-      const k = r + (Math.round(r) - r) * calma
-      this.ultimo = k < 0.5 ? a : b
-      if (k < 0.985) ctx.drawImage(A, x, y, w, h)
-      if (k > 0.015) {
-        if (k < 0.985) ctx.globalAlpha = k
-        ctx.drawImage(B, x, y, w, h)
-        ctx.globalAlpha = 1
-      }
-      return true
-    }
-    this.ultimo = A ? a : b
-    ctx.drawImage((A ?? B)!, x, y, w, h)
-    return true
   }
 
   parar() {
     this.vivo = false
     this.corte.abort()
     clearTimeout(this.empuje)
-    if (this.dec && this.dec.state !== "closed") this.dec.close()
-    this.dec = null
-    this.cuadros.forEach(suelta)
-    this.cuadros.clear()
+    if (this.ix) this.olvida()
   }
-}
-
-function suelta(c: Cuadro) {
-  if ("close" in c) c.close()
-  else c.width = c.height = 0
 }

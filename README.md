@@ -48,15 +48,19 @@ Una película que avanza con el dedo al bajar la página, como las de los lanzam
 **Hacer una nueva a partir de un video:**
 
 1. Graba el producto girando despacio, a 60 cuadros por segundo y con fondo negro o blanco parejo (o usa el video oficial, si te dieron permiso).
-2. `sh herramientas/video-a-pelicula.sh producto.mp4 nombre`. Deja la película en `public/max/nombre/`.
+2. `sh herramientas/video-a-pelicula.sh producto.mp4 nombre`. Deja la película y su mapa de movimiento en `public/max/nombre/`. Necesita ffmpeg y Python con `pip install numpy opencv-python-headless pillow`.
 3. Copia `src/max/volcan.tsx` con otro nombre y cambia `nombre`, los textos (`tomas`) y los datos. Cada toma dice en qué parte del recorrido aparece (`de`) y se va (`a`), de 0 a 1.
 4. Copia `demos/volcan.html`, apunta el `script` a tu archivo y agrégala en `vite.config.ts`.
 
 **Hacerla en 3D:** `herramientas/render/` tiene los modelos de Volcán X y Cuarzo, hechos con Blender desde Python. Al cambiar `pedido.json` y subirlo a `main`, GitHub saca los 960 cuadros en unos 45 minutos, repartidos entre 20 máquinas, y guarda las películas en `public/max/`. Si solo quieres cambiar la calidad del video, pon en `usar` el número de la última corrida: los cuadros se guardan 7 días. En repositorios públicos es gratis.
 
-**Por qué se ve fluida:** cada película lleva 480 cuadros en un MP4, y el decodificador del propio teléfono los abre uno por uno (WebCodecs). Los navegadores que no pueden usan 120 fotos sueltas de respaldo (`g/` y `c/`). El avance sigue al dedo con un resorte, así la rueda del ratón tampoco da tirones.
+**Por qué se ve fluida:** cada película lleva 480 cuadros en un MP4, y el decodificador del propio teléfono los abre uno por uno (WebCodecs). Aun así, al frenar despacio se notarían los pasos. Por eso cada película trae un mapa (`g-mapa.webp` y `c-mapa.webp`) que dice hacia dónde se mueve cada parte de la imagen entre un cuadro y el siguiente, y la tarjeta gráfica arma cualquier momento de en medio (WebGL 2). Al detenerse, siempre queda en un cuadro real, nítido. El avance sigue al dedo con un resorte, así la rueda del ratón tampoco da tirones.
 
-Qué hace cada pieza de `src/max/`: `motor.ts` mide el avance, `video.ts` abre los cuadros del MP4, `pelicula.ts` elige entre el video y las fotos, `cine.tsx` los junta con los textos, y `ventana.tsx` mete la foto en las letras. Si la persona pide menos movimiento en su teléfono, la película se muestra como fotos fijas.
+Si algo de eso falta, hay respaldo: 120 fotos sueltas (`g/` y `c/`) cuando no se puede abrir el video, y un lienzo normal cuando no hay tarjeta gráfica.
+
+Qué hace cada pieza de `src/max/`: `motor.ts` mide el avance, `video.ts` abre los cuadros del MP4, `pelicula.ts` elige entre el video y las fotos, `pantalla.ts` los dibuja, `cine.tsx` los junta con los textos, y `ventana.tsx` mete la foto en las letras. Si la persona pide menos movimiento en su teléfono, la película se muestra como fotos fijas.
+
+**Prueba en iPhone:** cada vez que cambia algo de esto, GitHub abre las páginas en Safari dentro de un iPhone simulado y revisa que no haya errores (`.github/workflows/iphone.yml`). Se ve en la pestaña Actions.
 
 ## Pagos con tarjeta
 

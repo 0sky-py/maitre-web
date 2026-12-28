@@ -1,40 +1,34 @@
 /* Muestra de pagos con tarjeta: la tarjeta de vidrio y la hoja donde se paga. */
-@property --vuelta {
-  syntax: "<angle>";
-  inherits: true;
-  initial-value: 0deg;
-}
-
 .pg-tarjeta {
-  --x: 0;
-  --y: 0;
-  --vuelta: 0deg;
   container-type: inline-size;
   position: relative;
   aspect-ratio: 1.586;
   perspective: 1200px;
-  transition: --vuelta 0.85s cubic-bezier(0.35, 0.9, 0.3, 1);
   user-select: none;
 }
-.pg-tarjeta[data-volteada] {
-  --vuelta: 180deg;
-}
 /* La sombra se corre al lado contrario de la inclinación. */
-.pg-tarjeta::before {
-  content: "";
+.pg-sombra {
   position: absolute;
   inset: 12% 5% -7%;
   border-radius: 50%;
   background: rgb(10 8 20 / 0.5);
   filter: blur(26px);
-  transform: translate(calc(var(--x) * -14px), calc(var(--y) * -8px));
+  will-change: transform;
 }
 .pg-cuerpo {
   position: absolute;
   inset: 0;
-  transform: rotateX(calc(var(--y) * -13deg)) rotateY(calc(var(--x) * 17deg + var(--vuelta)));
   transform-style: preserve-3d;
   will-change: transform;
+}
+.pg-voltea {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.35, 0.9, 0.3, 1);
+}
+[data-volteada] .pg-voltea {
+  transform: rotateY(180deg);
 }
 .pg-cara {
   --tinta: #fff;
@@ -74,25 +68,40 @@
 }
 .pg-facetas polygon {
   fill: #fff;
-  fill-opacity: calc(var(--b) + (var(--x) + var(--y)) * var(--k));
+  fill-opacity: calc(var(--o) * var(--mucho, 1));
+}
+.pg-base polygon {
   stroke: #fff;
   stroke-opacity: 0.07;
 }
-[data-acabado="perla"] .pg-facetas polygon,
-[data-acabado="amatista"] .pg-facetas polygon {
-  fill-opacity: calc((var(--b) + (var(--x) + var(--y)) * var(--k)) * 3);
+[data-acabado="perla"] .pg-facetas,
+[data-acabado="amatista"] .pg-facetas {
+  --mucho: 3;
+}
+[data-acabado="perla"] .pg-base polygon,
+[data-acabado="amatista"] .pg-base polygon {
   stroke-opacity: 0.35;
 }
-/* Reflejo de colores que recorre el vidrio al inclinarlo. */
+/* Unas facetas se encienden al inclinar hacia un lado, y las otras hacia el contrario. */
+.pg-luz {
+  opacity: 0.5;
+  will-change: opacity;
+}
+/* Reflejo de colores que recorre el vidrio al inclinarlo: una franja que se corre, con los colores girando adentro. */
 .pg-iris {
   position: absolute;
-  inset: -30%;
-  background: conic-gradient(from calc(200deg + var(--x) * 80deg) at calc(50% + var(--x) * 22%) calc(46% + var(--y) * 22%), #8f7bff, #ff7a4d, #ffd27a, #57d9c2, #6aa8ff, #8f7bff);
-  mask-image: linear-gradient(112deg, transparent 30%, #000 50%, transparent 68%);
-  mask-size: 220% 100%;
-  mask-position: calc(50% - var(--x) * 46%) 0;
+  inset: -30% -90%;
+  overflow: hidden;
+  mask-image: linear-gradient(112deg, transparent 32%, #000 50%, transparent 67%);
   mix-blend-mode: screen;
   opacity: 0.24;
+  will-change: transform;
+}
+.pg-iris i {
+  position: absolute;
+  inset: -45% 14%;
+  background: conic-gradient(from 200deg, #8f7bff, #ff7a4d, #ffd27a, #57d9c2, #6aa8ff, #8f7bff);
+  will-change: transform;
 }
 [data-acabado="perla"] .pg-iris,
 [data-acabado="amatista"] .pg-iris {
@@ -103,7 +112,7 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(106deg, transparent 38%, rgb(255 255 255 / 0.2) 49%, rgb(255 255 255 / 0.05) 53%, transparent 62%);
-  transform: translateX(calc(var(--x) * 62%));
+  will-change: transform;
 }
 .pg-marca {
   position: absolute;

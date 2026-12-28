@@ -2,17 +2,20 @@ import { useEffect, useRef, useState, type RefObject } from "react"
 
 import { RAIZ } from "@/lib/marca"
 import { alVer } from "@/lib/ver"
+import { claves, tope, type Claves } from "./motor"
+import { abrePantalla, type Caja, type Pantalla } from "./pantalla"
 import { puedeVideo, Video } from "./video"
 
-declare const __PELIS__: Record<string, string>
+/** Huella y número de cuadros de cada película, por carpeta. Sale de vite.config.ts. */
+declare const __PELIS__: Record<string, { v: string; n: number }>
 
 type Conexion = { saveData?: boolean; effectiveType?: string }
-type Pincel = CanvasRenderingContext2D
 interface Rollo {
   cargar(): void
   parar(): void
-  /** Dibuja el avance p (0 a 1) en la caja dada. Devuelve false si todavía no hay nada que mostrar. */
-  dibujar(ctx: Pincel, p: number, x: number, y: number, w: number, h: number, calma: number): boolean
+  repite(): void
+  /** Dibuja el avance p (0 a 1) en la caja dada, si ya hay algo que mostrar. */
+  dibujar(p: number, c: Caja, calma: number): void
 }
 
 /** Cuántos cuadros sueltos hay de respaldo por película. */
@@ -24,7 +27,6 @@ export const SUELTOS = 120
  */
 class Fotos implements Rollo {
   private fotos: (HTMLImageElement | null)[] = Array(SUELTOS).fill(null)
-  private cerca: number[] = Array(SUELTOS).fill(-1)
   private cola: number[] = []
   private activa = false
   private ultimo = -1
@@ -32,6 +34,9 @@ class Fotos implements Rollo {
   constructor(
     private carpeta: string,
     private version: string,
+    /** Cuadros de la película completa: de cada cuatro, uno va también como foto suelta. */
+    private total: number,
+    private pantalla: Pantalla,
     private avisa: () => void
   ) {}
 
@@ -58,7 +63,6 @@ class Fotos implements Rollo {
     img.src = `${this.carpeta}/${String(i).padStart(3, "0")}.webp?${this.version}`
     img.onload = () => {
       this.fotos[i] = img
-      for (let j = 0; j < SUELTOS; j++) if (this.cerca[j] < 0 || Math.abs(j - i) < Math.abs(j - this.cerca[j])) this.cerca[j] = i
       this.avisa()
       this.siguiente()
     }
@@ -77,29 +81,35 @@ class Fotos implements Rollo {
     this.activa = false
     this.cola = []
   }
+  repite() {
+    this.avisa()
+  }
 
-  dibujar(ctx: Pincel, p: number, x: number, y: number, w: number, h: number, calma: number) {
-    const f = p * (SUELTOS - 1)
-    const i = Math.floor(f)
-    const a = this.fotos[i]
-    const b = this.fotos[Math.min(i + 1, SUELTOS - 1)]
-    if (a && b) {
-      this.adelantar(i)
-      ctx.drawImage(a, x, y, w, h)
-      const k = f - i + (Math.round(f - i) - (f - i)) * calma
-      if (k > 0.03) {
-        ctx.globalAlpha = k
-        ctx.drawImage(b, x, y, w, h)
-        ctx.globalAlpha = 1
-      }
-      return true
-    }
-    const c = this.cerca[Math.round(f)]
-    if (c < 0) return false
-    ctx.drawImage(this.fotos[c]!, x, y, w, h)
-    return true
+  dibujar(p: number, c: Caja, calma: number) {
+    const { fotos, pantalla } = this
+    const exacto = p * (SUELTOS - 1)
+    const f = exacto + (Math.round(exacto) - exacto) * calma
+    let i = Math.floor(f)
+    let j = Math.ceil(f)
+    this.adelantar(i)
+    while (i >= 0 && !fotos[i]) i--
+    while (j < SUELTOS && !fotos[j]) j++
+    if (i < 0 && j >= SUELTOS) return
+    if (i < 0) i = j
+    if (j >= SUELTOS) j = i
+    const a = lugar(i, this.total)
+    const b = lugar(j, this.total)
+    // En la pantalla solo se guardan los de alrededor.
+    for (const x of pantalla.guardados()) if (Math.abs(x - a) > 12 && x !== b) pantalla.quita(x)
+    if (!pantalla.tiene(a)) void pantalla.pon(a, fotos[i]!)
+    if (!pantalla.tiene(b)) void pantalla.pon(b, fotos[j]!)
+    const r = j > i ? tope((f - i) / (j - i)) : 0
+    pantalla.pinta(c, a + (b - a) * r, a, b, r)
   }
 }
+
+/** Qué cuadro de la película es cada foto suelta. */
+const lugar = (i: number, total: number) => Math.round((i * (total - 1)) / (SUELTOS - 1))
 
 /** La persona pidió ahorrar datos, o su internet es muy lento. */
 function ahorra() {
@@ -110,30 +120,76 @@ function ahorra() {
 /** Proporción de los cuadros: anchos en computadora y cuadrados en celular (el centro del mismo cuadro). */
 export const ANCHA = 1.6
 
+/**
+ * Ajusta las claves de una película para que cada parada caiga en un cuadro completo (que también sea foto suelta), y da el
+ * punto de reposo: el cuadro completo que sigue en la dirección en que se venía bajando o subiendo.
+ */
+export function cuadrar(nombre: string, pelicula: Claves) {
+  const total = __PELIS__[`${nombre}/g`].n
+  const cinta = pelicula.map(([p, v]): [number, number] => [p, lugar(Math.round(v * (SUELTOS - 1)), total) / (total - 1)])
+  const f = (p: number) => claves(p, cinta) * (total - 1)
+  const reposo = (p: number, hacia: 1 | -1) => {
+    const aqui = f(p)
+    const meta = hacia > 0 ? Math.ceil(aqui - 1e-4) : Math.floor(aqui + 1e-4)
+    let a = p
+    let b = tope(p + hacia * 0.012)
+    // Donde la película casi no avanza, el cuadro que sigue queda muy lejos: ahí se queda donde está.
+    if (Math.abs(aqui - meta) < 1e-4 || (f(b) - meta) * hacia < 0) return p
+    for (let k = 0; k < 22; k++) {
+      const m = (a + b) / 2
+      if ((f(m) - meta) * hacia < 0) a = m
+      else b = m
+    }
+    return b
+  }
+  return { cinta, reposo }
+}
+
 /** Prepara la película y la empieza a cargar cuando la sección está por aparecer. */
-export function usePelicula(nombre: string, cerca: RefObject<HTMLElement | null>, alCargar: () => void, margen: string) {
+export function usePelicula(nombre: string, seccion: RefObject<HTMLElement | null>, lienzo: RefObject<HTMLCanvasElement | null>, fondo: string, alCargar: () => void, margen: string) {
   const [movil] = useState(() => matchMedia("(max-width: 767px)").matches)
+  /** La tarjeta gráfica no pudo: se vuelve a empezar en un lienzo normal. */
+  const [plana, setPlana] = useState(false)
   const aviso = useRef(alCargar)
   aviso.current = alCargar
+  const pantalla = useRef<Pantalla>(null)
   const rollo = useRef<Rollo>(null)
   useEffect(() => {
-    const el = cerca.current
-    if (!el) return
+    const el = seccion.current
+    const c = lienzo.current
+    if (!el || !c) return
     let vivo = true
-    const pieza = `${nombre}/${movil ? "c" : "g"}`
+    const tipo = movil ? "c" : "g"
+    const pieza = `${nombre}/${tipo}`
     const ruta = `${RAIZ}max/${pieza}`
-    const version = __PELIS__[pieza] ?? ""
+    const { v, n } = __PELIS__[pieza]
     const avisa = () => aviso.current()
-    const pone = (r: Rollo) => {
-      rollo.current?.parar()
-      rollo.current = r
-      r.cargar()
-    }
-    const fotos = () => vivo && pone(new Fotos(ruta, version, avisa))
+    const corte = new AbortController()
+
     const empieza = async () => {
+      const abre = async () => {
+        // Se baja aparte. Mientras llega, o si no llega, los cuadros vecinos solo se mezclan.
+        const r = await fetch(`${ruta}-mapa.webp?${v}`, { signal: corte.signal, priority: "low" })
+        if (!r.ok) return
+        const m = await createImageBitmap(await r.blob())
+        if (vivo) p.mapa(m)
+        m.close()
+        avisa()
+      }
+      const p = abrePantalla(c, tipo, n, fondo, plana, () => {
+        void abre().catch(() => {})
+        rollo.current?.repite()
+      })
+      pantalla.current = p
+      const pone = (x: Rollo) => {
+        rollo.current?.parar()
+        rollo.current = x
+        x.cargar()
+      }
+      const fotos = () => vivo && pone(new Fotos(ruta, v, n, p, avisa))
+      void abre().catch(() => {})
       if (ahorra() || !(await puedeVideo())) return fotos()
-      const memoria = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8
-      if (vivo) pone(new Video(`${ruta}.mp4?${version}`, avisa, fotos, memoria <= 3 ? 3 : 4))
+      if (vivo) pone(new Video(`${ruta}.mp4?${v}`, p, avisa, fotos))
     }
     const deja = alVer(
       el,
@@ -147,14 +203,28 @@ export function usePelicula(nombre: string, cerca: RefObject<HTMLElement | null>
     return () => {
       vivo = false
       deja()
+      corte.abort()
       rollo.current?.parar()
       rollo.current = null
+      pantalla.current?.cierra()
+      pantalla.current = null
     }
-  }, [cerca, margen, movil, nombre])
-  return { rollo, cuadrada: movil }
+  }, [seccion, lienzo, fondo, margen, movil, nombre, plana])
+
+  /** Dibuja el avance p de la película en la caja dada, dentro de un escenario de w por h. */
+  const dibuja = (p: number, w: number, h: number, c: Caja, calma: number) => {
+    try {
+      pantalla.current?.limpia(w, h, movil ? 2 : 1.5)
+      rollo.current?.dibujar(p, c, calma)
+    } catch (e) {
+      if (plana) throw e
+      setPlana(true)
+    }
+  }
+  return { dibuja, cuadrada: movil, plana }
 }
 
-/** Ajusta el lienzo a su tamaño en pantalla y devuelve el pincel, listo para dibujar en píxeles de la página. */
+/** Ajusta un lienzo normal a su tamaño en pantalla y devuelve el pincel, listo para dibujar en píxeles de la página. */
 export function pincel(c: HTMLCanvasElement, w: number, h: number, maximo = 2) {
   const dpr = Math.min(devicePixelRatio || 1, maximo)
   const W = Math.round(w * dpr)

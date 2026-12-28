@@ -28,6 +28,15 @@ const FACETAS: [string, number, number][] = [
   ["560,330 860,330 860,542 640,542", 0.05, 0.13],
 ]
 
+/** Una capa de facetas ya pintada. La luz se mueve cambiando cuánto se ve cada capa, sin volver a pintarlas. */
+const Facetas = ({ clase, de }: { clase: string; de: (b: number, k: number) => number }) => (
+  <svg className={cn("pg-facetas", clase)} viewBox="0 0 860 542" preserveAspectRatio="none">
+    {FACETAS.map(([p, b, k]) => (
+      <polygon key={p} points={p} style={{ "--o": Math.max(0, de(b, k)).toFixed(3) } as CSSProperties} />
+    ))}
+  </svg>
+)
+
 /** Tarjeta de vidrio tallado. Se inclina siguiendo el puntero y, si no hay, se mece despacio. */
 export function Tarjeta({
   acabado = "obsidiana",
@@ -37,7 +46,7 @@ export function Tarjeta({
   vence = "12/29",
   cvv = "123",
   volteada = false,
-  viva = true,
+  mece = "siempre",
   className,
   style,
 }: {
@@ -49,42 +58,47 @@ export function Tarjeta({
   cvv?: string
   /** Muestra el reverso. */
   volteada?: boolean
-  /** Se mueve sola y con el puntero. */
-  viva?: boolean
+  /** Se mece todo el tiempo, o solo una vez al aparecer. Con el puntero encima siempre responde. */
+  mece?: "siempre" | "una vez"
   className?: string
   style?: CSSProperties
 }) {
   const caja = useRef<HTMLDivElement>(null)
-  useInclina(caja, viva)
+  useInclina(caja, mece)
   return (
     <div ref={caja} aria-hidden="true" data-acabado={acabado} data-volteada={volteada || undefined} className={cn("pg-tarjeta", className)} style={style}>
+      <span className="pg-sombra" />
       <div className="pg-cuerpo">
-        <div className="pg-cara">
-          <svg className="pg-facetas" viewBox="0 0 860 542" preserveAspectRatio="none">
-            {FACETAS.map(([p, b, k]) => (
-              <polygon key={p} points={p} style={{ "--b": b, "--k": k } as CSSProperties} />
-            ))}
-          </svg>
-          <span className="pg-iris" />
-          <span className="pg-brillo" />
-          <span className="pg-marca">
-            {marca === MARCA && <Disco className="size-[7.4cqw]" />}
-            {marca}
-          </span>
-          <svg className="pg-ondas" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-            <path d="M7 8.5a7.5 7.5 0 0 1 0 7M10.8 6.4a12 12 0 0 1 0 11.2M14.6 4.3a16.6 16.6 0 0 1 0 15.4" />
-          </svg>
-          <Chip />
-          <span className="pg-numero">{numero}</span>
-          <span className="pg-nombre">{nombre}</span>
-          <span className="pg-vence">{vence}</span>
-        </div>
-        <div className="pg-cara pg-atras">
-          <span className="pg-banda" />
-          <span className="pg-firma">
-            <i>{cvv}</i>
-          </span>
-          <span className="pg-iris" />
+        <div className="pg-voltea">
+          <div className="pg-cara">
+            <Facetas clase="pg-base" de={(b, k) => b - Math.abs(k)} />
+            <Facetas clase="pg-luz" de={(_, k) => 2 * k} />
+            <Facetas clase="pg-luz pg-contra" de={(_, k) => -2 * k} />
+            <span className="pg-iris">
+              <i />
+            </span>
+            <span className="pg-brillo" />
+            <span className="pg-marca">
+              {marca === MARCA && <Disco className="size-[7.4cqw]" />}
+              {marca}
+            </span>
+            <svg className="pg-ondas" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
+              <path d="M7 8.5a7.5 7.5 0 0 1 0 7M10.8 6.4a12 12 0 0 1 0 11.2M14.6 4.3a16.6 16.6 0 0 1 0 15.4" />
+            </svg>
+            <Chip />
+            <span className="pg-numero">{numero}</span>
+            <span className="pg-nombre">{nombre}</span>
+            <span className="pg-vence">{vence}</span>
+          </div>
+          <div className="pg-cara pg-atras">
+            <span className="pg-banda" />
+            <span className="pg-firma">
+              <i>{cvv}</i>
+            </span>
+            <span className="pg-iris">
+              <i />
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -105,33 +119,63 @@ const Chip = () => (
   </svg>
 )
 
-/** Escribe --x y --y (de -1 a 1) con un resorte: hacia dónde está inclinada la tarjeta. */
-function useInclina(ref: RefObject<HTMLElement | null>, viva: boolean) {
+/** Acomoda las capas de la tarjeta para una inclinación de -1 a 1 en cada eje. Solo mueve capas ya pintadas: nada se vuelve a pintar. */
+function capas(el: HTMLElement) {
+  const todas = (s: string) => [...el.querySelectorAll<HTMLElement>(s)]
+  const [sombra, cuerpo, luz, contra, iris, color, brillo] = [".pg-sombra", ".pg-cuerpo", ".pg-luz:not(.pg-contra)", ".pg-contra", ".pg-iris", ".pg-iris i", ".pg-brillo"].map(todas)
+  const pon = (de: HTMLElement[], que: "transform" | "opacity", v: string) => de.forEach((c) => (c.style[que] = v))
+  const n = (v: number) => v.toFixed(3)
+  return (x: number, y: number) => {
+    pon(sombra, "transform", `translate(${n(x * -14)}px, ${n(y * -8)}px)`)
+    pon(cuerpo, "transform", `rotateX(${n(y * -13)}deg) rotateY(${n(x * 17)}deg)`)
+    pon(luz, "opacity", n(0.5 + (x + y) / 2))
+    pon(contra, "opacity", n(0.5 - (x + y) / 2))
+    pon(iris, "transform", `translateX(${n(x * 31)}%)`)
+    pon(color, "transform", `translate(${n(x * -22)}%, ${n(y * 10)}%) rotate(${n(x * 50)}deg)`)
+    pon(brillo, "transform", `translateX(${n(x * 62)}%)`)
+  }
+}
+
+/** Inclina la tarjeta con un resorte, hacia donde está el puntero. */
+function useInclina(ref: RefObject<HTMLElement | null>, mece: "siempre" | "una vez") {
   useEffect(() => {
     const el = ref.current
-    if (!el || !viva || reducido()) return
+    if (!el || reducido()) return
+    const acomoda = capas(el)
     let pedido = 0
     let antes = 0
+    let seVe = false
+    /** Cuándo apareció, para mecerse una sola vez. */
+    let inicio = 0
     const meta = { x: 0, y: 0, con: 0 }
     const s = { x: 0, y: 0, vx: 0, vy: 0, con: 0 }
     const paso = (t: number) => {
       const dt = Math.min((t - (antes || t - 16)) / 1000, 0.04)
       antes = t
       s.con += (meta.con - s.con) * (1 - Math.exp(-dt * 5))
-      const x = mez(Math.sin(t / 1700) * 0.46, meta.x, s.con)
-      const y = mez(Math.sin(t / 2350 + 1) * 0.42, meta.y, s.con)
+      inicio ||= t
+      const va = (t - inicio) / 3600
+      const cuanto = mece === "siempre" ? 1 : 1.7 * Math.max(0, 1 - va) ** 1.6
+      const lento = mece === "siempre" ? 1 : 0.34
+      const x = mez(Math.sin((mece === "siempre" ? t : t - inicio) / (1700 * lento)) * 0.46 * cuanto, meta.x, s.con)
+      const y = mez(Math.sin((mece === "siempre" ? t : t - inicio) / (2350 * lento) + (mece === "siempre" ? 1 : 0)) * 0.42 * cuanto, meta.y, s.con)
       s.vx += ((x - s.x) * 75 - s.vx * 13) * dt
       s.vy += ((y - s.y) * 75 - s.vy * 13) * dt
       s.x += s.vx * dt
       s.y += s.vy * dt
-      el.style.setProperty("--x", s.x.toFixed(4))
-      el.style.setProperty("--y", s.y.toFixed(4))
+      acomoda(s.x, s.y)
+      // Ya se meció, no hay puntero encima y está quieta: se deja de mover hasta que haga falta.
+      const quieta = cuanto === 0 && !meta.con && s.con < 0.01 && Math.abs(s.vx) + Math.abs(s.vy) < 0.002
+      pedido = seVe && !quieta ? requestAnimationFrame(paso) : 0
+    }
+    const anda = () => {
+      if (pedido || !seVe) return
+      antes = 0
       pedido = requestAnimationFrame(paso)
     }
-    const deja = alVer(el, (seVe) => {
-      cancelAnimationFrame(pedido)
-      antes = 0
-      if (seVe) pedido = requestAnimationFrame(paso)
+    const deja = alVer(el, (ve) => {
+      seVe = ve
+      anda()
     })
     // El puntero se sigue en una zona más grande que la tarjeta, para que reaccione antes de tocarla.
     const zona = el.closest<HTMLElement>("[data-pago]") ?? el
@@ -142,6 +186,7 @@ function useInclina(ref: RefObject<HTMLElement | null>, viva: boolean) {
       meta.x = lim((e.clientX - r.left - r.width / 2) / (r.width * 0.75))
       meta.y = lim((e.clientY - r.top - r.height / 2) / (r.height * 0.95))
       meta.con = 1
+      anda()
     }
     const sale = () => {
       meta.con = 0
@@ -154,7 +199,7 @@ function useInclina(ref: RefObject<HTMLElement | null>, viva: boolean) {
       zona.removeEventListener("pointermove", mueve)
       zona.removeEventListener("pointerleave", sale)
     }
-  }, [ref, viva])
+  }, [ref, mece])
 }
 const mez = (a: number, b: number, k: number) => a + (b - a) * k
 

@@ -165,7 +165,7 @@ function Asoma({ acabado, className }: { acabado: Acabado; className?: string })
       <span className="block font-semibold">Pagos con tarjeta</span>
       <span className="block text-foreground/75">Con cotización aparte</span>
       <span className="mx-auto mt-4 block h-[92px] w-[88%]">
-        <Tarjeta acabado={acabado} className="transition-transform duration-500 ease-out group-hover/pago:-translate-y-3" />
+        <Tarjeta acabado={acabado} mece="una vez" className="transition-transform duration-500 ease-out group-hover/pago:-translate-y-3" />
       </span>
     </a>
   )

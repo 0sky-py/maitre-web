@@ -1,0 +1,36 @@
+name: Prueba en iPhone
+
+# Abre las páginas en Safari, dentro de un iPhone simulado, y revisa que las películas del plan Max se abran y no haya errores.
+# Corre sola cuando cambia algo de esas páginas, o a mano desde la pestaña Actions. Las capturas quedan ahí mismo 7 días.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["src/max/**", "public/max/**", "herramientas/iphone/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone
+  cancel-in-progress: true
+
+jobs:
+  prueba:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: python3 herramientas/iphone/prueba.py dist --fotos
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fotos-iphone
+          path: fotos-iphone
+          retention-days: 7

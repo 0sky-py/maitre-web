@@ -1,10 +1,12 @@
 #!/bin/sh
-# Convierte un video en la película de una página Max. Necesita ffmpeg (https://ffmpeg.org).
+# Convierte un video en la película de una página Max. Necesita ffmpeg (https://ffmpeg.org) y Python con
+# numpy, opencv-python-headless y pillow.
 #
 #   sh herramientas/video-a-pelicula.sh producto.mp4 nombre
 #
 # Deja en public/max/nombre/ dos videos: g.mp4 (1600x1000, computadora) y c.mp4 (1000x1000, celular: el centro del cuadro),
-# y en g/ y c/ 120 fotos de respaldo para los navegadores que no abren video cuadro por cuadro.
+# en g/ y c/ 120 fotos de respaldo para los navegadores que no abren video cuadro por cuadro, y los mapas de movimiento
+# (g-mapa.webp y c-mapa.webp), con los que la página arma los momentos de en medio.
 # Consejos para grabar: producto al centro, fondo negro o blanco parejo, cámara en trípode, 60 cuadros por segundo y que
 # gire despacio entre 6 y 12 segundos. Si vas a usar un video de otra persona, revisa que su licencia lo permita.
 set -e
@@ -31,5 +33,7 @@ ffmpeg -v error -y -i "$maestro" -an -filter_complex "[0:v]select='lt(mod(n*120\
   -map "[a]" -frames:v 120 -c:v libwebp -q:v 78 -f image2 -start_number 0 "$salida/g/%03d.webp" \
   -map "[c]" -fps_mode passthrough -frames:v 120 -c:v libwebp -q:v 70 -f image2 -start_number 0 "$salida/c/%03d.webp"
 rm -f "$maestro"
+echo "Falta el mapa de movimiento. Tarda unos minutos."
+python3 "$(dirname "$0")/movimiento.py" "$salida"
 echo "Listo: public/max/$nombre"
 du -h "$salida/g.mp4" "$salida/c.mp4"

@@ -43,11 +43,20 @@ function sitio(): Plugin {
   }
 }
 
-// La huella de cada película va en su dirección: si se cambia, nadie sigue viendo la anterior.
+// De cada película se anota su huella, que va en su dirección (si se cambia, nadie sigue viendo la anterior), y cuántos cuadros tiene.
 function peliculas() {
   const raiz = path.resolve(aqui, "public/max")
   const videos = fs.readdirSync(raiz, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".mp4"))
-  return Object.fromEntries(videos.map((f) => [f.replaceAll(path.sep, "/").slice(0, -4), createHash("sha256").update(fs.readFileSync(path.join(raiz, f))).digest("hex").slice(0, 8)]))
+  return Object.fromEntries(
+    videos.map((f) => {
+      const b = fs.readFileSync(path.join(raiz, f))
+      const mapa = path.join(raiz, `${f.slice(0, -4)}-mapa.webp`)
+      const huella = createHash("sha256").update(b)
+      if (fs.existsSync(mapa)) huella.update(fs.readFileSync(mapa))
+      // En el índice del MP4, la caja stsz dice cuántos cuadros hay.
+      return [f.replaceAll(path.sep, "/").slice(0, -4), { v: huella.digest("hex").slice(0, 8), n: b.readUInt32BE(b.indexOf("stsz") + 12) }]
+    })
+  )
 }
 
 // base "./" hace que funcione igual en GitHub Pages (/nombre-del-repo/) y en un dominio propio.

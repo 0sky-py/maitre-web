@@ -4,8 +4,8 @@ import { useEffect, useRef, type RefObject } from "react"
  * Motor de las páginas Max. Una escena es una sección muy alta con un escenario fijo adentro:
  * mientras la página baja, el escenario no se mueve y el avance va de 0 a 1.
  */
-export type Medida = { w: number; h: number; movil: boolean; /** De 0 (en movimiento) a 1 (ya se detuvo). */ calma: number; /** Reloj en segundos, para lo que se mueve solo. */ seg: number }
-type Escena = { el: HTMLElement; pinta: (p: number, m: Medida) => void; arriba: number; largo: number; alto: number; ancho: number; p: number; v: number; pintado: number; calma: number; suave: number; entra: boolean; vivo: boolean }
+export type Medida = { w: number; h: number; movil: boolean; /** De 0 (en movimiento) a 1 (ya se detuvo). */ calma: number }
+type Escena = { el: HTMLElement; pinta: (p: number, m: Medida) => void; reposo?: (p: number, hacia: 1 | -1) => number; arriba: number; largo: number; alto: number; ancho: number; p: number; v: number; pintado: number; calma: number; suave: number; entra: boolean }
 export type Claves = [number, number][]
 
 const escenas = new Set<Escena>()
@@ -13,6 +13,12 @@ let pedido = 0
 let antes = 0
 /** Con rueda de ratón la página avanza a brincos: se suaviza más que con el dedo. */
 let rueda = false
+/** Dónde estaba la página en el latido anterior, hacia dónde iba y cuándo se movió por última vez. */
+let lugar = -1
+let hacia: 1 | -1 = 1
+let movio = 0
+/** Milisegundos sin moverse para dar por hecho que la página se detuvo. */
+const PAUSA = 70
 
 export const reducido = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 export const tope = (x: number, a = 0, b = 1) => Math.min(Math.max(x, a), b)
@@ -90,27 +96,34 @@ function latido(ahora: number) {
   pedido = 0
   const dt = Math.min((ahora - (antes || ahora - 16)) / 1000, 0.05)
   antes = ahora
-  let sigue = false
+  if (scrollY !== lugar) {
+    hacia = scrollY > lugar ? 1 : -1
+    lugar = scrollY
+    movio = ahora
+  }
+  const parada = ahora - movio > PAUSA
+  let sigue = !parada
   for (const e of escenas) {
     const y = scrollY - e.arriba
     // Lejos de la pantalla no se dibuja nada.
     const cerca = y > -e.alto * 1.2 && y < e.largo + e.alto * 1.2
-    const meta = tope(y / e.largo)
+    let meta = tope(y / e.largo)
     if (!cerca) {
       e.p = meta
       e.v = 0
       continue
     }
+    // Al detenerse, la escena puede elegir en qué punto cercano se queda.
+    if (parada && e.reposo) meta = e.reposo(meta, hacia)
     if (e.suave && e.p !== meta) alcanza(e, meta, dt)
     else e.p = meta
-    const calma = e.p === meta ? Math.min(1, e.calma + dt / 0.35) : 0
-    const flota = e.vivo && y > -e.alto && y < e.largo + e.alto
-    if (e.p !== e.pintado || calma !== e.calma || flota) {
+    const calma = parada && e.p === meta ? Math.min(1, e.calma + dt / 0.35) : 0
+    if (e.p !== e.pintado || calma !== e.calma) {
       e.pintado = e.p
       e.calma = calma
-      e.pinta(e.p, { w: e.ancho, h: e.alto, movil: e.ancho < 768, calma, seg: ahora / 1000 })
+      e.pinta(e.p, { w: e.ancho, h: e.alto, movil: e.ancho < 768, calma })
     }
-    if (e.p !== meta || calma < 1 || flota) sigue = true
+    if (e.p !== meta || calma < 1) sigue = true
   }
   if (sigue) pedir()
   else antes = 0
@@ -135,17 +148,19 @@ const conDedo = () => {
 /**
  * Llama a `pinta` con el avance (0 a 1) cada vez que cambia. `suave`: segundos que tarda en alcanzar al dedo; 0 lo sigue exacto.
  * `entra`: para secciones sin escenario fijo, el avance se mide mientras aparecen en pantalla.
- * `vivo`: sigue dibujando mientras está a la vista, para lo que se mueve solo.
+ * `reposo`: recibe el avance en que se detuvo la página y hacia dónde iba, y devuelve en cuál se queda la escena.
  */
-export function useEscena(ref: RefObject<HTMLElement | null>, pinta: (p: number, m: Medida) => void, { suave = 0.13, entra = false, vivo = false } = {}) {
+export function useEscena(ref: RefObject<HTMLElement | null>, pinta: (p: number, m: Medida) => void, { suave = 0.13, entra = false, reposo }: { suave?: number; entra?: boolean; reposo?: (p: number, hacia: 1 | -1) => number } = {}) {
   const f = useRef(pinta)
   f.current = pinta
+  const r = useRef(reposo)
+  r.current = reposo
   const repintar = useRef(() => {})
   useEffect(() => {
     const el = ref.current
     if (!el) return
     const quieta = reducido()
-    const e: Escena = { el, pinta: (p, m) => f.current(p, m), arriba: 0, largo: 1, alto: 1, ancho: 1, p: 0, v: 0, pintado: -1, calma: 1, suave: quieta ? 0 : suave, entra, vivo: vivo && !quieta }
+    const e: Escena = { el, pinta: (p, m) => f.current(p, m), reposo: (p, d) => r.current?.(p, d) ?? p, arriba: 0, largo: 1, alto: 1, ancho: 1, p: 0, v: 0, pintado: -1, calma: 1, suave: quieta ? 0 : suave, entra }
     medir(e)
     e.p = tope((scrollY - e.arriba) / e.largo)
     if (!escenas.size) {
@@ -173,6 +188,6 @@ export function useEscena(ref: RefObject<HTMLElement | null>, pinta: (p: number,
         removeEventListener("touchstart", conDedo)
       }
     }
-  }, [ref, suave, entra, vivo])
+  }, [ref, suave, entra])
   return () => repintar.current()
 }

@@ -1,8 +1,8 @@
-import { useRef, type ReactNode } from "react"
+import { useMemo, useRef, type ReactNode } from "react"
 
 import { RAIZ } from "@/lib/marca"
 import { claves, mezcla, reducido, tramo, useEscena, ventana, type Claves, type Medida } from "./motor"
-import { ANCHA, pincel, SUELTOS, usePelicula } from "./pelicula"
+import { ANCHA, cuadrar, SUELTOS, usePelicula } from "./pelicula"
 
 export type Toma = {
   /** Cuándo aparece y cuándo se va, en avance de la sección (0 a 1). */
@@ -66,13 +66,14 @@ export function Cine({
   const sec = useRef<HTMLElement>(null)
   const lienzo = useRef<HTMLCanvasElement>(null)
   const textos = useRef<(HTMLDivElement | null)[]>([])
-  const { rollo, cuadrada } = usePelicula(nombre, sec, () => repintar(), antes)
+  // La película no cambia mientras la página está abierta.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const { cinta, reposo } = useMemo(() => cuadrar(nombre, pelicula), [nombre])
+  const { dibuja, cuadrada, plana } = usePelicula(nombre, sec, lienzo, fondo, () => repintar(), antes)
 
   const repintar = useEscena(
     sec,
     (p, m) => {
-      const c = lienzo.current
-      if (!c) return
       const { w, h, movil } = m
       const e = movil ? cel : pc
       const z = typeof e.zoom === "function" ? e.zoom(p, m) : claves(p, e.zoom)
@@ -84,18 +85,10 @@ export function Cine({
       let alto = cuadrada ? w * z : h * z
       alto = mezcla(alto, Math.max(alto, (w * (1 + 2 * Math.abs(dx))) / forma, h * (1 + 2 * Math.abs(dy))), lleno)
       const ancho = alto * forma
-      // El producto flota apenas, para que nunca se vea congelado mientras se lee.
-      const flota = Math.sin(m.seg * 1.15) * (movil ? 3.5 : 6) * (1 - lleno)
       const x = w / 2 - ancho / 2 + dx * w
       const centro = h / 2 + dy * h
-      const y = (cuadrada && e.despeja ? Math.max(centro, TEXTO + claves(p, e.despeja) * alto) : centro) - alto / 2 + flota
-      const ctx = pincel(c, w, h, movil ? 2 : 1.5)
-      ctx.fillStyle = fondo
-      ctx.fillRect(0, 0, w, h)
-      rollo.current?.dibujar(ctx, claves(p, pelicula), x, y, ancho, alto, m.calma)
-      // Lo que sale del cuadro se desvanece en la orilla, en vez de cortarse en línea recta.
-      orilla(ctx, fondo, y, 1, w, alto)
-      orilla(ctx, fondo, y + alto, -1, w, alto)
+      const y = (cuadrada && e.despeja ? Math.max(centro, TEXTO + claves(p, e.despeja) * alto) : centro) - alto / 2
+      dibuja(claves(p, cinta), w, h, { x, y, w: ancho, h: alto }, m.calma)
       sec.current?.style.setProperty("--p", p.toFixed(4))
       tomas.forEach((t, i) => {
         const el = textos.current[i]
@@ -108,7 +101,7 @@ export function Cine({
       })
       alPintar?.(p, m, { x, y, w: ancho, h: alto })
     },
-    { vivo: true }
+    { reposo }
   )
 
   if (reducido()) return <Quieta {...{ nombre, tomas, fondo, className, id, cuadrada }} />
@@ -116,7 +109,7 @@ export function Cine({
   return (
     <section ref={sec} id={id} className={`relative ${className}`} style={{ height: `${largo * 100}lvh`, background: fondo }}>
       <div className="sticky top-0 h-lvh overflow-hidden">
-        <canvas ref={lienzo} aria-hidden="true" className="absolute inset-0 size-full" />
+        <canvas key={String(plana)} ref={lienzo} aria-hidden="true" className="absolute inset-0 size-full" />
         {encima}
         {tomas.map((t, i) => (
           <div
@@ -145,17 +138,6 @@ export function Sombra({ desde }: { desde: number }) {
       style={{ opacity: `clamp(0, (var(--p, 0) - ${desde}) * 9, 1)` }}
     />
   )
-}
-
-/** Difumina una orilla del cuadro hacia el color del fondo. `fondo` va en hexadecimal de seis cifras. */
-function orilla(ctx: CanvasRenderingContext2D, fondo: string, y: number, hacia: 1 | -1, w: number, alto: number) {
-  if (hacia === 1 ? y <= 0 : y >= ctx.canvas.height / ctx.getTransform().d) return
-  const largo = alto * 0.09 * hacia
-  const g = ctx.createLinearGradient(0, y, 0, y + largo)
-  g.addColorStop(0, fondo)
-  g.addColorStop(1, `${fondo}00`)
-  ctx.fillStyle = g
-  ctx.fillRect(0, hacia === 1 ? y - 1 : y + largo - 1, w, Math.abs(largo) + 2)
 }
 
 /** Para quien pide menos movimiento: las mismas tomas, como fotos fijas una debajo de otra. */
