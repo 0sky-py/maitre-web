@@ -4,6 +4,7 @@ Con --fotos, además imprime cada captura en el registro, en texto (base64), par
 import sys, os, json, subprocess, threading, time, base64, http.server, urllib.parse
 aqui = os.path.dirname(os.path.abspath(__file__)); raiz = os.path.abspath(sys.argv[1]); fotos = '--fotos' in sys.argv; PUERTO = 8765
 PAGINAS = [('demos/seda.html', 'root'), ('demos/lona.html', 'root'), ('demos/lino.html', 'root'), ('index.html', 'caso'), ('demos/volcan.html', 'diseno'), ('index.html', 'pagos'), ('index.html', 'precios'), ('index.html', 'max'), ('demos/cuarzo.html', 'diseno'), ('index.html', 'inicio')]
+if os.environ.get('PAGINAS', '').strip(): PAGINAS = [tuple(p.split('#', 1)) for p in os.environ['PAGINAS'].split()]
 corre = lambda *a, **k: subprocess.run(a, check=k.pop('check', True), capture_output=True, text=True, **k)
 llego = threading.Event(); datos = {}; aparato = None; os.makedirs('fotos-iphone', exist_ok=True)
 
@@ -42,7 +43,7 @@ if __name__ == '__main__':
         for _ in range(4):
             if corre('xcrun', 'simctl', 'openurl', aparato, f'http://localhost:{PUERTO}/{pagina}?prueba={seccion}', check=False).returncode == 0: break
             time.sleep(20)
-        listo = llego.wait(300); r = dict(datos); r.pop('_', None)
+        listo = llego.wait(200); r = dict(datos); r.pop('_', None)
         print(f'\n== {pagina} #{seccion}', '' if listo else 'NO TERMINÓ', flush=True)
         for q in r.pop('paradas', []): print('  ', json.dumps(q), flush=True)
         print('  ', json.dumps(r, ensure_ascii=False), flush=True)

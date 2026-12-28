@@ -4,6 +4,10 @@ name: Prueba en iPhone
 # Corre a mano desde la pestaña Actions, o al cambiar algo de herramientas/iphone. Las capturas quedan ahí mismo 7 días.
 on:
   workflow_dispatch:
+    inputs:
+      paginas:
+        description: "Solo estas páginas, por ejemplo: demos/seda.html#root index.html#caso (vacío: todas)"
+        required: false
   push:
     branches: [main]
     paths: ["herramientas/iphone/**"]
@@ -34,9 +38,8 @@ jobs:
 
   prueba:
     needs: sitio
-    # Las Mac con procesador Intel suelen tener menos fila.
-    runs-on: macos-15-intel
-    timeout-minutes: 45
+    runs-on: macos-15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -44,6 +47,8 @@ jobs:
           name: sitio-iphone
           path: dist
       - run: python3 herramientas/iphone/prueba.py dist --fotos
+        env:
+          PAGINAS: ${{ inputs.paginas }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
