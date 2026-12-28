@@ -275,15 +275,15 @@ function Buscador({ abierto, cambiar }: { abierto: boolean; cambiar: (v: boolean
 }
 
 export function Pie() {
-  const { sitio, origen, productos, avisar } = useTienda()
+  const { sitio, origen, productos, avisar, ruta } = useTienda()
   const mapa = mapaDe(sitio)
   const cats = sitio.menu.filter((c) => c.items.length)
   const demo = origen.tipo === "demo"
   const deApple = productos.some((p) => p.marca === "Apple")
   return (
     <footer className="mt-10 bg-placa text-[14px] text-suave">
-      <div className="contenido grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
-        <div>
+      <div className="contenido grid grid-cols-2 gap-x-6 gap-y-10 py-12 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:gap-x-10">
+        <div className="max-lg:col-span-2">
           <p className="text-[19px] font-semibold tracking-[-0.02em] text-texto">{sitio.nombre}</p>
           {sitio.eslogan && <p className="mt-2 max-w-xs leading-relaxed">{sitio.eslogan}</p>}
         </div>
@@ -331,7 +331,8 @@ export function Pie() {
             ))}
           </ul>
         </div>
-        <div>
+        {/* En la portada, en pantallas chicas, el horario acaba de salir justo arriba. */}
+        <div className={cn("max-lg:col-span-2", ruta.v === "inicio" && "max-lg:hidden")}>
           <p className="font-semibold text-texto">Horario</p>
           <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5">
             {gruposHorario(sitio.horario).map((g) => (
