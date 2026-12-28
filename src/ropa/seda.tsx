@@ -2,7 +2,7 @@ import "@fontsource-variable/jost/wght.css"
 import "@fontsource/italiana/400.css"
 import "./seda.css"
 
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Search } from "lucide-react"
 
 import type { Lamina } from "@/armar/tipos"
@@ -14,14 +14,14 @@ import { Foto } from "@/tienda/foto"
 import { Buscador, Enlace, Marca, MenuMovil, useEnlaces } from "@/tienda/marco"
 import { agotado, dinero } from "@/tienda/util"
 import { Cita } from "./cita"
-import { Razones, VerTodo, Visita, medidaTitular, useBajo, useDestino, useVitrina } from "./comun"
+import { Razones, VerTodo, Visita, medidaMarca, medidaTitular, tintaSobre, useBajo, useDestino, useFondoDe, useVitrina } from "./comun"
 import { porOcasion } from "./ocasion"
 import { ProductoRopa } from "./producto"
 import { TarjetaRopa } from "./tarjeta"
 
 /** Sobre la portada no tiene fondo ni nombre: el nombre es la portada. */
 function Barra() {
-  const { ruta, unidades, setBolsa, conBolsa } = useTienda()
+  const { sitio, ruta, unidades, setBolsa, conBolsa } = useTienda()
   const bajo = useBajo(120)
   const [menu, setMenu] = useState(false)
   const [busca, setBusca] = useState(false)
@@ -29,7 +29,7 @@ function Barra() {
   const limpia = ruta.v === "inicio" && !bajo
   const letra = "inline-flex min-h-11 items-center whitespace-nowrap decoration-1 underline-offset-[7px] hover:underline"
   return (
-    <header className={cn("sticky top-0 z-30 transition-colors duration-300", limpia ? "bg-transparent" : "bg-fondo")} style={{ viewTransitionName: "barra" }}>
+    <header className={cn("sticky top-0 z-30 transition-colors duration-300", limpia ? "limpia bg-transparent" : "bg-fondo")} style={{ viewTransitionName: "barra" }}>
       <div className="contenido grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-3 md:h-18 lg:gap-8">
         <div className="flex items-center gap-7">
           <button type="button" onClick={() => setMenu(true)} className={letra}>
@@ -43,7 +43,7 @@ function Barra() {
             ))}
           </nav>
         </div>
-        <Marca className={cn("max-w-full justify-self-center text-[32px] leading-none md:text-[36px]", limpia && "invisible")} />
+        <Marca className={cn("max-w-full justify-self-center leading-none md:text-[36px]!", limpia && "invisible")} style={medidaMarca(sitio.nombre, 0.47, 32)} />
         <div className="flex items-center gap-4 justify-self-end md:gap-7">
           <button type="button" onClick={() => setBusca(true)} aria-label="Buscar" className={cn(letra, "max-md:size-11 max-md:justify-center")}>
             <Search className="size-[21px] md:hidden" strokeWidth={1.5} />
@@ -106,24 +106,38 @@ function Inicio() {
   )
 }
 
-/** El nombre de la tienda, tan grande como quepa, detrás de la prenda. */
+/**
+ * El nombre de la tienda, tan grande como quepa. Si la foto tiene fondo blanco, el nombre va detrás y la tela se transparenta.
+ * Si no, la portada entera toma el color de la foto y el nombre va delante, en blanco.
+ */
 function Portada({ l }: { l?: Lamina }) {
   const { sitio } = useTienda()
   const { destacados } = useVitrina()
   const destino = useDestino()
-  const foto = l?.foto ?? destacados.find((p) => p.foto)?.foto
+  const foto = l?.foto || destacados.find((p) => p.foto)?.foto
   const d = destino(l) ?? { ruta: { v: "todo" } as const, texto: "Ver todo" }
+  const color = useFondoDe(foto)
+  useEffect(() => {
+    // La barra va encima de la foto: sus letras cambian con ella.
+    document.documentElement.dataset.portada = color && tintaSobre(color) === "#ffffff" ? "oscura" : "clara"
+  }, [color])
   return (
-    <section aria-label="Portada" className="@container relative isolate -mt-16 overflow-hidden bg-fondo md:-mt-18 md:h-[max(620px,min(100svh-52px,1100px))]">
-      <div className="relative -mx-[7cqw] md:static md:mx-0">
-        <h1 className="t-seda absolute inset-x-[7cqw] bottom-[21%] -z-10 px-3 text-center text-(length:--cel) leading-[0.8] text-(--nombre) md:inset-x-0 md:bottom-[9%] md:text-[min(var(--pc),86svh)]" style={medidaTitular(sitio.nombre, 0.53, 49, 14)}>
+    <section aria-label="Portada" className="@container relative isolate -mt-16 overflow-hidden bg-fondo md:-mt-18 md:h-[max(620px,min(100svh-52px,1100px))]" style={color ? { background: color } : undefined}>
+      <div className={cn("relative md:static", !color && "-mx-[7cqw] md:mx-0", !foto && "min-h-[96cqw]")}>
+        <h1
+          className={cn("t-seda absolute bottom-[21%] px-3 text-center text-(length:--cel) leading-[0.8] md:inset-x-0 md:bottom-[9%] md:text-[min(var(--pc),86svh)]", color ? "inset-x-0 z-10 text-white max-md:bottom-[7%]" : "inset-x-[7cqw] -z-10 text-(--nombre)")}
+          style={medidaTitular(sitio.nombre, 0.53, 49, 14)}
+        >
           {sitio.nombre}
         </h1>
-        <Foto id={foto} alt="" ratio={0} widths={[700, 1000, 1500]} sizes="(min-width: 768px) 70vh, 114vw" prioridad className="portada-foto block w-full max-w-none md:absolute md:bottom-0 md:left-1/2 md:h-[106%] md:w-auto md:-translate-x-1/2" style={{ aspectRatio: 2 / 3 }} />
+        {foto && (
+          <Foto id={foto} alt="" ratio={0} widths={[700, 1000, 1500]} sizes="(min-width: 768px) 70vh, 114vw" prioridad className={cn("block w-full max-w-none md:absolute md:bottom-0 md:left-1/2 md:h-[106%] md:w-auto md:-translate-x-1/2", color ? "md:[mask-image:linear-gradient(to_right,transparent,#000_14%,#000_86%,transparent)]" : "portada-foto")} style={{ aspectRatio: 2 / 3 }} />
+        )}
+        {color && <div className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-black/60 to-transparent" />}
       </div>
-      <div className="contenido relative flex flex-col items-center gap-5 pt-1 pb-4 text-center md:absolute md:inset-x-0 md:bottom-0 md:flex-row md:items-end md:justify-between md:pb-10 md:text-left">
+      <div className={cn("contenido relative z-10 flex flex-col items-center gap-5 pt-4 pb-4 text-center md:absolute md:inset-x-0 md:bottom-0 md:flex-row md:items-end md:justify-between md:pb-10 md:text-left", color && "max-md:bg-fondo max-md:pt-8 md:text-white")}>
         {sitio.eslogan && <p className="max-w-[22ch] text-[21px] leading-snug text-balance">{sitio.eslogan}</p>}
-        <Enlace a={d.ruta} className="accion inline-flex h-13 items-center rounded-boton bg-boton px-7 text-sobre transition hover:opacity-90 md:ml-auto">
+        <Enlace a={d.ruta} className={cn("accion inline-flex h-13 items-center rounded-boton bg-boton px-7 text-sobre transition hover:opacity-90 md:ml-auto", color && "md:bg-white md:text-[#141414]")}>
           {d.texto}
         </Enlace>
       </div>
@@ -215,7 +229,8 @@ function Ocasiones() {
   const lista = useMemo(() => porOcasion(productos.filter((p) => !agotado(p))).filter((o) => o.prendas.length > 1).slice(0, 7), [productos])
   const [cual, setCual] = useState<string>()
   const o = lista.find((x) => x.nombre === cual) ?? lista[0]
-  const prendas = lista.length > 1 ? o.prendas : destacados
+  // Las destacadas van primero.
+  const prendas = lista.length > 1 ? [...o.prendas].sort((a, b) => Number(!!b.destacado) - Number(!!a.destacado)) : destacados
   if (!prendas.length) return null
   return (
     <section aria-label="Compra por ocasión" className="contenido mt-24 md:mt-36">

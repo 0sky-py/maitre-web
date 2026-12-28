@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { Bloque, Campo, Interruptor, Lista, Precio } from "./campos"
-import { CUOTAS, PAGOS } from "./normalizar"
+import { CUOTAS, PAGOS, deRopa } from "./normalizar"
 import { esTienda, palabras } from "./plantillas"
 import type { Dia, Pago, Sitio } from "./tipos"
 
@@ -113,6 +113,16 @@ export function PasoContacto({ sitio, cambiar }: Props) {
             <Copy />
             Abrir todos los días de {primero.a} a {primero.z}
           </Button>
+        )}
+        {deRopa(sitio) && (
+          <div className="border-t pt-5">
+            <Interruptor
+              etiqueta="Pruebas con cita"
+              ayuda={`Tus clientes eligen un día y una hora de tu horario, y la cita te llega por WhatsApp. Sale en cada prenda${sitio.plantilla === "seda" ? " y en la portada" : ""}.`}
+              activo={!!sitio.citas}
+              onCambio={(v) => set({ citas: v })}
+            />
+          </div>
         )}
       </Bloque>
     </div>

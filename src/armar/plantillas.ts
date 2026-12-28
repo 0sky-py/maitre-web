@@ -5,6 +5,8 @@ import type { DatosPlantilla, Pago, PlantillaId, Sitio, TipoNegocio } from "./ti
 export type InfoPlantilla = {
   id: PlantillaId
   tipo: TipoNegocio
+  /** El grupo en el que se muestra al elegir plantilla. */
+  grupo: "ropa" | "tecnologia" | "restaurante"
   nombre: string
   para: string
   desc: string
@@ -17,11 +19,45 @@ export type InfoPlantilla = {
 
 export const PLANTILLAS: InfoPlantilla[] = [
   {
+    id: "lino",
+    tipo: "tienda",
+    grupo: "ropa",
+    nombre: "Lino",
+    para: "Ropa de mujer, de hombre y de niños",
+    desc: "Se compra tocando la prenda en la foto. Tallas con existencias y guía de medidas.",
+    acabado: "anil",
+    plan: "Pedidos",
+    destacar: "Sale en “Recién llegado”, en la portada.",
+  },
+  {
+    id: "lona",
+    tipo: "tienda",
+    grupo: "ropa",
+    nombre: "Lona",
+    para: "Tenis, gorras y ropa urbana",
+    desc: "Cada quien elige su talla y ve solo lo que hay. Con cuenta regresiva para tus lanzamientos.",
+    acabado: "azul",
+    plan: "Pedidos",
+    destacar: "Sale de primero en la portada.",
+  },
+  {
+    id: "seda",
+    tipo: "tienda",
+    grupo: "ropa",
+    nombre: "Seda",
+    para: "Vestidos, trajes y calzado de ocasión",
+    desc: "Se busca por evento, y la prueba se agenda desde la página.",
+    acabado: "malva",
+    plan: "Pedidos",
+    destacar: "Sale de primero en “¿A dónde vas?”, en la portada.",
+  },
+  {
     id: "titanio",
     tipo: "tienda",
+    grupo: "tecnologia",
     nombre: "Titanio",
-    para: "Celulares, accesorios, ropa, belleza",
-    desc: "Fotos grandes, colores y tallas, carruseles y bolsa de compras.",
+    para: "Celulares, accesorios, belleza y hogar",
+    desc: "Fotos grandes, colores, carruseles y bolsa de compras.",
     acabado: "blanco",
     plan: "Pedidos",
     destacar: "Sale en “Lo nuevo”, la primera repisa de tu tienda.",
@@ -29,6 +65,7 @@ export const PLANTILLAS: InfoPlantilla[] = [
   {
     id: "silicio",
     tipo: "tienda",
+    grupo: "tecnologia",
     nombre: "Silicio",
     para: "Computadoras, repuestos, ferretería",
     desc: "Muchos productos: filtros por ficha técnica, comparador y Arma tu PC.",
@@ -39,6 +76,7 @@ export const PLANTILLAS: InfoPlantilla[] = [
   {
     id: "ceniza",
     tipo: "restaurante",
+    grupo: "restaurante",
     nombre: "Ceniza",
     para: "Asadores y restaurantes a la carta",
     desc: "Carta por secciones, platos de la casa con foto, galería y reservas por WhatsApp.",
@@ -49,6 +87,7 @@ export const PLANTILLAS: InfoPlantilla[] = [
   {
     id: "bruma",
     tipo: "restaurante",
+    grupo: "restaurante",
     nombre: "Bruma",
     para: "Cafés, panaderías y heladerías",
     desc: "Menú con la foto de cada producto y horario. Ideal para el código QR de las mesas.",
@@ -59,6 +98,7 @@ export const PLANTILLAS: InfoPlantilla[] = [
   {
     id: "chispa",
     tipo: "restaurante",
+    grupo: "restaurante",
     nombre: "Chispa",
     para: "Hamburguesas, pizza, pollo y antojitos",
     desc: "Pedidos con cantidades y opciones que llegan armados a tu WhatsApp.",
@@ -170,6 +210,7 @@ export function sitioNuevo(d: DatosPlantilla): Sitio {
           recoger: true,
           cuotas: 0,
           pagos: ["efectivo", "transferencia"] as Pago[],
+          ...(d.id === "seda" ? { citas: true } : {}),
         }
       : {}),
     menu: menuDeEjemplo(d),

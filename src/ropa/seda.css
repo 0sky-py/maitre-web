@@ -97,6 +97,11 @@ html:root {
   border-radius: 14px;
 }
 
+/* La barra, mientras está encima de una foto oscura. */
+[data-portada="oscura"] .limpia {
+  color: #ffffff;
+}
+
 /* Zapatos y bolsos: sin recuadro, solos sobre la página. */
 .sueltos {
   --placa: transparent;

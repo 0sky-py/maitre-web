@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 
 import { decodificar } from "@/armar/enlace"
-import { TIPO, normalizar } from "@/armar/normalizar"
+import { TIPO, deRopa, normalizar } from "@/armar/normalizar"
 import type { DatosPlantilla, PlantillaId, Sitio } from "@/armar/tipos"
 import { numeroWa } from "./util"
 
@@ -34,7 +34,18 @@ export function completar(s: Sitio, P: DatosPlantilla, publica: boolean): Sitio 
     aviso: s.aviso ?? (publica ? "" : b.aviso),
     laminas: s.laminas ?? (publica ? [] : b.laminas),
     razones: s.razones ?? (publica ? [] : b.razones),
+    ...(deRopa(s) ? deRopaCon(s, b, publica) : {}),
     menu: s.menu.length ? s.menu : [{ id: "productos", nombre: "Productos", items: [] }],
+  }
+}
+
+/** Un look del ejemplo solo sirve mientras existan los productos que tiene marcados. */
+function deRopaCon(s: Sitio, b: Sitio, publica: boolean): Partial<Sitio> {
+  const ids = new Set(s.menu.flatMap((c) => c.items.map((i) => i.id)))
+  return {
+    looks: s.looks ?? (publica ? [] : (b.looks ?? []).filter((l) => l.puntos.some((q) => ids.has(q.p)))),
+    guias: s.guias ?? (publica ? [] : b.guias),
+    estreno: s.estreno !== undefined ? s.estreno : publica ? null : b.estreno,
   }
 }
 

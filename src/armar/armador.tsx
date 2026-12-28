@@ -13,7 +13,7 @@ import { hayNube, useCuenta } from "@/nube/cliente"
 import { guardar, leer, listar, nuevoId } from "./almacen"
 import { decodificar, urlLocal } from "./enlace"
 import { MisPaginas } from "./mis-paginas"
-import { normalizar } from "./normalizar"
+import { deRopa, normalizar } from "./normalizar"
 import { PasoContacto } from "./paso-contacto"
 import { PasoDominio } from "./paso-dominio"
 import { PasoEnviar } from "./paso-enviar"
@@ -32,10 +32,10 @@ function pasosDe(s: Sitio | undefined) {
   return [
     { titulo: "Plantilla", h: "Elige una plantilla", p: "Cada una es una página completa. Puedes cambiarla después sin perder lo que escribas." },
     s
-      ? { titulo: `Tu ${w.negocio}`, h: `Tu ${w.negocio}`, p: tienda ? "El nombre, el carrusel y lo que la gente ve primero." : "El nombre, la frase y las fotos que la gente ve primero." }
+      ? { titulo: `Tu ${w.negocio}`, h: `Tu ${w.negocio}`, p: tienda && !deRopa(s) ? "El nombre, el carrusel y lo que la gente ve primero." : "El nombre, la frase y las fotos que la gente ve primero." }
       : { titulo: "Tu negocio", h: "", p: "" },
     tienda
-      ? { titulo: "Productos", h: "Tus productos", p: "Toca un producto para cambiar su nombre, precio, fotos o colores." }
+      ? { titulo: "Productos", h: "Tus productos", p: `Toca un producto para cambiar su nombre, precio, fotos${deRopa(s) ? ", tallas" : ""} o colores.` }
       : { titulo: "Menú", h: "Tu menú", p: "Toca un plato para cambiar su nombre, precio o foto." },
     { titulo: "Contacto", h: tienda ? "Contacto y ventas" : "Contacto y horario", p: tienda ? "Cómo te escriben, cómo entregas y cómo cobras." : "Para que te encuentren, te escriban y sepan cuándo abres." },
     { titulo: "Dominio", h: "Tu dominio", p: `La dirección de tu página en internet, como ${w.dominio}.gt.` },

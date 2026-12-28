@@ -141,7 +141,7 @@ export function normalizar(x: unknown): Sitio | null {
     })),
   }))
 
-  const laminas: Lamina[] = lista(s.laminas, 6)
+  const laminas: Lamina[] = lista(s.laminas, 8)
     .map((l, k) => ({
       id: idValido(l.id, `l${k + 1}`),
       titulo: texto(l.titulo, 60),

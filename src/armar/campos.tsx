@@ -103,7 +103,7 @@ export function SubirFoto({
   etiqueta,
   ayuda,
   logo = false,
-  aspecto = "aspect-[16/10]",
+  alta,
   max,
   textoQuitar = "Quitar",
 }: {
@@ -112,13 +112,14 @@ export function SubirFoto({
   etiqueta: string
   ayuda?: string
   logo?: boolean
-  aspecto?: string
+  /** La foto va en vertical. */
+  alta?: boolean
   max?: number
   textoQuitar?: string
 }) {
   const input = useRef<HTMLInputElement>(null)
   const [cargando, setCargando] = useState(false)
-  const src = verFoto(valor, 640, 400)
+  const src = alta ? verFoto(valor, 300, 400) : verFoto(valor, 640, 400)
   const elegir = async (file?: File) => {
     if (!file) return
     setCargando(true)
@@ -140,7 +141,7 @@ export function SubirFoto({
           onClick={() => input.current?.click()}
           className={cn(
             "relative grid shrink-0 place-items-center overflow-hidden rounded-2xl bg-muted text-muted-foreground transition-colors outline-none hover:bg-secondary focus-visible:ring-[3px] focus-visible:ring-ring/50",
-            logo ? "size-20" : cn("w-32", aspecto)
+            logo ? "size-20" : alta ? "aspect-3/4 w-24" : "aspect-[16/10] w-32"
           )}
           aria-label={src ? `Cambiar ${etiqueta.toLowerCase()}` : `Subir ${etiqueta.toLowerCase()}`}
         >

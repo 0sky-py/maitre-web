@@ -8,10 +8,12 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { Textarea } from "@/components/ui/textarea"
 import { MARCA } from "@/lib/marca"
 import { waHref } from "@/lib/whatsapp"
+import { tallasDe } from "@/tienda/util"
 import { cn } from "@/lib/utils"
 import { Campo, Interruptor, Lista, Precio, SubirFoto } from "./campos"
 import { EditorProducto } from "./editor-producto"
 import { verFoto } from "./fotos"
+import { deRopa } from "./normalizar"
 import { agregarFilas, leerLista } from "./pegar"
 import { esTienda, infoDe, palabras } from "./plantillas"
 import type { Categoria, Plato, Sitio } from "./tipos"
@@ -26,6 +28,16 @@ const plano = (t: string) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
+
+/** "S a XL, 14 unidades": lo que hace falta ver de un vistazo en la lista. */
+function tallasTexto(p: Plato) {
+  const o = tallasDe(p)?.opciones
+  if (!o?.length) return ""
+  const cuenta = o.filter((x) => x.quedan !== undefined)
+  const n = cuenta.reduce((a, x) => a + x.quedan!, 0)
+  const cuales = o.length === 1 ? `Talla ${o[0].nombre}` : `${o[0].nombre} a ${o.at(-1)!.nombre}`
+  return cuales + (cuenta.length ? (n === 0 ? ", agotado" : n === 1 ? ", 1 unidad" : `, ${n} unidades`) : "")
+}
 
 type Props = { sitio: Sitio; cambiarMenu: CambiarMenu; menuEditado: boolean; /** El producto que se está editando, para mostrarlo en la vista previa. */ mirar: (id: string | undefined) => void }
 
@@ -56,8 +68,10 @@ export function PasoMenu({ sitio, cambiarMenu, menuEditado, mirar }: Props) {
     return copia
   }
   const agregar = (ci: number) => {
-    cambiarMenu((m) => m.map((c, k) => (k === ci ? { ...c, items: [...c.items, { id: uid("p"), nombre: "", precio: 0 }] } : c)))
+    const id = uid("p")
+    cambiarMenu((m) => m.map((c, k) => (k === ci ? { ...c, items: [...c.items, { id, nombre: "", precio: 0 }] } : c)))
     setAbierto({ c: ci, i: menu[ci].items.length })
+    if (tienda) mirar(id)
   }
   const vaciar = () => {
     if (!window.confirm(`¿Vaciar el ${w.lista}? Se borran todas las ${w.secciones} y los ${w.items} que hay.`)) return
@@ -152,7 +166,7 @@ export function PasoMenu({ sitio, cambiarMenu, menuEditado, mirar }: Props) {
                       value={c.nota ?? ""}
                       maxLength={80}
                       className="h-11 text-[15px]"
-                      placeholder={tienda ? "Una frase opcional, como: Nuevos y reacondicionados" : "Nota opcional, por ejemplo: Hasta las 12:00"}
+                      placeholder={!tienda ? "Nota opcional, por ejemplo: Hasta las 12:00" : deRopa(sitio) ? "Una frase opcional, como: Sueltos y ligeros" : "Una frase opcional, como: Nuevos y reacondicionados"}
                       onChange={(e) => editarSeccion(ci, { nota: e.target.value })}
                     />
                   </div>
@@ -162,7 +176,7 @@ export function PasoMenu({ sitio, cambiarMenu, menuEditado, mirar }: Props) {
                     {items.map(({ p, i }) => {
                       const src = verFoto(p.foto, 112, 112)
                       const dato = tienda
-                        ? [p.marca, p.quedan === 0 ? "Agotado" : p.quedan !== undefined && `Quedan ${p.quedan}`, (p.colores?.length ?? 0) > 1 && `${p.colores!.length} colores`].filter(Boolean).join(", ")
+                        ? [p.marca, tallasTexto(p), p.quedan === 0 ? "Agotado" : p.quedan !== undefined && `Quedan ${p.quedan}`, (p.colores?.length ?? 0) > 1 && `${p.colores!.length} colores`].filter(Boolean).join(", ")
                         : p.desc
                       return (
                         <li key={p.id} className="border-b last:border-b-0">
@@ -249,6 +263,7 @@ function PegarLista({ abierta, cerrar, sitio, menuEditado, cambiarMenu }: { abie
   const [destino, setDestino] = useState("")
   const [quitar, setQuitar] = useState(true)
   const { filas, ignoradas, columnas } = useMemo(() => leerLista(texto), [texto])
+  const ropa = deRopa(sitio)
   const conCategoria = columnas.includes("categoria")
 
   const agregar = () => {
@@ -265,7 +280,7 @@ function PegarLista({ abierta, cerrar, sitio, menuEditado, cambiarMenu }: { abie
         <SheetHeader className="px-5 pt-6 pb-4 sm:px-7">
           <SheetTitle className="text-[24px] tracking-[-0.025em]">Pegar una lista</SheetTitle>
           <SheetDescription className="text-[15px] leading-snug">
-            Copia las filas de Excel o de Google Sheets y pégalas aquí. Con los títulos arriba reconocemos: Nombre, Precio{tienda ? ", Precio anterior, Marca, Existencias, Descripción y Categoría" : ", Descripción y Sección"}.
+            Copia las filas de Excel o de Google Sheets y pégalas aquí. Con los títulos arriba reconocemos: Nombre, Precio{!tienda ? ", Descripción y Sección" : ropa ? ", Precio anterior, Marca, Categoría, Color, Talla, Existencias y Descripción. Si cada talla viene en su propia fila, las juntamos" : ", Precio anterior, Marca, Existencias, Descripción y Categoría"}.
           </SheetDescription>
         </SheetHeader>
         <div className="grid gap-5 overflow-y-auto px-5 pb-6 sm:px-7">
@@ -276,7 +291,7 @@ function PegarLista({ abierta, cerrar, sitio, menuEditado, cambiarMenu }: { abie
             rows={7}
             spellCheck={false}
             className="max-h-60 min-h-40 overflow-auto font-mono text-[14px] whitespace-pre"
-            placeholder={tienda ? "Nombre\tPrecio\tCategoría\nFunda de silicona\t185\tAccesorios\nCargador rápido\t250\tAccesorios" : "Nombre\tPrecio\tSección\nPepián de pollo\t75\tPlatos fuertes"}
+            placeholder={!tienda ? "Nombre\tPrecio\tSección\nPepián de pollo\t75\tPlatos fuertes" : ropa ? "Nombre\tPrecio\tTallas\nCamisa de lino\t325\tS:3, M:5, L:0\nPantalón recto\t395\t28, 30, 32" : "Nombre\tPrecio\tCategoría\nFunda de silicona\t185\tAccesorios\nCargador rápido\t250\tAccesorios"}
           />
           {filas.length > 0 && (
             <>
@@ -288,7 +303,10 @@ function PegarLista({ abierta, cerrar, sitio, menuEditado, cambiarMenu }: { abie
                 <ul className="mt-2 grid gap-1 text-[15px]">
                   {filas.slice(0, 5).map((f, k) => (
                     <li key={k} className="flex justify-between gap-4">
-                      <span className="truncate">{f.nombre}</span>
+                      <span className="min-w-0 flex-1 truncate">
+                        {f.nombre}
+                        {f.tallas && <span className="text-muted-foreground">, {f.tallas.length === 1 ? "talla" : "tallas"} {f.tallas.map((t) => t.nombre).join(", ")}</span>}
+                      </span>
                       <span className={cn("shrink-0 tabular-nums", !f.precio && "text-destructive")}>{f.precio ? `Q${precioTexto(f.precio)}` : "Sin precio"}</span>
                     </li>
                   ))}
@@ -365,7 +383,7 @@ function EditorPlato({ sitio, abierto, cerrar, cambiarMenu }: { sitio: Sitio; ab
                 {(id) => <Textarea id={id} value={plato.desc ?? ""} maxLength={200} rows={2} placeholder="Con arroz y tortillas" onChange={(e) => editar({ desc: e.target.value })} />}
               </Campo>
               <Campo etiqueta="Precio">{(id) => <Precio id={id} valor={plato.precio} onCambio={(precio) => editar({ precio })} />}</Campo>
-              <SubirFoto etiqueta="Foto" valor={plato.foto ?? ""} onCambio={(v) => editar({ foto: v })} aspecto="aspect-[8/5]" />
+              <SubirFoto etiqueta="Foto" valor={plato.foto ?? ""} onCambio={(v) => editar({ foto: v })} />
               {sitio.plantilla === "chispa" && (
                 <Campo etiqueta="Etiqueta" ayuda="Opcional. Una palabra que resalte, como Nuevo o Para 2.">
                   {(id) => <Input id={id} value={plato.etiqueta ?? ""} maxLength={24} placeholder="Nuevo" onChange={(e) => editar({ etiqueta: e.target.value })} />}

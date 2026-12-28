@@ -73,7 +73,7 @@ declare
 begin
   if yo is null then raise exception 'sin_sesion'; end if;
   if p_id is null or p_datos is null or jsonb_typeof(p_datos) <> 'object'
-     or coalesce(p_datos ->> 'plantilla', '') not in ('titanio', 'silicio', 'ceniza', 'bruma', 'chispa') then
+     or coalesce(p_datos ->> 'plantilla', '') not in ('lino', 'lona', 'seda', 'titanio', 'silicio', 'ceniza', 'bruma', 'chispa') then
     raise exception 'datos_invalidos';
   end if;
   -- Alcanza para una tienda de unos 1,000 productos con su ficha; las fotos van aparte.

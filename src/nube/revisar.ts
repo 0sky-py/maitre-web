@@ -1,4 +1,4 @@
-import { TIPO } from "@/armar/normalizar"
+import { TIPO, deRopa } from "@/armar/normalizar"
 import type { Sitio } from "@/armar/tipos"
 
 const ejemplo = (f?: string) => !!f && /^[up]:/.test(f)
@@ -10,8 +10,19 @@ export function loQueFalta(s: Sitio, menuEditado: boolean): { texto: string; pas
   const r: { texto: string; paso: number }[] = []
   if (!s.nombre.trim()) r.push({ texto: `Falta el nombre ${tienda ? "de la tienda" : "del restaurante"}`, paso: 1 })
   if (tienda) {
-    if (!s.laminas) r.push({ texto: "El carrusel es el de ejemplo; se publica con tus productos destacados", paso: 1 })
-    else if (s.laminas.some((l) => ejemplo(l.foto))) r.push({ texto: "El carrusel tiene fotos de ejemplo", paso: 1 })
+    const lino = s.plantilla === "lino"
+    const donde = deRopa(s) ? "La portada" : "El carrusel"
+    if (lino && !s.looks) r.push({ texto: "La portada es la de ejemplo; se publica con tus productos destacados", paso: 1 })
+    if (!s.laminas) r.push({ texto: lino ? "Las fotos entre secciones son de ejemplo y no se publican" : `${donde} es ${deRopa(s) ? "la" : "el"} de ejemplo; se publica con tus productos destacados`, paso: 1 })
+    else if (s.laminas.some((l) => ejemplo(l.foto))) r.push({ texto: lino ? "Entre las secciones hay fotos de ejemplo" : `${donde} tiene fotos de ejemplo`, paso: 1 })
+    if (s.looks?.some((l) => ejemplo(l.foto)) && lino) r.push({ texto: "La portada tiene fotos de ejemplo", paso: 1 })
+    if (s.looks?.some((l) => l.foto && !l.puntos.length) && lino) r.push({ texto: "Una foto de la portada no tiene prendas marcadas", paso: 1 })
+    if (s.plantilla === "lona" && s.estreno) {
+      if (!s.estreno.titulo.trim()) r.push({ texto: "Al lanzamiento le falta decir qué sale", paso: 1 })
+      if (!s.estreno.foto || ejemplo(s.estreno.foto)) r.push({ texto: s.estreno.foto ? "El lanzamiento tiene la foto de ejemplo" : "El lanzamiento no se publica sin foto", paso: 1 })
+      if (Date.parse(`${s.estreno.fecha}:00-06:00`) < Date.now()) r.push({ texto: "La fecha del lanzamiento ya pasó", paso: 1 })
+    }
+    if (deRopa(s) && !s.guias) r.push({ texto: "La guía de tallas es de ejemplo y no se publica", paso: 1 })
   } else {
     if (s.galeria?.some((f) => ejemplo(f.foto))) r.push({ texto: "Las fotos del lugar son de ejemplo", paso: 1 })
     if (!s.portada) r.push({ texto: "La foto de portada es de ejemplo", paso: 1 })

@@ -13,7 +13,7 @@ import { useTienda } from "@/tienda/estado"
 import { Foto } from "@/tienda/foto"
 import { Buscador, Enlace, Marca, MenuMovil, useEnlaces } from "@/tienda/marco"
 import { agotado, enlaceWa, hayTalla, tallasDe, type Producto } from "@/tienda/util"
-import { Razones, VerTodo, Visita, medidaTitular, useDestino, useVitrina } from "./comun"
+import { Razones, VerTodo, Visita, medidaMarca, medidaTitular, tintaSobre, useDestino, useVitrina } from "./comun"
 import { ProductoRopa } from "./producto"
 import { TarjetaRopa } from "./tarjeta"
 import { claseDe, guardarTalla, useMiTalla } from "./tallas"
@@ -45,7 +45,7 @@ function Barra() {
           <button type="button" onClick={() => setMenu(true)} aria-label="Abrir el menú" className={cn(icono, "-ml-3.5 lg:hidden")}>
             <Menu className="size-6" strokeWidth={2.2} />
           </button>
-          <Marca className="text-[38px] max-lg:mx-1.5 md:text-[44px]" />
+          <Marca className="max-lg:mx-1.5 md:text-[44px]!" style={medidaMarca(sitio.nombre, 0.42, 38)} />
           <nav aria-label="Categorías" className="ml-10 hidden items-center gap-7 lg:flex">
             {enlaces.slice(0, 6).map((e) => (
               <Enlace key={e.t} a={e.r} aria-current={activa(e.r) ? "page" : undefined} className={cn("h-16 text-[16px] font-semibold whitespace-nowrap decoration-3 underline-offset-8 hover:underline", activa(e.r) && "underline")}>
@@ -88,15 +88,15 @@ function Inicio() {
       <TuTalla />
       {sitio.estreno && <Lanzamiento e={sitio.estreno} />}
       <Puestos />
-      {ofertas.length > 0 && (
-        <Repisa titulo="Ofertas" accion={<VerTodo a={{ v: "ofertas" }}>Ver las {ofertas.length}</VerTodo>} className="pt-16 md:pt-24">
+      {ofertas.length > 1 && (
+        <Repisa titulo="Ofertas" accion={<VerTodo a={{ v: "ofertas" }}>Ver todas</VerTodo>} className="pt-16 md:pt-24">
           {ofertas.map((p) => (
             <TarjetaRopa key={p.id} p={p} className="w-[min(62vw,290px)]" />
           ))}
         </Repisa>
       )}
       <Razones className="mt-14 md:mt-20" chica />
-      <Visita titulo="Ven por ellos" className="my-20 md:my-28" />
+      <Visita titulo="Ven a la tienda" className="my-20 md:my-28" />
     </>
   )
 }
@@ -110,7 +110,7 @@ function Portada() {
   const muro = propias.length ? propias : destacados.filter((p) => p.foto).slice(0, 3).map((p) => ({ id: p.id, titulo: p.nombre, foto: p.foto!, ir: p.id }))
   const frase = sitio.eslogan || sitio.nombre
   return (
-    <section aria-label="Portada" className="relative overflow-hidden bg-(--marca) text-(--sobre-marca)">
+    <section aria-label="Portada" className={cn("relative overflow-hidden bg-(--marca) text-(--sobre-marca)", !muro.length && "min-h-[44svh]")}>
       <div className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] md:overflow-visible [&::-webkit-scrollbar]:hidden">
         {muro.map((l, i) => {
           const d = destino(l)
@@ -146,18 +146,28 @@ function Portada() {
 
 const LETRAS = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"]
 const orden = (a: string, b: string) => LETRAS.indexOf(a.toUpperCase()) - LETRAS.indexOf(b.toUpperCase()) || parseFloat(a) - parseFloat(b) || a.localeCompare(b)
+/** "38", "38.5" o "XL"; las de bebé ("0-3 m") y las únicas no entran en la pregunta. */
+const comun = (t: string) => /^\d{1,2}([.,]5)?$/.test(t) || LETRAS.includes(t.toUpperCase())
 const tiene = (p: Producto, t: string) => !!tallasDe(p)?.opciones.some((o) => o.nombre === t && hayTalla(o))
 
 /** Primero la talla: al elegirla quedan solo los productos que la tienen. Se recuerda para la próxima visita. */
 function TuTalla() {
-  const { productos } = useTienda()
+  const { productos, sitio } = useTienda()
   const { destacados } = useVitrina()
   const mia = useMiTalla()
   const hay = useMemo(() => productos.filter((p) => !agotado(p)), [productos])
-  const grupos = useMemo(() => {
-    const todas = [...new Set(hay.flatMap((p) => tallasDe(p)?.opciones.filter(hayTalla).map((o) => o.nombre) ?? []))].sort(orden)
-    return (["numero", "letra"] as const).map((c) => ({ c, t: c === "numero" ? "Tenis" : "Ropa", tallas: todas.filter((x) => claseDe(x) === c) })).filter((g) => g.tallas.length > 1)
-  }, [hay])
+  // Dos escalas: números (36, 37) y letras (S, M). Cada una dice de qué es, con los nombres de sus categorías.
+  const grupos = useMemo(
+    () =>
+      (["numero", "letra"] as const)
+        .map((c) => {
+          const suyas = (p: Producto) => tallasDe(p)?.opciones.filter((o) => hayTalla(o) && comun(o.nombre) && claseDe(o.nombre) === c) ?? []
+          const de = sitio.menu.filter((x) => x.items.some((i) => suyas(i as Producto).length)).map((x) => x.nombre)
+          return { c, t: de.length > 2 ? (c === "numero" ? "Por número" : "Por letra") : de.map((x, i) => (i ? x.toLowerCase() : x)).join(" y "), tallas: [...new Set(hay.flatMap(suyas).map((o) => o.nombre))].sort(orden) }
+        })
+        .filter((g) => g.tallas.length > 1),
+    [hay, sitio.menu]
+  )
   const [elegida, setElegida] = useState<string | undefined>(() => mia.numero ?? mia.letra)
   const talla = elegida && grupos.some((g) => g.tallas.includes(elegida)) ? elegida : undefined
   const lista = useMemo(() => (talla ? hay.filter((p) => tiene(p, talla)) : [...new Set([...destacados, ...hay])]), [talla, hay, destacados])
@@ -166,6 +176,7 @@ function TuTalla() {
     setElegida(nueva)
     guardarTalla(nueva, claseDe(t))
   }
+  if (!hay.length) return null
   return (
     <section aria-label="Compra por talla" className="contenido pt-14 md:pt-20">
       {grupos.length > 0 && (
@@ -173,7 +184,7 @@ function TuTalla() {
           <h2 className="t-titulo">¿Qué talla eres?</h2>
           <div className="mt-5 grid gap-4 md:mt-7 lg:flex lg:gap-12">
             {grupos.map((g) => (
-              <div key={g.c} role="group" aria-label={`Talla de ${g.t.toLowerCase()}`}>
+              <div key={g.c} role="group" aria-label={`Talla, ${g.t.toLowerCase()}`}>
                 {grupos.length > 1 && <p className="mb-2 text-[15px] font-semibold">{g.t}</p>}
                 <div className="flex flex-wrap">
                   {g.tallas.map((t) => (
@@ -219,11 +230,6 @@ function TuTalla() {
 const partes = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000))
   return [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]
-}
-/** Negro o blanco, lo que se lea mejor sobre ese color. */
-const tintaSobre = (hex: string) => {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
-  return 0.299 * r + 0.587 * g + 0.114 * b > 140 ? "#0d0d0e" : "#ffffff"
 }
 const cuando = new Intl.DateTimeFormat("es-GT", { timeZone: "America/Guatemala", weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", hour12: true })
 

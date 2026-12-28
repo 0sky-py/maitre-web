@@ -12,14 +12,14 @@ import { useTienda } from "@/tienda/estado"
 import { Foto } from "@/tienda/foto"
 import { Buscador, Enlace, Marca, MenuMovil, useEnlaces } from "@/tienda/marco"
 import { agotado, dinero, fotosDe, hayTalla, tallasDe } from "@/tienda/util"
-import { Razones, VerTodo, Visita, useDestino, useVitrina } from "./comun"
+import { Razones, VerTodo, Visita, medidaMarca, useDestino, useVitrina } from "./comun"
 import { FotoLook, prendasDe, type Prenda } from "./looks"
 import { ProductoRopa } from "./producto"
 import { TarjetaRopa } from "./tarjeta"
 import { conTalla, guardarTalla } from "./tallas"
 
 function Barra() {
-  const { unidades, setBolsa, favoritos, conBolsa } = useTienda()
+  const { sitio, unidades, setBolsa, favoritos, conBolsa } = useTienda()
   const [menu, setMenu] = useState(false)
   const [busca, setBusca] = useState(false)
   const { enlaces, activa } = useEnlaces()
@@ -39,7 +39,7 @@ function Barra() {
             ))}
           </nav>
         </div>
-        <Marca className="justify-self-center text-[31px]" />
+        <Marca className="justify-self-center" style={medidaMarca(sitio.nombre, 0.5, 31)} />
         <div className="-mr-3 flex items-center justify-self-end">
           <button type="button" onClick={() => setBusca(true)} aria-label="Buscar" className={icono}>
             <Search className="size-5" strokeWidth={1.6} />
@@ -86,22 +86,24 @@ function Inicio() {
         </nav>
       )}
 
-      <section className="contenido mt-16 md:mt-24">
-        <div className="flex items-end justify-between gap-6">
-          <h2 className="t-titulo">Recién llegado</h2>
-          <VerTodo a={{ v: "todo" }}>Ver todo</VerTodo>
-        </div>
-        <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-9 md:mt-8 md:grid-cols-4 md:gap-x-4 md:gap-y-12">
-          {destacados.slice(0, 8).map((p) => (
-            <TarjetaRopa key={p.id} p={p} />
-          ))}
-        </div>
-      </section>
+      {destacados.length > 0 && (
+        <section className="contenido mt-16 md:mt-24">
+          <div className="flex items-end justify-between gap-6">
+            <h2 className="t-titulo">Recién llegado</h2>
+            <VerTodo a={{ v: "todo" }}>Ver todo</VerTodo>
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-9 md:mt-8 md:grid-cols-4 md:gap-x-4 md:gap-y-12">
+            {destacados.slice(0, 8).map((p) => (
+              <TarjetaRopa key={p.id} p={p} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {sitio.laminas?.filter((l) => l.foto).map((l, i) => <Banda key={l.id} l={l} volteada={i % 2 === 1} />)}
 
-      {ofertas.length > 0 && (
-        <Repisa titulo="Ofertas" accion={<VerTodo a={{ v: "ofertas" }}>Ver las {ofertas.length}</VerTodo>} className="mt-8 md:mt-14">
+      {ofertas.length > 1 && (
+        <Repisa titulo="Ofertas" accion={<VerTodo a={{ v: "ofertas" }}>Ver todas</VerTodo>} className="mt-8 md:mt-14">
           {ofertas.map((p) => (
             <TarjetaRopa key={p.id} p={p} className="w-[min(58vw,280px)]" />
           ))}

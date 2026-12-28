@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { MapPin, MessageCircle } from "lucide-react"
 
+import { colorDeBorde } from "@/armar/fotos"
 import type { Lamina } from "@/armar/tipos"
 import { cn } from "@/lib/utils"
 import { rutaDe } from "@/tienda/carrusel"
@@ -50,7 +51,7 @@ export function Razones({ className, chica }: { className?: string; chica?: bool
   )
 }
 
-/** Dirección, horario y WhatsApp. */
+/** Dirección, horario y WhatsApp. Sin local, solo invita a escribir. */
 export function Visita({ titulo = "Visítanos", className, children }: { titulo?: string; className?: string; children?: ReactNode }) {
   const { sitio, origen, avisar } = useTienda()
   const estado = estadoHorario(sitio.horario)
@@ -62,7 +63,7 @@ export function Visita({ titulo = "Visítanos", className, children }: { titulo?
   return (
     <section className={cn("contenido grid gap-10 md:grid-cols-2 md:gap-16", className)}>
       <div>
-        <h2 className="t-titulo">{titulo}</h2>
+        <h2 className="t-titulo">{sitio.direccion ? titulo : "Escríbenos"}</h2>
         {children}
         {sitio.direccion && (
           <p className="mt-4 text-[19px] leading-snug">
@@ -148,4 +149,28 @@ export function medidaTitular(texto: string, em: number, tope: number, corto = 2
   const linea = texto.length <= corto ? texto.length : Math.max(larga, Math.ceil(texto.length / 2) + 2)
   const cabe = (letras: number) => `${Math.min(tope, 100 / (letras * em)).toFixed(2)}cqw`
   return { "--pc": cabe(linea), "--cel": cabe(larga * 1.08) } as CSSProperties
+}
+
+/** Un nombre largo va más chico en el celular, para que quepa entero entre los botones de la barra. */
+export const medidaMarca = (nombre: string, em: number, base: number): CSSProperties => ({ fontSize: `clamp(17px, calc((100vw - 186px) / ${(Math.max(4, nombre.length) * em).toFixed(1)}), ${base}px)` })
+
+/** El color del fondo de una foto, si no es casi blanco. Se mira el borde de una copia chica; si no se puede leer, "". */
+export function useFondoDe(foto: string | undefined) {
+  const [color, setColor] = useState("")
+  useEffect(() => {
+    let vivo = true
+    setColor("")
+    if (foto) void colorDeBorde(foto).then((c) => vivo && c && Math.min(...rgb(c)) < 205 && setColor(c))
+    return () => {
+      vivo = false
+    }
+  }, [foto])
+  return color
+}
+
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+/** Negro o blanco, lo que se lea mejor sobre ese color. */
+export function tintaSobre(hex: string) {
+  const [r, g, b] = rgb(hex)
+  return 0.299 * r + 0.587 * g + 0.114 * b > 140 ? "#0d0d0e" : "#ffffff"
 }

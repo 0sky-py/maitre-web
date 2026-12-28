@@ -23,7 +23,7 @@
   else fetch(CONFIG.supabaseUrl + '/rest/v1/rpc/ver_pagina', {method: 'POST', headers: {apikey: CONFIG.supabaseKey, 'content-type': 'application/json'}, body: JSON.stringify({p_direccion: dir})})
     .then(r => { if (!r.ok) throw 0; return r.json(); })
     .then(d => {
-      if (!d || !/^(titanio|silicio|ceniza|bruma|chispa)$/.test(d.plantilla)) return no();
+      if (!d || !/^(lino|lona|seda|titanio|silicio|ceniza|bruma|chispa)$/.test(d.plantilla)) return no();
       try { sessionStorage.setItem('maitre-r:' + dir, JSON.stringify(d)); } catch (e) {}
       location.replace('../demos/' + d.plantilla + '.html?s=' + encodeURIComponent(dir) + location.hash);
     })

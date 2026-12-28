@@ -1,11 +1,14 @@
-import type { Categoria, Plato } from "./tipos"
+import { tonoDe } from "./colores"
+import type { Categoria, Opcion, Plato } from "./tipos"
 
 // Pegar una lista copiada de Excel o de Google Sheets: cada fila es un producto.
 
-export type FilaPegada = { nombre: string; precio: number; antes?: number; marca?: string; desc?: string; quedan?: number; categoria?: string }
+export type FilaPegada = { nombre: string; precio: number; antes?: number; marca?: string; desc?: string; quedan?: number; categoria?: string; tallas?: Opcion[]; colores?: string[] }
 
 type Columna = keyof FilaPegada
 const COLUMNAS: [Columna, RegExp][] = [
+  ["tallas", /^tallas?\b|numeracion/],
+  ["colores", /^color(es)?\b/],
   ["antes", /(precio )?(antes|anterior|normal|lista|regular)/],
   ["precio", /precio|pvp|valor|total/],
   ["nombre", /nombre|producto|articulo|plato|item/],
@@ -61,6 +64,31 @@ function celdas(texto: string): string[][] {
   })
 }
 
+/** "S, M, L", "S:3 M:5 L:0" o "38 (2), 39 (1)". El número es cuántas hay de esa talla. */
+export function leerTallas(texto: string): Opcion[] {
+  const t = texto.trim()
+  if (!t) return []
+  if (/^(talla )?(u|ú)nica$|^unitalla$/i.test(t)) return [{ nombre: "Única" }]
+  const partes = /[,;/|]/.test(t) ? t.split(/[,;/|]/) : (t.match(/[^\s:=()]+(?:\s*[:=]\s*\d+|\s*\(\s*\d+\s*\))?/g) ?? [])
+  return partes
+    .map((x) => {
+      const m = /^(.+?)\s*(?:[:=]\s*(\d+)|\(\s*(\d+)\s*\))$/.exec(x.trim())
+      return m ? { nombre: m[1].trim().slice(0, 12), quedan: Number(m[2] ?? m[3]) } : { nombre: x.trim().slice(0, 12) }
+    })
+    .filter((x) => x.nombre)
+    .slice(0, 16)
+}
+
+/** Un inventario suele traer una fila por talla y por color: todas son el mismo producto. */
+function juntar(a: FilaPegada, b: FilaPegada) {
+  for (const t of b.tallas ?? []) {
+    const ya = a.tallas?.find((x) => sinTildes(x.nombre) === sinTildes(t.nombre))
+    if (!ya) (a.tallas ??= []).push(t)
+    else if (t.quedan !== undefined) ya.quedan = (ya.quedan ?? 0) + t.quedan
+  }
+  for (const c of b.colores ?? []) if (!a.colores?.some((x) => sinTildes(x) === sinTildes(c))) (a.colores ??= []).push(c)
+}
+
 export function leerLista(texto: string): { filas: FilaPegada[]; ignoradas: number; columnas: Columna[] } {
   const t = celdas(texto)
   if (!t.length) return { filas: [], ignoradas: 0, columnas: [] }
@@ -97,15 +125,25 @@ export function leerLista(texto: string): { filas: FilaPegada[]; ignoradas: numb
     const precio = numero(x.precio ?? "")
     const antes = numero(x.antes ?? "")
     const quedan = numero(x.quedan ?? "")
-    filas.push({
+    const tallas = leerTallas(x.tallas ?? "")
+    // Con una sola talla en la fila, las existencias son de esa talla.
+    const deTalla = tallas.length === 1 && tallas[0].quedan === undefined && Number.isFinite(quedan)
+    if (deTalla) tallas[0].quedan = Math.floor(quedan)
+    const colores = (x.colores ?? "").split(/[,;/|]/).map((c) => c.trim().slice(0, 30)).filter(Boolean).slice(0, 12)
+    const fila: FilaPegada = {
       nombre: x.nombre.slice(0, 90),
       precio: Number.isFinite(precio) ? precio : 0,
       ...(Number.isFinite(antes) && antes > (precio || 0) ? { antes } : {}),
       ...(x.marca ? { marca: x.marca.slice(0, 30) } : {}),
       ...(x.desc ? { desc: x.desc.slice(0, 600) } : {}),
-      ...(Number.isFinite(quedan) ? { quedan: Math.floor(quedan) } : {}),
+      ...(Number.isFinite(quedan) && !deTalla ? { quedan: Math.floor(quedan) } : {}),
       ...(x.categoria ? { categoria: x.categoria.slice(0, 40) } : {}),
-    })
+      ...(tallas.length ? { tallas } : {}),
+      ...(colores.length ? { colores } : {}),
+    }
+    const mismo = tallas.length || colores.length ? filas.find((y) => (y.tallas || y.colores) && sinTildes(y.nombre) === sinTildes(fila.nombre) && sinTildes(y.categoria ?? "") === sinTildes(fila.categoria ?? "")) : undefined
+    if (mismo) juntar(mismo, fila)
+    else filas.push(fila)
   }
   return { filas, ignoradas, columnas: [...new Set(mapa.filter((c): c is Columna => !!c))] }
 }
@@ -119,8 +157,15 @@ export function agregarFilas(menu: Categoria[], filas: FilaPegada[], destino: st
       c = { id: uid("c"), nombre: f.categoria ?? (tienda ? "Productos" : "Menú"), items: [] }
       nuevo.push(c)
     }
-    const { categoria: _c, marca, antes, quedan, ...base } = f
-    const item: Plato = { id: uid("p"), ...base, ...(tienda ? { ...(marca ? { marca } : {}), ...(antes ? { antes } : {}), ...(quedan !== undefined ? { quedan } : {}) } : {}) }
+    const { categoria: _c, marca, antes, quedan, tallas, colores, ...base } = f
+    const deTienda: Partial<Plato> = {
+      ...(marca ? { marca } : {}),
+      ...(antes ? { antes } : {}),
+      ...(quedan !== undefined ? { quedan } : {}),
+      ...(tallas ? { grupos: [{ nombre: "Talla", opciones: tallas }] } : {}),
+      ...(colores ? { colores: colores.map((nombre) => ({ nombre, hex: tonoDe(nombre) ?? "#8e8e93" })) } : {}),
+    }
+    const item: Plato = { id: uid("p"), ...base, ...(tienda ? deTienda : {}) }
     c.items.push(item)
   }
   return nuevo.slice(0, 30)

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { useEffect, useMemo, useRef, useState, type ReactNode, type CSSProperties } from "react"
 import * as Dialog from "@radix-ui/react-dialog"
 import { ArrowRight, Heart, Menu, Search, ShoppingBag, X } from "lucide-react"
 
@@ -27,10 +27,10 @@ export function Enlace({ a, children, className, onIr, ...resto }: { a: Ruta; ch
   )
 }
 
-export function Marca({ className }: { className?: string }) {
+export function Marca({ className, style }: { className?: string; style?: CSSProperties }) {
   const { sitio } = useTienda()
   return (
-    <Enlace a={{ v: "inicio" }} aria-label={`${sitio.nombre}, inicio`} className={cn("marca flex min-w-0 items-center gap-2.5 text-[21px] font-semibold tracking-[-0.03em]", className)}>
+    <Enlace a={{ v: "inicio" }} aria-label={`${sitio.nombre}, inicio`} className={cn("marca flex min-w-0 items-center gap-2.5 text-[21px] font-semibold tracking-[-0.03em]", className)} style={style}>
       {sitio.logo ? <Foto id={sitio.logo} alt="" sizes="120px" className="h-8 w-auto max-w-36 !object-contain" /> : <span className="truncate">{sitio.nombre}</span>}
     </Enlace>
   )

@@ -344,7 +344,7 @@
           if (!datos) datos = await llamar('ver_pagina', {p_direccion: direccion});
         } else datos = await llamar('ver_borrador', {p_id: borrador});
         if (!datos) return aviso('Esta página no está disponible', direccion ? 'Revisa que la dirección esté bien escrita, o pregúntale al negocio.' : 'El enlace llegó incompleto o ya no existe.');
-        if (datos.plantilla !== P.id && /^(titanio|silicio|ceniza|bruma|chispa)$/.test(datos.plantilla)) return location.replace(datos.plantilla + '.html' + location.search);
+        if (datos.plantilla !== P.id && /^(lino|lona|seda|titanio|silicio|ceniza|bruma|chispa)$/.test(datos.plantilla)) return location.replace(datos.plantilla + '.html' + location.search);
         origen = {tipo: direccion ? 'publica' : 'borrador'};
         aplicar(Demo.sanear(datos, P, !!direccion), true);
         root.classList.remove('editor-espera');

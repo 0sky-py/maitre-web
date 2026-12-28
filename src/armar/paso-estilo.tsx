@@ -19,8 +19,9 @@ type Props = {
 export function PasoEstilo({ sitio, datos, elegir, cambiar, cargando }: Props) {
   return (
     <div role="radiogroup" aria-label="Plantilla" className="grid grid-cols-[minmax(0,1fr)] gap-10">
-      <Grupo titulo="Tiendas" tipo="tienda" {...{ sitio, datos, elegir, cambiar, cargando }} />
-      <Grupo titulo="Restaurantes" tipo="restaurante" {...{ sitio, datos, elegir, cambiar, cargando }} />
+      <Grupo titulo="Tiendas de ropa" grupo="ropa" {...{ sitio, datos, elegir, cambiar, cargando }} />
+      <Grupo titulo="Tecnología y otras tiendas" grupo="tecnologia" {...{ sitio, datos, elegir, cambiar, cargando }} />
+      <Grupo titulo="Restaurantes" grupo="restaurante" {...{ sitio, datos, elegir, cambiar, cargando }} />
       <div className="flex flex-col gap-4 rounded-[24px] bg-card p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
         <div className="grid gap-1">
           <p className="text-[19px] leading-tight font-semibold tracking-[-0.02em]">¿Quieres algo único?</p>
@@ -34,12 +35,12 @@ export function PasoEstilo({ sitio, datos, elegir, cambiar, cargando }: Props) {
   )
 }
 
-function Grupo({ titulo, tipo, ...p }: Props & { titulo: string; tipo: InfoPlantilla["tipo"] }) {
+function Grupo({ titulo, grupo, ...p }: Props & { titulo: string; grupo: InfoPlantilla["grupo"] }) {
   return (
     <section aria-label={titulo}>
       <h2 className="mb-4 text-[21px] font-semibold tracking-[-0.02em]">{titulo}</h2>
-      <div className={cn("grid gap-4", tipo === "tienda" ? "sm:grid-cols-2" : "sm:grid-cols-2 xl:grid-cols-3")}>
-        {PLANTILLAS.filter((x) => x.tipo === tipo).map((x) => (
+      <div className={cn("grid gap-4 sm:grid-cols-2", grupo !== "tecnologia" && "xl:grid-cols-3")}>
+        {PLANTILLAS.filter((x) => x.grupo === grupo).map((x) => (
           <Tarjeta key={x.id} x={x} {...p} />
         ))}
       </div>
