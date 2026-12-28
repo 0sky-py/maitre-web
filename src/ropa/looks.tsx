@@ -1,3 +1,4 @@
+import { ImageOff } from "lucide-react"
 import { useState } from "react"
 
 import { verFoto } from "@/armar/fotos"
@@ -37,8 +38,16 @@ export function FotoLook({
   prioridad?: boolean
 }) {
   const [r, setR] = useState(2 / 3)
+  const [mal, setMal] = useState("")
   const url = (w: number) => verFoto(look.foto, w, 0)
   const propia = !/^[up]:/.test(look.foto)
+  // Sin foto no hay prenda que señalar: queda la lista de al lado.
+  if (mal === look.foto)
+    return (
+      <div className={cn("relative grid place-items-center overflow-hidden rounded-foto bg-placa text-suave/60", className)}>
+        <ImageOff className="size-7" strokeWidth={1.5} />
+      </div>
+    )
   return (
     <div className={cn("relative overflow-hidden rounded-foto bg-placa [container-type:size]", className)} style={{ "--w": `max(100cqw, calc(100cqh * ${r}))` } as React.CSSProperties}>
       <div className="absolute" style={{ width: "var(--w)", aspectRatio: r, left: "calc((100cqw - var(--w)) / 2)", top: `calc((100cqh - var(--w) / ${r}) * ${foco})` }}>
@@ -55,6 +64,7 @@ export function FotoLook({
             const { naturalWidth: w, naturalHeight: h } = e.currentTarget
             if (w && h) setR(w / h)
           }}
+          onError={() => setMal(look.foto)}
           className="size-full object-cover"
         />
         {puntos?.map(({ q, p }, i) => (
