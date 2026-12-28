@@ -1,0 +1,106 @@
+@import "../tienda/tienda.css";
+@source "./";
+
+/*
+ * Seda: vestidos largos, trajes y lo que va con ellos. Las fotos de fondo blanco se funden con el color de la página,
+ * así que la ropa parece flotar. Lo que la distingue: se busca por ocasión ("¿A dónde vas?") y la prueba se agenda aquí.
+ */
+html:root {
+  --letra: "Jost Variable", "Century Gothic", "Helvetica Neue", Arial, sans-serif;
+  --letra-titulo: "Italiana", "Didot", "Times New Roman", serif;
+  --peso-titulo: 400;
+  --aire-titulo: -0.012em;
+  --radius-placa: 0px;
+  --radius-foto: 0px;
+  --radius-campo: 0px;
+  --radius-boton: 999px;
+}
+
+@layer base {
+  body {
+    font-size: 18px;
+    line-height: 1.5;
+    letter-spacing: 0;
+  }
+}
+
+.t-titulo {
+  font-size: clamp(2.6rem, 2rem + 2.6vw, 4.4rem);
+  line-height: 1;
+}
+.t-pagina {
+  font-size: clamp(2.9rem, 2rem + 4vw, 5.4rem);
+  line-height: 0.98;
+}
+.t-producto {
+  font-size: clamp(2.5rem, 2rem + 1.6vw, 3.5rem);
+  line-height: 1;
+}
+.t-sub {
+  font-size: clamp(1.6rem, 1.4rem + 0.7vw, 2rem);
+}
+.t-menu {
+  font-size: 36px;
+  line-height: 1.1;
+}
+.marca {
+  font-family: var(--letra-titulo);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+@utility t-seda {
+  font-family: var(--letra-titulo);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.012em;
+}
+
+/* El blanco de la foto toma el color de lo que tiene detrás. */
+.funde,
+.prenda-foto,
+.foto-prenda {
+  mix-blend-mode: multiply;
+}
+/* En la portada además se aclara y se difuminan los lados, para que no se note dónde termina la foto. */
+.portada-foto {
+  mix-blend-mode: multiply;
+  filter: brightness(1.06);
+  mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+}
+.prenda-datos {
+  text-align: center;
+  padding-top: 14px;
+}
+.prenda-datos [role="group"] {
+  justify-content: center;
+}
+.prenda-nombre {
+  font-size: 19px;
+  line-height: 1.25;
+}
+.prenda-nombre button {
+  text-align: center;
+}
+.precio {
+  color: var(--suave);
+}
+.sello {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.talla {
+  border-radius: 999px;
+}
+.talla.cita-dia {
+  border-radius: 14px;
+}
+
+/* Zapatos y bolsos: sin recuadro, solos sobre la página. */
+.sueltos {
+  --placa: transparent;
+}
+.sueltos .prenda-foto {
+  object-fit: contain;
+}

@@ -1,0 +1,81 @@
+@import "../tienda/tienda.css";
+@source "./";
+
+/*
+ * Lino: ropa para toda la familia. Fondo claro, una sola letra y nada que le quite la vista a la foto.
+ * Lo que la distingue: la portada se compra tocando la prenda. El único adorno es la costura.
+ */
+html:root {
+  --letra: "Afacad Variable", "Avenir Next", "Segoe UI", sans-serif;
+  --letra-titulo: var(--letra);
+  --peso-titulo: 500;
+  --aire-titulo: -0.022em;
+  --radius-placa: 6px;
+  --radius-foto: 3px;
+  --radius-campo: 6px;
+  --radius-boton: 999px;
+}
+
+@layer base {
+  body {
+    font-size: 18px;
+    line-height: 1.42;
+    letter-spacing: 0;
+  }
+}
+
+.marca {
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+.prenda-nombre {
+  font-size: 17px;
+  line-height: 1.25;
+}
+.precio {
+  font-size: 17px;
+}
+.sello {
+  padding: 4px 9px;
+  border-radius: 99px;
+  font-size: 13px;
+  line-height: 1.15;
+  font-weight: 500;
+}
+
+/* La costura: puntadas en vez de una línea. */
+.costura {
+  height: 2px;
+  background: repeating-linear-gradient(to right, var(--boton) 0 9px, transparent 9px 16px);
+  opacity: 0.55;
+}
+
+/* Punto sobre la prenda: blanco con aro; elegido, del color de la tienda. */
+.punto > span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 6px rgb(255 255 255 / 0.38),
+    0 1px 5px rgb(0 0 0 / 0.35);
+  transition:
+    transform 0.25s,
+    background-color 0.25s;
+}
+.punto:hover > span {
+  transform: scale(1.2);
+}
+.punto[aria-pressed="true"] > span {
+  background: var(--boton);
+  transform: scale(1.15);
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 9px rgb(255 255 255 / 0.42),
+    0 1px 6px rgb(0 0 0 / 0.35);
+}
+@keyframes asoma {
+  from {
+    opacity: 0;
+  }
+}

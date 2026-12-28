@@ -1,4 +1,4 @@
-import type { Categoria, Color, Dato, Dia, Grupo, Lamina, Pago, PlantillaId, Plato, Razon, Sitio, TipoNegocio } from "./tipos"
+import type { Categoria, Color, Dato, Dia, Estreno, Grupo, Guia, Lamina, Look, Pago, PlantillaId, Plato, Razon, Sitio, TipoNegocio } from "./tipos"
 
 // Una página que llega de afuera (un enlace #c=..., la nube o el navegador) se revisa antes de usarla:
 // solo se guardan los campos conocidos y con el tipo correcto. La usan el armador, las cuentas y las tiendas.
@@ -11,15 +11,27 @@ const numero = (v: unknown, max = 10_000_000) => {
 const lista = (v: unknown, max: number): Record<string, unknown>[] => (Array.isArray(v) ? v.slice(0, max).filter((x) => x && typeof x === "object") : [])
 export const FOTO_NUBE = /^s:([0-9a-f-]{36}\/[0-9a-f-]{36}\/[\w-]{6,64}\.(?:jpg|png|webp))$/
 export const foto = (v: unknown) =>
-  typeof v === "string" && (/^[up]:[\w-]{3,80}$/.test(v) || FOTO_NUBE.test(v) || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)) ? v : ""
+  typeof v === "string" && (/^[up]:[\w-]{3,80}(?:@\d{1,3},\d{1,3},\d{3})?$/.test(v) || FOTO_NUBE.test(v) || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)) ? v : ""
 const fotos = (v: unknown, max: number) => (Array.isArray(v) ? v.map(foto).filter(Boolean).slice(0, max) : [])
 export const hex = (v: unknown) => (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v : "")
 const hora = (v: unknown) => (typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : "")
 /** Los ids van en direcciones y en atributos: solo letras, números y guiones. */
 const idValido = (v: unknown, si_no: string) => (typeof v === "string" && /^[A-Za-z0-9][\w-]{0,40}$/.test(v) ? v : si_no)
 
-export const TIPO: Record<PlantillaId, TipoNegocio> = { titanio: "tienda", silicio: "tienda", ceniza: "restaurante", bruma: "restaurante", chispa: "restaurante" }
+export const TIPO: Record<PlantillaId, TipoNegocio> = {
+  titanio: "tienda",
+  silicio: "tienda",
+  lino: "tienda",
+  lona: "tienda",
+  seda: "tienda",
+  ceniza: "restaurante",
+  bruma: "restaurante",
+  chispa: "restaurante",
+}
 const PLANTILLAS = Object.keys(TIPO) as PlantillaId[]
+/** Las que venden ropa: usan tallas, guía de tallas y looks. */
+export const ROPA: PlantillaId[] = ["lino", "lona", "seda"]
+export const deRopa = (s: { plantilla: PlantillaId } | null | undefined) => !!s && ROPA.includes(s.plantilla)
 export const PAGOS: Pago[] = ["efectivo", "transferencia", "tarjeta"]
 export const CUOTAS = [0, 3, 6, 10, 12, 18, 24]
 export const ICONOS = ["garantia", "envio", "cuotas", "soporte", "original", "cambio", "tienda", "regalo", "rayo", "herramienta"]
@@ -33,7 +45,11 @@ function deTienda(i: Record<string, unknown>): Partial<Plato> {
     .map((g) => ({
       nombre: texto(g.nombre, 30).trim(),
       opciones: lista(g.opciones, 16)
-        .map((o) => ({ nombre: texto(o.nombre, 40).trim(), ...(numero(o.mas) ? { mas: numero(o.mas) } : {}) }))
+        .map((o) => ({
+          nombre: texto(o.nombre, 40).trim(),
+          ...(numero(o.mas) ? { mas: numero(o.mas) } : {}),
+          ...(o.quedan === undefined || o.quedan === null || o.quedan === "" ? {} : { quedan: Math.floor(numero(o.quedan, 100000)) }),
+        }))
         .filter((o) => o.nombre),
     }))
     .filter((g) => g.nombre && g.opciones.length)
@@ -51,6 +67,38 @@ function deTienda(i: Record<string, unknown>): Partial<Plato> {
     ...(grupos.length ? { grupos } : {}),
     ...(ficha.length ? { ficha } : {}),
     ...(quedan !== undefined ? { quedan } : {}),
+  }
+}
+
+/** Lo propio de las tiendas de ropa. Un punto que señala un producto que ya no existe se descarta. */
+function ropa(s: Record<string, unknown>, ids: Set<string>): Partial<Sitio> {
+  const pct = (v: unknown) => Math.round(Math.min(100, numero(v)) * 10) / 10
+  const looks: Look[] = lista(s.looks, 6)
+    .map((l, k) => ({
+      id: idValido(l.id, `look${k + 1}`),
+      titulo: texto(l.titulo, 60),
+      foto: foto(l.foto),
+      puntos: lista(l.puntos, 6)
+        .map((q) => ({ x: pct(q.x), y: pct(q.y), p: texto(q.p, 41), ...(q.color ? { color: texto(q.color, 30) } : {}) }))
+        .filter((q) => ids.has(q.p)),
+    }))
+    .filter((l) => l.foto)
+  const guias: Guia[] = lista(s.guias, 4)
+    .map((g) => ({
+      nombre: texto(g.nombre, 40).trim(),
+      filas: (Array.isArray(g.filas) ? g.filas.slice(0, 24) : []).filter(Array.isArray).map((f: unknown[]) => f.slice(0, 8).map((c) => texto(c, 24).trim())),
+    }))
+    .filter((g) => g.filas.length > 1)
+  const e = s.estreno as Record<string, unknown> | null | undefined
+  const estreno: Estreno | null =
+    e && typeof e === "object" && foto(e.foto) && typeof e.fecha === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(e.fecha)
+      ? { titulo: texto(e.titulo, 60), fecha: e.fecha, foto: foto(e.foto), ...(e.texto ? { texto: texto(e.texto, 160) } : {}), ...(hex(e.fondo) ? { fondo: hex(e.fondo) } : {}) }
+      : null
+  return {
+    ...(Array.isArray(s.looks) ? { looks } : {}),
+    ...(Array.isArray(s.guias) ? { guias } : {}),
+    ...(s.estreno !== undefined ? { estreno } : {}),
+    ...(s.citas !== undefined ? { citas: !!s.citas } : {}),
   }
 }
 
@@ -139,6 +187,7 @@ export function normalizar(x: unknown): Sitio | null {
           recoger: s.recoger === undefined ? true : !!s.recoger,
           cuotas: CUOTAS.includes(Number(s.cuotas)) ? Number(s.cuotas) : 0,
           pagos: Array.isArray(s.pagos) ? PAGOS.filter((p) => (s.pagos as unknown[]).includes(p)) : PAGOS.slice(0, 2),
+          ...(ROPA.includes(plantilla) ? ropa(s, new Set(menu.flatMap((c) => c.items.map((i) => i.id)))) : {}),
         }
       : {}),
     menu,

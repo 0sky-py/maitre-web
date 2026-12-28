@@ -68,7 +68,7 @@ export function Portada({ laminas }: { laminas: Lamina[] }) {
       </div>
       {varias && (
         <div className="absolute inset-x-0 bottom-4 flex items-center justify-center gap-2 transition-colors duration-500 sm:bottom-6" style={{ color: tono }}>
-          <div className="flex h-9 items-center gap-0.5 rounded-full bg-current/12 px-2.5 backdrop-blur-md">
+          <div className="flex h-9 items-center gap-0.5 rounded-boton bg-current/12 px-2.5 backdrop-blur-md">
             {laminas.map((l, k) => (
               <button key={l.id + k} type="button" onClick={() => api?.scrollTo(k)} aria-label={`Ir a ${l.titulo}`} aria-current={k === i} className="grid h-9 place-items-center px-1">
                 <span className={cn("relative block h-2 overflow-hidden rounded-full bg-current/35 transition-[width] duration-500", k === i ? "w-9" : "w-2")}>
@@ -126,7 +126,7 @@ function LaminaVista({ l, activa, primera, etiqueta }: { l: Lamina; activa: bool
               <button
                 type="button"
                 onClick={() => ir(ruta)}
-                className="h-11 rounded-full px-6 text-[17px] font-medium transition-opacity hover:opacity-85"
+                className="h-11 rounded-boton px-6 text-[17px] font-medium transition-opacity hover:opacity-85"
                 style={{ background: tono, color: tono === "#ffffff" ? "#1d1d1f" : "#ffffff" }}
               >
                 {p ? "Comprar" : ruta.v === "arma" ? "Empezar" : "Ver más"}
@@ -174,7 +174,7 @@ export function Galeria({ fotos, nombre }: { fotos: string[]; nombre: string }) 
   return (
     <div role="group" aria-roledescription="carrusel" aria-label={`Fotos de ${nombre}`}>
       <div className="relative">
-        <div ref={ref} className="overflow-hidden rounded-[28px] bg-placa">
+        <div ref={ref} className="overflow-hidden rounded-placa bg-placa">
           <div className="flex touch-pan-y">
             {(fotos.length ? fotos : [""]).map((f, k) => (
               <div key={f + k} className="min-w-0 flex-[0_0_100%] bg-placa" inert={k !== i}>
@@ -207,7 +207,7 @@ export function Galeria({ fotos, nombre }: { fotos: string[]; nombre: string }) 
               onClick={() => api?.scrollTo(k)}
               aria-label={`Ver la foto ${k + 1}`}
               aria-current={k === i}
-              className={cn("overflow-hidden rounded-2xl bg-placa ring-2 ring-offset-2 ring-offset-fondo transition", k === i ? "ring-texto" : "opacity-70 ring-transparent hover:opacity-100")}
+              className={cn("overflow-hidden rounded-campo bg-placa ring-2 ring-offset-2 ring-offset-fondo transition", k === i ? "ring-texto" : "opacity-70 ring-transparent hover:opacity-100")}
             >
               <Foto id={f} alt="" widths={[120, 180]} sizes="64px" className="funde size-14 md:size-16" />
             </button>

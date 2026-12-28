@@ -53,7 +53,7 @@ export function BotonFavorito({ p, className }: { p: Producto; className?: strin
       onClick={() => favorito(p.id)}
       aria-pressed={si}
       aria-label={si ? `Quitar ${p.nombre} de favoritos` : `Guardar ${p.nombre} en favoritos`}
-      className={cn("grid size-10 place-items-center rounded-full bg-fondo/70 text-texto backdrop-blur-md transition hover:bg-fondo", className)}
+      className={cn("grid size-10 place-items-center rounded-boton bg-fondo/70 text-texto backdrop-blur-md transition hover:bg-fondo", className)}
     >
       <Heart className={cn("size-[18px] transition", si && "fill-[#e0344b] text-[#e0344b]")} />
     </button>
@@ -70,7 +70,7 @@ export function Tarjeta({ p, className, tecnica }: { p: Producto; className?: st
   const abrir = (e: { currentTarget: HTMLElement }) => ir({ v: "producto", id: p.id }, e.currentTarget)
   return (
     <article data-producto className={cn("group relative flex flex-col", className)}>
-      <div className="relative overflow-hidden rounded-3xl bg-placa">
+      <div className="relative overflow-hidden rounded-foto bg-placa">
         <button type="button" onClick={abrir} tabIndex={-1} aria-hidden="true" className="block w-full">
           <span data-foto className="block bg-placa">
             <Foto id={p.foto} alt="" sizes="(min-width: 1024px) 290px, 45vw" className={cn("funde aspect-square w-full transition-opacity duration-300", segunda && "md:group-hover:opacity-0", fuera && "opacity-55")} />
@@ -78,8 +78,8 @@ export function Tarjeta({ p, className, tecnica }: { p: Producto; className?: st
           {segunda && <Foto id={segunda} alt="" sizes="(min-width: 1024px) 290px, 45vw" className="funde absolute inset-0 hidden aspect-square w-full opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:block" />}
         </button>
         <span className="pointer-events-none absolute top-3 left-3 flex flex-col items-start gap-1.5">
-          {enOferta(p) && !fuera && <span className="rounded-full bg-oferta px-2.5 py-1 text-[12px] leading-none font-semibold text-fondo">-{descuento(p)} %</span>}
-          {(fuera || p.etiqueta) && <span className="rounded-full bg-fondo/80 px-2.5 py-1 text-[12px] leading-none font-medium backdrop-blur-md">{fuera ? "Agotado" : p.etiqueta}</span>}
+          {enOferta(p) && !fuera && <span className="rounded-boton bg-oferta px-2.5 py-1 text-[12px] leading-none font-semibold text-fondo">-{descuento(p)} %</span>}
+          {(fuera || p.etiqueta) && <span className="rounded-boton bg-fondo/80 px-2.5 py-1 text-[12px] leading-none font-medium backdrop-blur-md">{fuera ? "Agotado" : p.etiqueta}</span>}
         </span>
         <BotonFavorito p={p} className="absolute top-2.5 right-2.5" />
         {!fuera && conBolsa && (
@@ -87,7 +87,7 @@ export function Tarjeta({ p, className, tecnica }: { p: Producto; className?: st
             type="button"
             onClick={(e) => (opciones ? abrir(e) : agregar(p))}
             aria-label={opciones ? `Elegir opciones de ${p.nombre}` : `Agregar ${p.nombre} a la bolsa`}
-            className="absolute right-2.5 bottom-2.5 grid size-11 place-items-center rounded-full bg-boton text-sobre shadow-lg ring-1 shadow-black/20 ring-black/10 transition hover:scale-105"
+            className="absolute right-2.5 bottom-2.5 grid size-11 place-items-center rounded-boton bg-boton text-sobre shadow-lg ring-1 shadow-black/20 ring-black/10 transition hover:scale-105"
           >
             <Plus className="size-5" />
           </button>
@@ -112,7 +112,7 @@ export function Tarjeta({ p, className, tecnica }: { p: Producto; className?: st
             <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 text-[13px]">
               <span className={cn("whitespace-nowrap", p.quedan !== undefined && p.quedan > 0 && p.quedan <= 3 ? "text-oferta" : "text-suave")}>{existencias(p)}</span>
               {!!p.ficha?.length && (
-                <button type="button" aria-pressed={marcado} onClick={() => comparar(p.id)} className={cn("-mr-1 inline-flex items-center gap-1 rounded-full px-2 py-1", marcado ? "bg-texto text-fondo" : "text-enlace hover:underline")}>
+                <button type="button" aria-pressed={marcado} onClick={() => comparar(p.id)} className={cn("-mr-1 inline-flex items-center gap-1 rounded-boton px-2 py-1", marcado ? "bg-texto text-fondo" : "text-enlace hover:underline")}>
                   <Scale className="size-3.5" />
                   {marcado ? "Comparando" : "Comparar"}
                 </button>
@@ -141,7 +141,7 @@ export function TarjetaGrande({ p }: { p: Producto }) {
       <button
         type="button"
         onClick={(e) => ir({ v: "producto", id: p.id }, e.currentTarget)}
-        className="group relative flex h-[470px] w-full flex-col overflow-hidden rounded-[28px] bg-tarjeta text-left shadow-[0_2px_14px_rgba(0,0,0,0.07)] transition-shadow duration-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.13)] md:h-[500px]"
+        className="group relative flex h-[470px] w-full flex-col overflow-hidden rounded-placa bg-tarjeta text-left shadow-[0_2px_14px_rgba(0,0,0,0.07)] transition-shadow duration-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.13)] md:h-[500px]"
       >
         <span className="block px-7 pt-7">
           <span className="block min-h-5 text-[13px] font-medium text-oferta">{enOferta(p) ? `Ahorra ${dinero(p.antes! - p.precio)}` : p.etiqueta}</span>

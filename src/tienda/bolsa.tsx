@@ -80,7 +80,7 @@ export function Bolsa() {
       <SheetContent className="w-full gap-0 border-0 p-0 sm:max-w-[440px] [&>button:last-child]:top-4 [&>button:last-child]:right-3.5 [&>button:last-child]:grid [&>button:last-child]:size-10 [&>button:last-child]:place-items-center">
         <header className="flex h-[72px] shrink-0 items-center gap-1 px-5">
           {(paso === "datos" || paso === "pago") && (
-            <button type="button" onClick={() => setPaso(paso === "pago" ? "datos" : "bolsa")} aria-label={paso === "pago" ? "Volver a la entrega" : "Volver a la bolsa"} className="-ml-3 grid size-11 place-items-center rounded-full hover:bg-placa">
+            <button type="button" onClick={() => setPaso(paso === "pago" ? "datos" : "bolsa")} aria-label={paso === "pago" ? "Volver a la entrega" : "Volver a la bolsa"} className="-ml-3 grid size-11 place-items-center rounded-boton hover:bg-placa">
               <ArrowLeft className="size-5" />
             </button>
           )}
@@ -94,14 +94,14 @@ export function Bolsa() {
               <ShoppingBag className="size-11 text-suave" strokeWidth={1.2} />
               <p className="text-[19px] font-semibold">Tu bolsa está vacía</p>
               <p className="text-suave">Lo que agregues queda guardado en este dispositivo.</p>
-              <Enlace a={{ v: "todo" }} className="mt-3 h-11 rounded-full bg-boton px-6 font-medium text-sobre">
+              <Enlace a={{ v: "todo" }} className="mt-3 h-11 rounded-boton bg-boton px-6 font-medium text-sobre">
                 Ver productos
               </Enlace>
             </div>
           ) : (
             <>
               {conEnvio && !!sitio.envio && !!sitio.envioGratis && (
-                <div className="mx-5 rounded-2xl bg-placa px-4 py-3 text-[14px]" role="status">
+                <div className="mx-5 rounded-campo bg-placa px-4 py-3 text-[14px]" role="status">
                   {faltaEnvio > 0 ? (
                     <>
                       Te faltan <b className="font-semibold">{dinero(faltaEnvio)}</b> para el envío gratis.
@@ -119,7 +119,7 @@ export function Bolsa() {
               <ul className="flex-1 overflow-y-auto px-5">
                 {lineas.map((l) => (
                   <li key={l.clave} data-producto className="flex gap-4 border-b py-5 last:border-0">
-                    <Enlace a={{ v: "producto", id: l.id }} aria-label={`Ver ${l.p.nombre}`} className="size-[84px] shrink-0 overflow-hidden rounded-2xl bg-placa">
+                    <Enlace a={{ v: "producto", id: l.id }} aria-label={`Ver ${l.p.nombre}`} className="size-[84px] shrink-0 overflow-hidden rounded-campo bg-placa">
                       <Foto id={fotosDe(l.p, l.color)[0]} alt="" widths={[168, 252]} sizes="84px" className="funde size-full" />
                     </Enlace>
                     <div className="min-w-0 flex-1">
@@ -129,8 +129,8 @@ export function Bolsa() {
                       </div>
                       {l.detalle && <p className="mt-0.5 text-[14px] text-suave">{l.detalle}</p>}
                       <div className="mt-2.5 flex items-center justify-between">
-                        <Cantidad chica n={l.n} setN={(n) => t.cambiar(l.clave, n)} tope={l.p.quedan ?? 99} />
-                        <button type="button" onClick={() => t.cambiar(l.clave, 0)} aria-label={`Quitar ${l.p.nombre}`} className="grid size-10 place-items-center rounded-full text-suave hover:bg-placa hover:text-texto">
+                        <Cantidad chica n={l.n} setN={(n) => t.cambiar(l.clave, n)} tope={l.tope} />
+                        <button type="button" onClick={() => t.cambiar(l.clave, 0)} aria-label={`Quitar ${l.p.nombre}`} className="grid size-10 place-items-center rounded-boton text-suave hover:bg-placa hover:text-texto">
                           <Trash2 className="size-[18px]" strokeWidth={1.7} />
                         </button>
                       </div>
@@ -140,7 +140,7 @@ export function Bolsa() {
               </ul>
               <footer className="border-t px-5 pt-4 pb-[calc(18px+env(safe-area-inset-bottom))]">
                 <Suma t={`${unidades} ${unidades === 1 ? "producto" : "productos"}`} v={dinero(total)} fuerte />
-                <button type="button" onClick={() => setPaso("datos")} className="mt-4 h-13 w-full rounded-full bg-boton font-medium text-sobre transition hover:opacity-90">
+                <button type="button" onClick={() => setPaso("datos")} className="mt-4 h-13 w-full rounded-boton bg-boton font-medium text-sobre transition hover:opacity-90">
                   Continuar
                 </button>
               </footer>
@@ -153,14 +153,14 @@ export function Bolsa() {
               {conEnvio && conRecoger && (
                 <fieldset>
                   <legend className="font-semibold">Cómo lo recibes</legend>
-                  <div className="mt-3 grid grid-cols-2 gap-1 rounded-full bg-placa p-1">
+                  <div className="mt-3 grid grid-cols-2 gap-1 rounded-boton bg-placa p-1">
                     {[
                       ["envio", "Envío"],
                       ["recoger", "Recoger"],
                     ].map(([v, e]) => (
                       <label key={v} className="cursor-pointer">
                         <input type="radio" name="entrega" value={v} checked={d.entrega === v} onChange={() => setD({ ...d, entrega: v })} className="peer sr-only" />
-                        <span className="grid h-10 place-items-center rounded-full text-[15px] font-medium text-suave transition peer-checked:bg-tarjeta peer-checked:text-texto peer-checked:shadow-sm peer-focus-visible:outline-3 peer-focus-visible:outline-enlace">{e}</span>
+                        <span className="grid h-10 place-items-center rounded-boton text-[15px] font-medium text-suave transition peer-checked:bg-tarjeta peer-checked:text-texto peer-checked:shadow-sm peer-focus-visible:outline-3 peer-focus-visible:outline-enlace">{e}</span>
                       </label>
                     ))}
                   </div>
@@ -181,7 +181,7 @@ export function Bolsa() {
                   {pagos.map((v) => (
                     <label key={v} className="cursor-pointer">
                       <input type="radio" name="pago" value={v} checked={d.pago === v} onChange={() => setD({ ...d, pago: v })} className="peer sr-only" />
-                      <span className="block rounded-2xl px-4 py-3 inset-ring inset-ring-linea transition peer-checked:inset-ring-2 peer-checked:inset-ring-texto peer-focus-visible:outline-3 peer-focus-visible:outline-enlace">
+                      <span className="block rounded-campo px-4 py-3 inset-ring inset-ring-linea transition peer-checked:inset-ring-2 peer-checked:inset-ring-texto peer-focus-visible:outline-3 peer-focus-visible:outline-enlace">
                         <span className="block font-medium">{(muestra && v === "tarjeta" ? PAGO_MUESTRA : PAGO[v])[0]}</span>
                         <span className="block text-[14px] text-suave">{(muestra && v === "tarjeta" ? PAGO_MUESTRA : PAGO[v])[1]}</span>
                       </span>
@@ -197,7 +197,7 @@ export function Bolsa() {
               <Suma t="Productos" v={dinero(total)} />
               {d.entrega === "envio" && <Suma t="Envío" v={porConfirmar ? "Te lo confirman" : envio ? dinero(envio) : "Gratis"} />}
               <Suma t="Total" v={dinero(paga)} fuerte />
-              <button type="submit" className="mt-3 h-13 w-full rounded-full bg-boton font-medium text-sobre transition hover:opacity-90">
+              <button type="submit" className="mt-3 h-13 w-full rounded-boton bg-boton font-medium text-sobre transition hover:opacity-90">
                 {conTarjeta ? "Continuar al pago" : "Enviar pedido por WhatsApp"}
               </button>
             </footer>
@@ -215,7 +215,7 @@ export function Bolsa() {
                 precio={paga}
                 className="mx-auto"
                 final={
-                  <button type="button" onClick={() => setPaso("listo")} className="h-11 rounded-full bg-boton px-6 font-medium text-sobre">
+                  <button type="button" onClick={() => setPaso("listo")} className="h-11 rounded-boton bg-boton px-6 font-medium text-sobre">
                     Ver cómo llega el pedido
                   </button>
                 }
@@ -241,7 +241,7 @@ function Listo({ mensaje, pagado }: { mensaje: string; pagado: boolean }) {
       </div>
       <footer className="grid gap-2.5 border-t px-5 pt-4 pb-[calc(18px+env(safe-area-inset-bottom))]">
         {sitio.whatsapp ? (
-          <a href={enlaceWa(sitio.whatsapp, mensaje)} target="_blank" rel="noopener" className="grid h-13 place-items-center rounded-full bg-boton font-medium text-sobre">
+          <a href={enlaceWa(sitio.whatsapp, mensaje)} target="_blank" rel="noopener" className="grid h-13 place-items-center rounded-boton bg-boton font-medium text-sobre">
             Abrir WhatsApp otra vez
           </a>
         ) : (
@@ -253,7 +253,7 @@ function Listo({ mensaje, pagado }: { mensaje: string; pagado: boolean }) {
                 () => avisar("No se pudo copiar")
               )
             }
-            className="inline-flex h-13 items-center justify-center gap-2 rounded-full bg-boton font-medium text-sobre"
+            className="inline-flex h-13 items-center justify-center gap-2 rounded-boton bg-boton font-medium text-sobre"
           >
             <Copy className="size-4" />
             Copiar el mensaje
@@ -265,7 +265,7 @@ function Listo({ mensaje, pagado }: { mensaje: string; pagado: boolean }) {
             vaciar()
             setBolsa(false)
           }}
-          className="h-12 rounded-full bg-placa font-medium"
+          className="h-12 rounded-boton bg-placa font-medium"
         >
           Vaciar la bolsa y seguir viendo
         </button>
@@ -291,7 +291,7 @@ function Campo({ etiqueta, error, children }: { etiqueta: string; error?: string
       </label>
       {children({
         id,
-        className: cn("mt-2.5 block w-full resize-none rounded-2xl bg-transparent px-4 py-3 text-[17px] inset-ring outline-none placeholder:text-suave/70 focus:inset-ring-2 focus:inset-ring-enlace", error ? "inset-ring-error" : "inset-ring-linea"),
+        className: cn("mt-2.5 block w-full resize-none rounded-campo bg-transparent px-4 py-3 text-[17px] inset-ring outline-none placeholder:text-suave/70 focus:inset-ring-2 focus:inset-ring-enlace", error ? "inset-ring-error" : "inset-ring-linea"),
         "aria-invalid": !!error,
         "aria-describedby": error ? `${id}-e` : undefined,
       })}

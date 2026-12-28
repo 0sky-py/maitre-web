@@ -73,7 +73,7 @@ function CategoriasFoto() {
     <nav aria-label="Explorar" className="repisa flex snap-x gap-3 overflow-x-auto py-9 md:justify-center md:gap-7 md:py-12">
       {cats.map((c) => (
         <Enlace key={c.id} a={{ v: "categoria", id: c.id }} className="group w-[108px] text-center md:w-32">
-          <span className="block overflow-hidden rounded-[26px] bg-placa">
+          <span className="block overflow-hidden rounded-foto bg-placa">
             <FotoCategoria id={c.foto || c.items.find((p) => p.foto)?.foto} nombre={c.nombre} />
           </span>
           <span className="mt-2.5 block text-[14px] font-semibold tracking-[-0.01em]">{c.nombre}</span>
@@ -103,7 +103,7 @@ function CategoriasIcono() {
       {cats.map((c) => {
         const I = iconoDe(c.nombre)
         return (
-          <Enlace key={c.id} a={{ v: "categoria", id: c.id }} className="flex h-28 w-[124px] flex-col justify-between rounded-3xl bg-placa p-4 text-left transition hover:bg-tarjeta">
+          <Enlace key={c.id} a={{ v: "categoria", id: c.id }} className="flex h-28 w-[124px] flex-col justify-between rounded-foto bg-placa p-4 text-left transition hover:bg-tarjeta">
             <I className="size-6" strokeWidth={1.5} />
             <span className="text-[14px] leading-tight font-medium text-balance">{c.nombre}</span>
           </Enlace>
@@ -125,7 +125,7 @@ function Mosaico({ tecnica }: { tecnica: boolean }) {
         const desde = Math.min(...c.items.map((p) => p.precio))
         const estilo = c.fondo ? { background: c.fondo, color: sobre(c.fondo), "--suave": "color-mix(in srgb, currentColor 72%, transparent)" } : undefined
         return (
-          <Enlace key={c.id} a={{ v: "categoria", id: c.id }} style={estilo as React.CSSProperties} className="group relative flex h-[420px] flex-col overflow-hidden rounded-[28px] bg-placa text-left md:h-[500px]">
+          <Enlace key={c.id} a={{ v: "categoria", id: c.id }} style={estilo as React.CSSProperties} className="group relative flex h-[420px] flex-col overflow-hidden rounded-placa bg-placa text-left md:h-[500px]">
             <span className="relative z-10 block px-7 pt-7 md:px-9 md:pt-9">
               <span className="t-titulo block">{c.nombre}</span>
               {c.nota && <span className="mt-1.5 block max-w-xs text-[17px] leading-snug text-suave">{c.nota}</span>}
@@ -147,7 +147,7 @@ function Razones() {
       {sitio.razones.map((r) => {
         const I = ICONO_RAZON[r.icono] ?? Store
         return (
-          <article key={r.titulo} className="flex w-[min(76vw,280px)] flex-col rounded-[28px] bg-tarjeta p-7">
+          <article key={r.titulo} className="flex w-[min(76vw,280px)] flex-col rounded-placa bg-tarjeta p-7">
             <I className="size-8 text-enlace" strokeWidth={1.4} />
             <h3 className="t-sub mt-5">{r.titulo}</h3>
             <p className="mt-2 text-[15px] leading-snug text-suave">{r.texto}</p>
@@ -164,7 +164,7 @@ function Visita() {
   const hoy = ahora().dia
   const mapa = mapaDe(sitio)
   if (!sitio.direccion && !sitio.whatsapp && origen.tipo !== "demo") return null
-  const boton = "inline-flex h-11 items-center gap-2 rounded-full px-5 text-[16px] font-medium transition"
+  const boton = "inline-flex h-11 items-center gap-2 rounded-boton px-5 text-[16px] font-medium transition"
   return (
     <section className="contenido grid gap-10 py-14 md:grid-cols-2 md:py-20">
       <div>

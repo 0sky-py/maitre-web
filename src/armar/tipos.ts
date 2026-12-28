@@ -3,15 +3,15 @@
 import type { FichaNube } from "@/nube/api"
 
 export type TipoNegocio = "tienda" | "restaurante"
-export type PlantillaId = "titanio" | "silicio" | "ceniza" | "bruma" | "chispa"
+export type PlantillaId = "titanio" | "silicio" | "lino" | "lona" | "seda" | "ceniza" | "bruma" | "chispa"
 
 /** Un día de la semana: cerrado (c) o abierto de a hasta z, en formato 24 horas "HH:MM". */
 export type Dia = { c?: boolean; a?: string; z?: string }
 
 /** Un color del producto. Sus fotos salen en la galería cuando se elige. */
 export type Color = { nombre: string; hex: string; fotos?: string[] }
-/** Una variante que puede cambiar el precio: "256 GB", +900. */
-export type Opcion = { nombre: string; mas?: number }
+/** Una variante que puede cambiar el precio: "256 GB", +900. En ropa es la talla, y "quedan" son las unidades de esa talla (0 = agotada). */
+export type Opcion = { nombre: string; mas?: number; quedan?: number }
 export type Grupo = { nombre: string; opciones: Opcion[] }
 /** Una línea de la ficha técnica: "Socket", "AM5". */
 export type Dato = { t: string; v: string }
@@ -69,6 +69,16 @@ export type Lamina = {
   ir?: string
 }
 
+/** Tiendas de ropa: una foto con sus prendas marcadas. x, y: dónde está la prenda, de 0 a 100. */
+export type Punto = { x: number; y: number; /** id del producto */ p: string; color?: string }
+export type Look = { id: string; foto: string; titulo: string; puntos: Punto[] }
+
+/** Lona: el próximo lanzamiento, con cuenta regresiva. fecha: "2027-01-15T18:00", hora de Guatemala. */
+export type Estreno = { titulo: string; texto?: string; fecha: string; foto: string; /** Color de fondo de la foto. */ fondo?: string }
+
+/** Una tabla de la guía de tallas: la primera fila son los títulos. */
+export type Guia = { nombre: string; filas: string[][] }
+
 export type Razon = { icono: string; titulo: string; texto: string }
 export type Pago = "efectivo" | "transferencia" | "tarjeta"
 
@@ -91,7 +101,7 @@ export type Sitio = {
   domicilio?: boolean
   /** Costo del envío. En las tiendas, sin dato se confirma por WhatsApp y 0 es gratis. */
   envio?: number
-  /** Solo tiendas, de aquí hasta "pagos". */
+  /** Solo tiendas, de aquí hasta "citas". */
   /** true = sin bolsa: cada producto se pregunta por WhatsApp. */
   catalogo?: boolean
   /** Sin aviso, láminas o razones propias, la vista previa muestra las del ejemplo y la página publicada no muestra nada. */
@@ -104,6 +114,11 @@ export type Sitio = {
   /** Número de cuotas que se muestra junto al precio (0 = no se muestra). */
   cuotas?: number
   pagos?: Pago[]
+  /** Solo tiendas de ropa: fotos con prendas marcadas, guía de tallas, próximo lanzamiento (Lona) y pruebas con cita (Seda). */
+  looks?: Look[]
+  guias?: Guia[]
+  estreno?: Estreno | null
+  citas?: boolean
   menu: Categoria[]
   dominio?: string
   plan?: string

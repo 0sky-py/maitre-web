@@ -74,9 +74,19 @@ export async function colorDeBorde(id: string, lado: "izq" | "der" = "izq"): Pro
   }
 }
 
+/**
+ * El encuadre de una foto de ejemplo: "p:123@30,45,180" la acerca a 180 % hacia el punto 30 %, 45 %.
+ * Así una misma foto con varias personas sirve para mostrar cada prenda.
+ */
+export function encuadre(id: string | undefined) {
+  const m = /^[up]:[\w-]+@(\d+),(\d+),(\d+)$/.exec(id ?? "")
+  return m ? { x: Math.min(100, +m[1]), y: Math.min(100, +m[2]), z: Math.min(400, Math.max(100, +m[3])) / 100 } : null
+}
+
 /** Dirección de una foto (de ejemplo o subida). Con h = 0 la foto conserva sus proporciones. */
 export function verFoto(id: string | undefined, w: number, h: number): string {
   if (!id) return ""
+  id = id.replace(/@[\d,]+$/, "")
   if (id.startsWith("data:")) return id
   const n = FOTO_NUBE.exec(id)
   if (n) return `${window.CONFIG?.supabaseUrl ?? ""}/storage/v1/object/public/fotos/${n[1]}`

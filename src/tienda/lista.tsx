@@ -6,8 +6,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { cn } from "@/lib/utils"
 import { useTienda } from "./estado"
 import { Enlace } from "./marco"
-import { Tarjeta } from "./tarjeta"
-import { agotado, buscar, descuento, dinero, enOferta, enlaceWa, type Producto } from "./util"
+import { usePiel } from "./piel"
+import { agotado, buscar, descuento, dinero, enOferta, enlaceWa, hayTalla, tallasDe, valoresDe, type Producto } from "./util"
 
 type Orden = "destacados" | "menor" | "mayor" | "nombre" | "descuento"
 const ORDENES: [Orden, string][] = [
@@ -18,19 +18,32 @@ const ORDENES: [Orden, string][] = [
   ["nombre", "Nombre"],
 ]
 
-type Filtros = { precio: [number, number] | null; marcas: string[]; colores: string[]; ficha: Record<string, string[]>; disponibles: boolean; ofertas: boolean }
-const SIN: Filtros = { precio: null, marcas: [], colores: [], ficha: {}, disponibles: false, ofertas: false }
+type Filtros = { precio: [number, number] | null; marcas: string[]; colores: string[]; tallas: string[]; ficha: Record<string, string[]>; disponibles: boolean; ofertas: boolean }
+const SIN: Filtros = { precio: null, marcas: [], colores: [], tallas: [], ficha: {}, disponibles: false, ofertas: false }
 
 const unicos = (l: (string | undefined)[]) => [...new Set(l.filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, "es", { numeric: true }))
+
+const LETRAS = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"]
+/** Las letras van de chica a grande y los números de menor a mayor. */
+const ordenTallas = (l: string[]) => {
+  const n = (t: string) => {
+    const k = LETRAS.indexOf(t.toUpperCase())
+    return k >= 0 ? k : /^\d/.test(t) ? 100 + parseFloat(t) : 1000
+  }
+  return l.sort((a, b) => n(a) - n(b) || a.localeCompare(b, "es", { numeric: true }))
+}
 
 /** Datos de la ficha que sirven para filtrar: los que repiten varios productos y tienen pocas opciones. */
 function facetas(lista: Producto[]) {
   const m = new Map<string, Map<string, number>>()
   for (const p of lista)
     for (const d of p.ficha ?? []) {
-      if (/garant/i.test(d.t) || d.v.length > 26) continue
-      const v = m.get(d.t) ?? m.set(d.t, new Map()).get(d.t)!
-      v.set(d.v, (v.get(d.v) ?? 0) + 1)
+      if (/garant/i.test(d.t)) continue
+      for (const x of valoresDe(d)) {
+        if (x.length > 26) continue
+        const v = m.get(d.t) ?? m.set(d.t, new Map()).get(d.t)!
+        v.set(x, (v.get(x) ?? 0) + 1)
+      }
     }
   return [...m]
     .filter(([, v]) => v.size > 1 && v.size <= 8 && [...v.values()].reduce((a, b) => a + b, 0) >= Math.max(2, lista.length * 0.4))
@@ -38,7 +51,7 @@ function facetas(lista: Producto[]) {
     .map(([t, v]) => ({ t, valores: unicos([...v.keys()]) }))
 }
 
-export function Lista({ tecnica }: { tecnica: boolean }) {
+export function Lista() {
   const { ruta, sitio, productos, favoritos } = useTienda()
   const cat = ruta.v === "categoria" ? sitio.menu.find((c) => c.id === ruta.id) : undefined
   const texto = ruta.v === "buscar" ? ruta.id : ""
@@ -59,10 +72,11 @@ export function Lista({ tecnica }: { tecnica: boolean }) {
   }
   const [t, r] = cabeza[ruta.v] ?? ["Productos", ""]
   // Al cambiar de categoría, los filtros empiezan de cero.
-  return <Catalogo key={JSON.stringify([ruta.v, "id" in ruta ? ruta.id : ""])} titulo={ruta.v === "categoria" ? `${t}.` : t} resto={r} base={base} tecnica={tecnica} vacio={<Vacio tipo={ruta.v} texto={texto} />} />
+  return <Catalogo key={JSON.stringify([ruta.v, "id" in ruta ? ruta.id : ""])} titulo={ruta.v === "categoria" ? `${t}.` : t} resto={r} base={base} vacio={<Vacio tipo={ruta.v} texto={texto} />} />
 }
 
-function Catalogo({ titulo, resto, base, vacio, tecnica }: { titulo: string; resto: string; base: Producto[]; vacio: ReactNode; tecnica: boolean }) {
+function Catalogo({ titulo, resto, base, vacio }: { titulo: string; resto: string; base: Producto[]; vacio: ReactNode }) {
+  const { Tarjeta } = usePiel()
   const [orden, setOrden] = useState<Orden>("destacados")
   const [f, setF] = useState<Filtros>(SIN)
   const [hoja, setHoja] = useState(false)
@@ -73,6 +87,7 @@ function Catalogo({ titulo, resto, base, vacio, tecnica }: { titulo: string; res
   const datos = useMemo(() => facetas(base), [base])
   const marcas = useMemo(() => unicos(base.map((p) => p.marca)), [base])
   const colores = useMemo(() => [...new Map(base.flatMap((p) => p.colores ?? []).map((c) => [c.nombre, c.hex]))], [base])
+  const tallas = useMemo(() => ordenTallas([...new Set(base.flatMap((p) => tallasDe(p)?.opciones.filter(hayTalla).map((o) => o.nombre) ?? []))]), [base])
 
   const vista = useMemo(() => {
     const l = base.filter(
@@ -80,7 +95,8 @@ function Catalogo({ titulo, resto, base, vacio, tecnica }: { titulo: string; res
         (!f.precio || (p.precio >= f.precio[0] && p.precio <= f.precio[1])) &&
         (!f.marcas.length || f.marcas.includes(p.marca ?? "")) &&
         (!f.colores.length || p.colores?.some((c) => f.colores.includes(c.nombre))) &&
-        Object.entries(f.ficha).every(([t, v]) => !v.length || p.ficha?.some((d) => d.t === t && v.includes(d.v))) &&
+        (!f.tallas.length || tallasDe(p)?.opciones.some((o) => f.tallas.includes(o.nombre) && hayTalla(o))) &&
+        Object.entries(f.ficha).every(([t, v]) => !v.length || p.ficha?.some((d) => d.t === t && valoresDe(d).some((x) => v.includes(x)))) &&
         (!f.disponibles || !agotado(p)) &&
         (!f.ofertas || enOferta(p))
     )
@@ -94,13 +110,13 @@ function Catalogo({ titulo, resto, base, vacio, tecnica }: { titulo: string; res
     return [...l].sort(cmp[orden])
   }, [base, f, orden])
 
-  const activos = (f.precio ? 1 : 0) + f.marcas.length + f.colores.length + Object.values(f.ficha).reduce((a, v) => a + v.length, 0) + Number(f.disponibles) + Number(f.ofertas)
+  const activos = (f.precio ? 1 : 0) + f.marcas.length + f.colores.length + f.tallas.length + Object.values(f.ficha).reduce((a, v) => a + v.length, 0) + Number(f.disponibles) + Number(f.ofertas)
   const conFiltros = base.length > 3
-  const panel = <Panel f={f} setF={setF} rango={rango} marcas={marcas} colores={colores} datos={datos} hayOfertas={base.some(enOferta)} hayAgotados={base.some(agotado)} />
+  const panel = <Panel f={f} setF={setF} rango={rango} marcas={marcas} colores={colores} tallas={tallas} datos={datos} hayOfertas={base.some(enOferta)} hayAgotados={base.some(agotado)} />
 
   return (
     <div className="contenido pt-9 pb-14 md:pt-14">
-      <h1 className="text-[clamp(2.1rem,1.6rem+2.4vw,3.5rem)] leading-[1.05] font-semibold tracking-[-0.028em] text-balance">
+      <h1 className="t-pagina text-balance">
         {titulo} {resto && <span className="text-suave">{resto}</span>}
       </h1>
       {base.length === 0 ? (
@@ -115,15 +131,15 @@ function Catalogo({ titulo, resto, base, vacio, tecnica }: { titulo: string; res
               </p>
               <div className="flex items-center gap-2 max-sm:w-full max-sm:*:flex-1">
                 {conFiltros && (
-                  <button type="button" onClick={() => setHoja(true)} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-placa px-4 font-medium lg:hidden">
+                  <button type="button" onClick={() => setHoja(true)} className="inline-flex h-11 items-center justify-center gap-2 rounded-boton bg-placa px-4 font-medium lg:hidden">
                     <SlidersHorizontal className="size-4" />
                     Filtrar{activos > 0 && ` (${activos})`}
                   </button>
                 )}
                 {base.length > 1 && (
-                  <label className="relative inline-flex h-11 min-w-0 items-center rounded-full bg-placa pl-4 font-medium">
+                  <label className="relative inline-flex h-11 min-w-0 items-center rounded-boton bg-placa pl-4 font-medium">
                     <span className="sr-only">Ordenar por</span>
-                    <select value={orden} onChange={(e) => setOrden(e.target.value as Orden)} className="h-full appearance-none rounded-full bg-transparent pr-9 outline-none max-sm:w-full [&>option]:bg-fondo [&>option]:text-texto">
+                    <select value={orden} onChange={(e) => setOrden(e.target.value as Orden)} className="h-full appearance-none rounded-boton bg-transparent pr-9 outline-none max-sm:w-full [&>option]:bg-fondo [&>option]:text-texto">
                       {ORDENES.filter(([o]) => o !== "descuento" || base.some(enOferta)).map(([o, t]) => (
                         <option key={o} value={o}>
                           {t}
@@ -140,7 +156,7 @@ function Catalogo({ titulo, resto, base, vacio, tecnica }: { titulo: string; res
             {vista.length ? (
               <div className={cn("grid grid-cols-2 gap-x-3.5 gap-y-9 sm:gap-x-5", conFiltros ? "md:grid-cols-3" : "md:grid-cols-3 lg:grid-cols-4")}>
                 {vista.map((p) => (
-                  <Tarjeta key={p.id} p={p} tecnica={tecnica} />
+                  <Tarjeta key={p.id} p={p} />
                 ))}
               </div>
             ) : (
@@ -155,17 +171,17 @@ function Catalogo({ titulo, resto, base, vacio, tecnica }: { titulo: string; res
         </div>
       )}
       <Sheet open={hoja} onOpenChange={setHoja}>
-        <SheetContent side="bottom" className="max-h-[88dvh] gap-0 rounded-t-[28px] border-0 p-0">
+        <SheetContent side="bottom" className="max-h-[88dvh] gap-0 rounded-t-placa border-0 p-0">
           <SheetHeader className="border-b px-5 py-4">
             <SheetTitle className="text-[19px]">Filtrar</SheetTitle>
             <SheetDescription className="sr-only">Elige qué productos quieres ver.</SheetDescription>
           </SheetHeader>
           <div className="overflow-y-auto px-5 py-5">{panel}</div>
           <div className="flex gap-3 border-t px-5 pt-3 pb-[calc(14px+env(safe-area-inset-bottom))]">
-            <button type="button" onClick={() => setF(SIN)} className="h-12 flex-1 rounded-full bg-placa font-medium">
+            <button type="button" onClick={() => setF(SIN)} className="h-12 flex-1 rounded-boton bg-placa font-medium">
               Quitar todo
             </button>
-            <button type="button" onClick={() => setHoja(false)} className="h-12 flex-[1.6] rounded-full bg-boton font-medium text-sobre">
+            <button type="button" onClick={() => setHoja(false)} className="h-12 flex-[1.6] rounded-boton bg-boton font-medium text-sobre">
               Ver {vista.length} {vista.length === 1 ? "producto" : "productos"}
             </button>
           </div>
@@ -181,17 +197,30 @@ type PanelProps = {
   rango: [number, number]
   marcas: string[]
   colores: [string, string][]
+  tallas: string[]
   datos: { t: string; valores: string[] }[]
   hayOfertas: boolean
   hayAgotados: boolean
 }
 
-function Panel({ f, setF, rango, marcas, colores, datos, hayOfertas, hayAgotados }: PanelProps) {
+function Panel({ f, setF, rango, marcas, colores, tallas, datos, hayOfertas, hayAgotados }: PanelProps) {
   const alternar = (l: string[], v: string) => (l.includes(v) ? l.filter((x) => x !== v) : [...l, v])
   const precio = f.precio ?? rango
   const paso = rango[1] - rango[0] > 2000 ? 50 : 5
   return (
     <div className="grid gap-7 text-[15px]">
+      {tallas.length > 1 && (
+        <fieldset>
+          <legend className="font-semibold">Talla</legend>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {tallas.map((t) => (
+              <button key={t} type="button" aria-pressed={f.tallas.includes(t)} onClick={() => setF({ ...f, tallas: alternar(f.tallas, t) })} className="talla h-10 min-w-10 px-2.5 text-[14px]">
+                {t}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
       {rango[1] > rango[0] && (
         <fieldset>
           <legend className="font-semibold">Precio</legend>
@@ -288,11 +317,11 @@ function Vacio({ tipo, texto }: { tipo: string; texto: string }) {
     <div className="mt-6 max-w-lg pb-24">
       <p className="text-[19px] text-suave">{t[tipo] ?? "Todavía no hay productos."}</p>
       <div className="mt-7 flex flex-wrap gap-3">
-        <Enlace a={{ v: "todo" }} className="h-11 rounded-full bg-boton px-6 font-medium text-sobre hover:opacity-90">
+        <Enlace a={{ v: "todo" }} className="h-11 rounded-boton bg-boton px-6 font-medium text-sobre hover:opacity-90">
           Ver todos los productos
         </Enlace>
         {tipo === "buscar" && sitio.whatsapp && (
-          <a href={enlaceWa(sitio.whatsapp, `Hola, busco: ${texto}. ¿Lo tienen?`)} target="_blank" rel="noopener" className="inline-flex h-11 items-center rounded-full bg-placa px-6 font-medium">
+          <a href={enlaceWa(sitio.whatsapp, `Hola, busco: ${texto}. ¿Lo tienen?`)} target="_blank" rel="noopener" className="inline-flex h-11 items-center rounded-boton bg-placa px-6 font-medium">
             Preguntar por WhatsApp
           </a>
         )}

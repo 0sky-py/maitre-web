@@ -27,26 +27,33 @@ export function Enlace({ a, children, className, onIr, ...resto }: { a: Ruta; ch
   )
 }
 
-function Marca({ className }: { className?: string }) {
+export function Marca({ className }: { className?: string }) {
   const { sitio } = useTienda()
   return (
-    <Enlace a={{ v: "inicio" }} aria-label={`${sitio.nombre}, inicio`} className={cn("flex min-w-0 items-center gap-2.5 text-[21px] font-semibold tracking-[-0.03em]", className)}>
+    <Enlace a={{ v: "inicio" }} aria-label={`${sitio.nombre}, inicio`} className={cn("marca flex min-w-0 items-center gap-2.5 text-[21px] font-semibold tracking-[-0.03em]", className)}>
       {sitio.logo ? <Foto id={sitio.logo} alt="" sizes="120px" className="h-8 w-auto max-w-36 !object-contain" /> : <span className="truncate">{sitio.nombre}</span>}
     </Enlace>
   )
 }
 
-export function Barra({ tecnica }: { tecnica: boolean }) {
-  const { sitio, ruta, unidades, setBolsa, favoritos, productos, conBolsa } = useTienda()
-  const [menu, setMenu] = useState(false)
-  const [busca, setBusca] = useState(false)
-  const hayOfertas = productos.some(enOferta)
-  const cats = sitio.menu.filter((c) => c.items.length)
-  const ofertas: { t: string; r: Ruta }[] = hayOfertas ? [{ t: "Ofertas", r: { v: "ofertas" } }] : []
-  const lineas: { t: string; r: Ruta }[] = cats.map((c) => ({ t: c.nombre, r: { v: "categoria", id: c.id } }))
+export type EnlaceBarra = { t: string; r: Ruta }
+
+/** Las categorías con productos y, si hay, las ofertas. "activa" dice cuál se está viendo. */
+export function useEnlaces(tecnica = false) {
+  const { sitio, ruta, productos } = useTienda()
+  const ofertas: EnlaceBarra[] = productos.some(enOferta) ? [{ t: "Ofertas", r: { v: "ofertas" } }] : []
+  const lineas: EnlaceBarra[] = sitio.menu.filter((c) => c.items.length).map((c) => ({ t: c.nombre, r: { v: "categoria", id: c.id } }))
   const enlaces = tecnica ? [...ofertas, ...lineas] : [...lineas, ...ofertas]
   const activa = (r: Ruta) => r.v === ruta.v && ("id" in r ? "id" in ruta && r.id === ruta.id : true)
-  const icono = "relative grid size-11 place-items-center rounded-full transition hover:bg-texto/7"
+  return { enlaces, activa }
+}
+
+export function Barra({ tecnica }: { tecnica: boolean }) {
+  const { unidades, setBolsa, favoritos, conBolsa } = useTienda()
+  const [menu, setMenu] = useState(false)
+  const [busca, setBusca] = useState(false)
+  const { enlaces, activa } = useEnlaces(tecnica)
+  const icono = "relative grid size-11 place-items-center rounded-boton transition hover:bg-texto/7"
 
   return (
     <header className="sticky top-0 z-30 barra-fija border-b border-linea/60 [--barra:var(--fondo)]" style={{ viewTransitionName: "barra" }}>
@@ -59,7 +66,7 @@ export function Barra({ tecnica }: { tecnica: boolean }) {
           <button
             type="button"
             onClick={() => setBusca(true)}
-            className="mx-auto hidden h-10 w-full max-w-xl items-center gap-3 rounded-full bg-placa px-4 text-left text-[15px] text-suave transition hover:bg-tarjeta md:flex"
+            className="mx-auto hidden h-10 w-full max-w-xl items-center gap-3 rounded-boton bg-placa px-4 text-left text-[15px] text-suave transition hover:bg-tarjeta md:flex"
           >
             <Search className="size-4" />
             Busca un producto, una marca o un dato, como AM5
@@ -67,7 +74,7 @@ export function Barra({ tecnica }: { tecnica: boolean }) {
         ) : (
           <nav aria-label="Categorías" className="mx-auto hidden items-center gap-1 lg:flex">
             {enlaces.slice(0, 8).map((e) => (
-              <Enlace key={e.t} a={e.r} aria-current={activa(e.r) ? "page" : undefined} className={cn("h-9 rounded-full px-3 text-[14px] whitespace-nowrap transition hover:bg-texto/7", activa(e.r) ? "font-semibold" : "text-texto/80")}>
+              <Enlace key={e.t} a={e.r} aria-current={activa(e.r) ? "page" : undefined} className={cn("h-9 rounded-boton px-3 text-[14px] whitespace-nowrap transition hover:bg-texto/7", activa(e.r) ? "font-semibold" : "text-texto/80")}>
                 {e.t}
               </Enlace>
             ))}
@@ -75,7 +82,7 @@ export function Barra({ tecnica }: { tecnica: boolean }) {
         )}
         <div className={cn("-mr-3 flex items-center", !tecnica && "md:ml-auto lg:ml-0")}>
           {tecnica && (
-            <Enlace a={{ v: "arma" }} className="mr-1 hidden h-10 rounded-full bg-boton px-4 text-[15px] font-medium whitespace-nowrap text-sobre transition hover:opacity-90 md:block">
+            <Enlace a={{ v: "arma" }} className="mr-1 hidden h-10 rounded-boton bg-boton px-4 text-[15px] font-medium whitespace-nowrap text-sobre transition hover:opacity-90 md:block">
               Arma tu PC
             </Enlace>
           )}
@@ -99,7 +106,7 @@ export function Barra({ tecnica }: { tecnica: boolean }) {
       {tecnica && (
         <nav aria-label="Categorías" className="repisa flex overflow-x-auto pb-1.5 max-xl:[mask-image:linear-gradient(to_right,#000_calc(100%-64px),transparent)] max-md:hidden">
           {enlaces.map((e) => (
-            <Enlace key={e.t} a={e.r} aria-current={activa(e.r) ? "page" : undefined} className={cn("h-9 rounded-full px-2.5 text-[13.5px] whitespace-nowrap transition first:-ml-2.5 hover:bg-texto/8", activa(e.r) ? "bg-texto/10 font-medium" : "text-texto/80", e.t === "Ofertas" && "text-oferta")}>
+            <Enlace key={e.t} a={e.r} aria-current={activa(e.r) ? "page" : undefined} className={cn("h-9 rounded-boton px-2.5 text-[13.5px] whitespace-nowrap transition first:-ml-2.5 hover:bg-texto/8", activa(e.r) ? "bg-texto/10 font-medium" : "text-texto/80", e.t === "Ofertas" && "text-oferta")}>
               {e.t}
             </Enlace>
           ))}
@@ -111,7 +118,7 @@ export function Barra({ tecnica }: { tecnica: boolean }) {
   )
 }
 
-function MenuMovil({ abierto, cambiar, enlaces, tecnica }: { abierto: boolean; cambiar: (v: boolean) => void; enlaces: { t: string; r: Ruta }[]; tecnica: boolean }) {
+export function MenuMovil({ abierto, cambiar, enlaces, tecnica }: { abierto: boolean; cambiar: (v: boolean) => void; enlaces: EnlaceBarra[]; tecnica?: boolean }) {
   const { sitio } = useTienda()
   const cerrar = () => cambiar(false)
   const estado = estadoHorario(sitio.horario)
@@ -124,21 +131,21 @@ function MenuMovil({ abierto, cambiar, enlaces, tecnica }: { abierto: boolean; c
           className="fixed inset-y-0 left-0 z-50 flex w-full flex-col overflow-y-auto bg-fondo duration-300 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 sm:max-w-sm sm:data-[state=closed]:slide-out-to-left sm:data-[state=open]:slide-in-from-left"
         >
           <div className="flex h-14 shrink-0 items-center justify-between px-5">
-            <Dialog.Title className="text-[21px] font-semibold tracking-[-0.03em]">{sitio.nombre}</Dialog.Title>
-            <Dialog.Close aria-label="Cerrar el menú" className="-mr-3 grid size-11 place-items-center rounded-full hover:bg-texto/7">
+            <Dialog.Title className="marca text-[21px] font-semibold tracking-[-0.03em]">{sitio.nombre}</Dialog.Title>
+            <Dialog.Close aria-label="Cerrar el menú" className="-mr-3 grid size-11 place-items-center rounded-boton hover:bg-texto/7">
               <X className="size-6" strokeWidth={1.5} />
             </Dialog.Close>
           </div>
           <nav aria-label="Menú" className="grid px-5 pt-3 pb-8">
             {tecnica && (
-              <Enlace a={{ v: "arma" }} onIr={cerrar} className="mb-4 h-12 rounded-full bg-boton text-[17px] font-medium text-sobre">
+              <Enlace a={{ v: "arma" }} onIr={cerrar} className="mb-4 h-12 rounded-boton bg-boton text-[17px] font-medium text-sobre">
                 Arma tu PC
               </Enlace>
             )}
             {enlaces.map((e) => {
               const I = iconoDe(e.t)
               return (
-                <Enlace key={e.t} a={e.r} onIr={cerrar} className={cn("flex min-h-12 items-center gap-3.5 text-left font-semibold tracking-[-0.02em]", tecnica ? "text-[19px]" : "text-[26px]")}>
+                <Enlace key={e.t} a={e.r} onIr={cerrar} className={cn("t-menu flex min-h-12 items-center gap-3.5 text-left", tecnica && "text-[19px]")}>
                   {tecnica && e.t !== "Ofertas" && <I className="size-5 text-suave" strokeWidth={1.75} />}
                   {e.t}
                 </Enlace>
@@ -163,7 +170,7 @@ function MenuMovil({ abierto, cambiar, enlaces, tecnica }: { abierto: boolean; c
   )
 }
 
-function Buscador({ abierto, cambiar }: { abierto: boolean; cambiar: (v: boolean) => void }) {
+export function Buscador({ abierto, cambiar }: { abierto: boolean; cambiar: (v: boolean) => void }) {
   const { sitio, productos, ir } = useTienda()
   const [q, setQ] = useState("")
   const input = useRef<HTMLInputElement>(null)
@@ -207,9 +214,9 @@ function Buscador({ abierto, cambiar }: { abierto: boolean; cambiar: (v: boolean
                 aria-label="Buscar"
                 placeholder={`Buscar en ${sitio.nombre}`}
                 enterKeyHint="search"
-                className="h-full min-w-0 flex-1 bg-transparent text-[24px] font-semibold tracking-[-0.02em] outline-none placeholder:text-suave/70"
+                className="t-menu h-full min-w-0 flex-1 bg-transparent text-[24px] outline-none placeholder:text-suave/70"
               />
-              <Dialog.Close aria-label="Cerrar la búsqueda" className="-mr-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-texto/7">
+              <Dialog.Close aria-label="Cerrar la búsqueda" className="-mr-2 grid size-11 shrink-0 place-items-center rounded-boton hover:bg-texto/7">
                 <X className="size-6" strokeWidth={1.5} />
               </Dialog.Close>
             </form>
@@ -235,7 +242,7 @@ function Buscador({ abierto, cambiar }: { abierto: boolean; cambiar: (v: boolean
                   <ul className="grid gap-1">
                     {hallados.slice(0, 6).map((p) => (
                       <li key={p.id} data-producto>
-                        <Enlace a={{ v: "producto", id: p.id }} onIr={cerrar} className="flex w-full items-center gap-4 rounded-2xl p-2 text-left hover:bg-placa">
+                        <Enlace a={{ v: "producto", id: p.id }} onIr={cerrar} className="flex w-full items-center gap-4 rounded-campo p-2 text-left hover:bg-placa">
                           <span className="shrink-0 overflow-hidden rounded-xl bg-placa">
                             <Foto id={p.foto} alt="" widths={[120, 180]} sizes="56px" className="funde size-14" />
                           </span>
@@ -284,7 +291,7 @@ export function Pie() {
     <footer className="mt-10 bg-placa text-[14px] text-suave">
       <div className="contenido grid grid-cols-2 gap-x-6 gap-y-10 py-12 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:gap-x-10">
         <div className="max-lg:col-span-2">
-          <p className="text-[19px] font-semibold tracking-[-0.02em] text-texto">{sitio.nombre}</p>
+          <p className="marca text-[19px] font-semibold tracking-[-0.02em] text-texto">{sitio.nombre}</p>
           {sitio.eslogan && <p className="mt-2 max-w-xs leading-relaxed">{sitio.eslogan}</p>}
         </div>
         <nav aria-label="Comprar">
@@ -349,7 +356,7 @@ export function Pie() {
           <p className="max-w-3xl">
             Los precios pueden cambiar sin aviso y dependen de las existencias.{!!sitio.cuotas && " Las cuotas dependen de tu banco."}
             {deApple && " Apple, iPhone, Mac, iPad, Apple Watch y AirPods son marcas de Apple Inc."}
-            {demo && " Tienda ficticia: los productos y precios son de ejemplo, y las fotos son de Unsplash."}
+            {demo && " Tienda ficticia: los productos y precios son de ejemplo, y las fotos son de Unsplash y Pexels."}
           </p>
           <p className="shrink-0">
             Página hecha con{" "}

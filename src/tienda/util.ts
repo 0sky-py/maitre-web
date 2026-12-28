@@ -1,4 +1,4 @@
-import type { Dia, Plato, Sitio } from "@/armar/tipos"
+import type { Dia, Grupo, Opcion, Plato, Sitio } from "@/armar/tipos"
 
 export const dinero = (n: number) =>
   "Q" + n.toLocaleString("es-GT", Number.isInteger(n) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -29,7 +29,19 @@ export function sobre(hex: string): "#ffffff" | "#1d1d1f" {
 export type Producto = Plato & { cat: string }
 
 export const enOferta = (p: Plato) => !!p.antes && p.antes > p.precio
-export const agotado = (p: Plato) => p.quedan === 0
+
+const TALLA = /^(tallas?|n[úu]mero|medida)/i
+/** El grupo de opciones que son tallas, si el producto tiene. */
+export const tallasDe = (p: Plato): Grupo | undefined => p.grupos?.find((g) => TALLA.test(g.nombre))
+export const hayTalla = (o: Opcion) => o.quedan !== 0
+
+/** Unidades que quedan de un producto con las opciones elegidas; undefined = no se lleva la cuenta. */
+export function quedaDe(p: Plato, opciones?: string[]): number | undefined {
+  const cuentas = [p.quedan, ...(p.grupos ?? []).map((g, i) => g.opciones.find((o) => o.nombre === opciones?.[i])?.quedan)].filter((n) => n !== undefined)
+  return cuentas.length ? Math.min(...cuentas) : undefined
+}
+/** Sin unidades, o con todas las tallas agotadas. */
+export const agotado = (p: Plato) => p.quedan === 0 || !!p.grupos?.some((g) => g.opciones.length > 0 && g.opciones.every((o) => !hayTalla(o)))
 export const descuento = (p: Plato) => (enOferta(p) ? Math.round((1 - p.precio / p.antes!) * 100) : 0)
 export const conOpciones = (p: Plato) => (p.colores?.length ?? 0) > 1 || !!p.grupos?.length
 
@@ -178,4 +190,21 @@ export function resumenFicha(p: Producto, cuantos = 3): string {
     return COMUN.test(valor) ? bajo(valor) : valor
   })
   return inicial(partes.join(", "), (c) => c.toUpperCase())
+}
+
+/** Lo que se eligió, como se lee en la bolsa y en el mensaje: "Azul, talla M". */
+export function describir(p: Producto, color?: string, opciones?: string[]): string {
+  const i = (p.grupos ?? []).findIndex((g) => /^talla/i.test(g.nombre))
+  const partes = [color, ...(opciones ?? []).map((o, j) => (o && j === i && !/^(u|ú)ni/i.test(o) ? `talla ${o}` : o))]
+  return inicial(partes.filter(Boolean).join(", "), (c) => c.toUpperCase())
+}
+
+/** Una "Ocasión" puede traer varias: "Boda, graduación y gala" son tres. Los demás datos de la ficha van tal cual. */
+export function valoresDe({ t, v }: { t: string; v: string }): string[] {
+  if (!/^ocasi[oó]n/i.test(t.trim())) return [v]
+  return v
+    .split(/\s*[,;/]\s*|\s+y\s+/)
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .map((x) => inicial(x, (c) => c.toUpperCase()))
 }

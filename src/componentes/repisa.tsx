@@ -14,7 +14,7 @@ export function Flecha({ lado, onClick, disabled, className }: { lado: "izq" | "
       onClick={onClick}
       disabled={disabled}
       aria-label={lado === "izq" ? "Anterior" : "Siguiente"}
-      className={cn("grid size-11 place-items-center rounded-full bg-texto/8 text-texto transition hover:bg-texto/14 disabled:opacity-35", className)}
+      className={cn("grid size-11 place-items-center rounded-[var(--radius-boton,999px)] bg-texto/8 text-texto transition hover:bg-texto/14 disabled:opacity-35", className)}
     >
       <I className="size-5" />
     </button>

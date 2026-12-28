@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react"
 import { ImageOff } from "lucide-react"
 
-import { verFoto } from "@/armar/fotos"
+import { encuadre, verFoto } from "@/armar/fotos"
 import { cn } from "@/lib/utils"
 
 type Props = {
@@ -27,6 +27,25 @@ export function Foto({ id, alt, ratio = 1, widths = [320, 480, 720, 1000], sizes
     )
   const url = (w: number) => verFoto(id, w, ratio ? Math.round(w / ratio) : 0)
   const deStock = /^[up]:/.test(id)
+  // Una foto con encuadre se pide más grande y se acerca dentro de su recuadro.
+  const e = encuadre(id)
+  if (e)
+    return (
+      <span className={cn("block overflow-hidden", className)} style={style}>
+        <img
+          src={url(Math.round(widths[Math.min(1, widths.length - 1)] * e.z))}
+          srcSet={widths.map((w) => `${url(Math.round(w * e.z))} ${w}w`).join(", ")}
+          sizes={sizes}
+          alt={alt}
+          loading={prioridad ? "eager" : "lazy"}
+          decoding="async"
+          draggable={false}
+          onError={() => setMal(id)}
+          className="size-full object-cover"
+          style={{ transform: `scale(${e.z})`, transformOrigin: `${e.x}% ${e.y}%` }}
+        />
+      </span>
+    )
   return (
     <img
       src={url(widths[Math.min(1, widths.length - 1)])}

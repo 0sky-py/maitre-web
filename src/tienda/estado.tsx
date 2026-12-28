@@ -3,7 +3,7 @@ import { flushSync } from "react-dom"
 
 import type { Sitio } from "@/armar/tipos"
 import type { Origen } from "./datos"
-import { agotado, reducido, todos, type Producto } from "./util"
+import { agotado, describir, hayTalla, quedaDe, reducido, todos, type Producto } from "./util"
 
 // ---------------------------------------------------------------- Rutas
 
@@ -91,7 +91,7 @@ function useRutas(origen: Origen, vista: boolean) {
 // ---------------------------------------------------------------- Bolsa y favoritos
 
 export type Linea = { id: string; color?: string; opciones?: string[]; n: number }
-export type LineaVista = Linea & { clave: string; p: Producto; precio: number; detalle: string }
+export type LineaVista = Linea & { clave: string; p: Producto; precio: number; detalle: string; tope: number }
 
 const claveDe = (l: Pick<Linea, "id" | "color" | "opciones">) => [l.id, l.color ?? "", ...(l.opciones ?? [])].join("|")
 
@@ -178,9 +178,11 @@ export function ProveedorTienda({ sitio, origen, vista, children }: { sitio: Sit
       (Array.isArray(crudas) ? crudas : []).flatMap((l): LineaVista[] => {
         const p = porId.get(l?.id)
         if (!p || agotado(p)) return []
-        const opciones = p.grupos?.map((g, i) => (g.opciones.some((o) => o.nombre === l.opciones?.[i]) ? l.opciones![i] : g.opciones[0].nombre))
+        const opciones = p.grupos?.map((g, i) => (g.opciones.some((o) => o.nombre === l.opciones?.[i]) ? l.opciones![i] : (g.opciones.find(hayTalla) ?? g.opciones[0]).nombre))
         const color = p.colores?.length ? (p.colores.some((c) => c.nombre === l.color) ? l.color : p.colores[0].nombre) : undefined
-        return [{ ...l, color, opciones, n: Math.max(1, Math.min(l.n || 1, p.quedan ?? MAX)), clave: claveDe(l), p, precio: precioCon(p, opciones), detalle: [color, ...(opciones ?? [])].filter(Boolean).join(", ") }]
+        const tope = quedaDe(p, opciones)
+        if (tope === 0) return []
+        return [{ ...l, color, opciones, tope: tope ?? MAX, n: Math.max(1, Math.min(l.n || 1, tope ?? MAX)), clave: claveDe(l), p, precio: precioCon(p, opciones), detalle: describir(p, color, opciones) }]
       }),
     [crudas, porId]
   )
@@ -197,11 +199,11 @@ export function ProveedorTienda({ sitio, origen, vista, children }: { sitio: Sit
     const nueva: Linea = {
       id: p.id,
       color: o.color ?? p.colores?.[0]?.nombre,
-      opciones: o.opciones ?? p.grupos?.map((g) => g.opciones[0].nombre),
+      opciones: o.opciones ?? p.grupos?.map((g) => (g.opciones.find(hayTalla) ?? g.opciones[0]).nombre),
       n: o.n ?? 1,
     }
     const clave = claveDe(nueva)
-    const tope = p.quedan ?? MAX
+    const tope = quedaDe(p, nueva.opciones) ?? MAX
     return previas.some((l) => claveDe(l) === clave)
       ? previas.map((l) => (claveDe(l) === clave ? { ...l, n: Math.min(l.n + nueva.n, tope) } : l))
       : [...previas, { ...nueva, n: Math.min(nueva.n, tope) }]
@@ -233,7 +235,7 @@ export function ProveedorTienda({ sitio, origen, vista, children }: { sitio: Sit
       setBolsa(true)
     },
     cambiar: (clave, n) =>
-      setCrudas((prev) => (n <= 0 ? prev.filter((l) => claveDe(l) !== clave) : prev.map((l) => (claveDe(l) === clave ? { ...l, n: Math.min(n, porId.get(l.id)?.quedan ?? MAX) } : l)))),
+      setCrudas((prev) => (n <= 0 ? prev.filter((l) => claveDe(l) !== clave) : prev.map((l) => (claveDe(l) === clave ? { ...l, n: Math.min(n, lineas.find((x) => x.clave === clave)?.tope ?? MAX) } : l)))),
     vaciar: () => setCrudas([]),
     bolsa,
     setBolsa,

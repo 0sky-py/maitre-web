@@ -8,7 +8,7 @@ import { Galeria } from "./carrusel"
 import { precioCon, useTienda } from "./estado"
 import { Enlace } from "./marco"
 import { BotonFavorito, Tarjeta, existencias } from "./tarjeta"
-import { agotado, cuota, dinero, enOferta, enlaceWa, fotosDe, type Producto } from "./util"
+import { agotado, cuota, describir, dinero, enOferta, enlaceWa, fotosDe, type Producto } from "./util"
 
 export function PaginaProducto({ tecnica }: { tecnica: boolean }) {
   const { ruta, productos } = useTienda()
@@ -18,7 +18,7 @@ export function PaginaProducto({ tecnica }: { tecnica: boolean }) {
       <div className="contenido py-24">
         <h1 className="t-titulo">Este producto ya no está.</h1>
         <p className="mt-3 text-suave">Puede que lo hayan quitado o que el enlace sea viejo.</p>
-        <Enlace a={{ v: "todo" }} className="mt-7 h-11 rounded-full bg-boton px-6 font-medium text-sobre">
+        <Enlace a={{ v: "todo" }} className="mt-7 h-11 rounded-boton bg-boton px-6 font-medium text-sobre">
           Ver todos los productos
         </Enlace>
       </div>
@@ -39,7 +39,7 @@ function Ficha({ p, tecnica }: { p: Producto; tecnica: boolean }) {
   const fuera = agotado(p)
   const tope = Math.min(p.quedan ?? 99, 99)
   const fotos = useMemo(() => fotosDe(p, color), [p, color])
-  const detalle = [color, ...(opciones ?? [])].filter(Boolean).join(", ")
+  const detalle = describir(p, color, opciones)
   const consulta = `Hola, me interesa: ${p.nombre}${detalle ? ` (${detalle})` : ""}, ${dinero(precio)}. ¿Lo tienen disponible?`
   const preguntar = () => (sitio.whatsapp ? void window.open(enlaceWa(sitio.whatsapp, consulta), "_blank", "noopener") : avisar("En tu tienda, este botón abre tu WhatsApp"))
   const meter = () => (conBolsa ? agregar(p, { color, opciones, n }) : preguntar())
@@ -76,7 +76,7 @@ function Ficha({ p, tecnica }: { p: Producto; tecnica: boolean }) {
             <div className="flex items-start justify-between gap-4">
               <div>
                 {(p.etiqueta || (tecnica && p.marca)) && <p className="mb-2 text-[15px] font-medium text-oferta">{p.etiqueta ?? <span className="font-normal text-suave">{p.marca}</span>}</p>}
-                <h1 className="text-[clamp(2rem,1.6rem+1.6vw,2.9rem)] leading-[1.06] font-semibold tracking-[-0.026em] text-balance">{p.nombre}</h1>
+                <h1 className="t-producto text-balance">{p.nombre}</h1>
               </div>
               <BotonFavorito p={p} className="size-11 shrink-0 bg-placa" />
             </div>
@@ -134,7 +134,7 @@ function Ficha({ p, tecnica }: { p: Producto; tecnica: boolean }) {
                         onChange={() => setOpciones((prev) => prev?.map((x, k) => (k === gi ? o.nombre : x)))}
                         className="peer sr-only"
                       />
-                      <span className="flex min-h-14 items-center justify-between gap-3 rounded-2xl px-4.5 py-2.5 inset-ring inset-ring-linea transition peer-checked:inset-ring-2 peer-checked:inset-ring-texto peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-enlace hover:inset-ring-suave">
+                      <span className="flex min-h-14 items-center justify-between gap-3 rounded-campo px-4.5 py-2.5 inset-ring inset-ring-linea transition peer-checked:inset-ring-2 peer-checked:inset-ring-texto peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-enlace hover:inset-ring-suave">
                         <span className="font-medium">{o.nombre}</span>
                         {g.opciones.some((x) => x.mas) && <span className="text-[15px] text-suave tabular-nums">{o.mas ? `+${dinero(o.mas)}` : "Incluido"}</span>}
                       </span>
@@ -146,7 +146,7 @@ function Ficha({ p, tecnica }: { p: Producto; tecnica: boolean }) {
 
             <div className="mt-9 flex gap-3">
               {!fuera && conBolsa && <Cantidad n={n} setN={setN} tope={tope} />}
-              <button ref={boton} type="button" disabled={fuera} onClick={meter} className="flex h-13 flex-1 items-center justify-center gap-2.5 rounded-full bg-boton px-6 font-medium text-sobre transition hover:opacity-90 disabled:bg-placa disabled:text-suave">
+              <button ref={boton} type="button" disabled={fuera} onClick={meter} className="flex h-13 flex-1 items-center justify-center gap-2.5 rounded-boton bg-boton px-6 font-medium text-sobre transition hover:opacity-90 disabled:bg-placa disabled:text-suave">
                 {!fuera && (conBolsa ? <ShoppingBag className="size-[18px]" /> : <MessageCircle className="size-[18px]" />)}
                 {fuera ? "Agotado" : conBolsa ? "Agregar a la bolsa" : "Preguntar por WhatsApp"}
               </button>
@@ -219,7 +219,7 @@ function Ficha({ p, tecnica }: { p: Producto; tecnica: boolean }) {
             <p className="truncate text-[15px] font-medium">{p.nombre}</p>
             <p className="text-[15px] text-suave tabular-nums">{dinero(precio)}</p>
           </div>
-          <button type="button" disabled={fuera} onClick={meter} className="h-11 shrink-0 rounded-full bg-boton px-5 font-medium text-sobre disabled:bg-placa disabled:text-suave">
+          <button type="button" disabled={fuera} onClick={meter} className="h-11 shrink-0 rounded-boton bg-boton px-5 font-medium text-sobre disabled:bg-placa disabled:text-suave">
             {fuera ? "Agotado" : conBolsa ? "Agregar" : "Preguntar"}
           </button>
         </div>
@@ -229,9 +229,9 @@ function Ficha({ p, tecnica }: { p: Producto; tecnica: boolean }) {
 }
 
 export function Cantidad({ n, setN, tope, chica }: { n: number; setN: (n: number) => void; tope: number; chica?: boolean }) {
-  const b = cn("grid place-items-center rounded-full transition hover:bg-texto/8 disabled:opacity-30", chica ? "size-9" : "size-11")
+  const b = cn("grid place-items-center rounded-boton transition hover:bg-texto/8 disabled:opacity-30", chica ? "size-9" : "size-11")
   return (
-    <div role="group" aria-label="Cantidad" className={cn("flex shrink-0 items-center rounded-full bg-placa", chica ? "h-9" : "h-13 px-1")}>
+    <div role="group" aria-label="Cantidad" className={cn("flex shrink-0 items-center rounded-boton bg-placa", chica ? "h-9" : "h-13 px-1")}>
       <button type="button" className={b} onClick={() => setN(n - 1)} disabled={!chica && n <= 1} aria-label="Uno menos">
         <Minus className="size-4" />
       </button>

@@ -1,0 +1,146 @@
+@import "../tienda/tienda.css";
+@source "./";
+
+/*
+ * Lona: ropa urbana y tenis. Como las lonas de los puestos: un color parejo, letras enormes y rayas.
+ * Todo es recto y va con borde. Lo que la distingue: primero dices tu talla, y solo ves lo que te queda.
+ */
+html:root {
+  --letra: "Mona Sans Variable", "Helvetica Neue", Arial, sans-serif;
+  --letra-titulo: var(--letra);
+  --peso-titulo: 900;
+  --aire-titulo: -0.005em;
+  --radius-placa: 0px;
+  --radius-foto: 0px;
+  --radius-campo: 0px;
+  --radius-boton: 0px;
+  --marca: #2340ff;
+  --sobre-marca: #ffffff;
+}
+
+@layer base {
+  body {
+    font-size: 16px;
+    line-height: 1.45;
+    letter-spacing: -0.005em;
+  }
+}
+
+@utility t-lona {
+  font-family: var(--letra);
+  font-stretch: 75%;
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+}
+.t-portada,
+.t-titulo,
+.t-sub,
+.t-pagina,
+.t-producto,
+.t-menu,
+.marca {
+  font-stretch: 75%;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.9;
+}
+.t-titulo {
+  font-size: clamp(2.6rem, 1.9rem + 3vw, 4.5rem);
+}
+.t-pagina {
+  font-size: clamp(3.2rem, 2rem + 5.6vw, 7rem);
+}
+.t-producto {
+  font-size: clamp(2.6rem, 2rem + 2vw, 3.9rem);
+}
+.t-menu {
+  font-size: 34px;
+}
+.marca {
+  letter-spacing: -0.02em;
+}
+
+/* Cuadrícula con bordes que se tocan, como una vitrina. */
+.vitrina {
+  border-top: 2px solid var(--texto);
+  border-left: 2px solid var(--texto);
+}
+.vitrina > * {
+  border-right: 2px solid var(--texto);
+  border-bottom: 2px solid var(--texto);
+}
+.prenda-foto {
+  mix-blend-mode: multiply;
+}
+.prenda-datos {
+  padding: 14px 14px 16px;
+}
+.prenda {
+  border: 2px solid var(--texto);
+}
+.vitrina > .prenda {
+  border-width: 0 2px 2px 0;
+}
+.prenda-nombre {
+  font-stretch: 75%;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.85rem);
+  line-height: 0.94;
+}
+.precio {
+  font-weight: 600;
+}
+/* En esta letra, las cifras de ancho fijo traen el cero tachado: parece código. */
+html .tabular-nums,
+html .talla {
+  font-variant-numeric: normal;
+}
+.sello {
+  padding: 5px 8px;
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 700;
+}
+.accion,
+.mas {
+  font-weight: 700;
+}
+.talla {
+  font-weight: 700;
+}
+
+/* Las rayas de la lona. */
+.rayas {
+  background: repeating-linear-gradient(-58deg, var(--marca) 0 14px, transparent 14px 28px);
+}
+
+/* La cinta de arriba avanza sola; se detiene al pasar el ratón o si la persona pidió menos movimiento. */
+.cinta {
+  display: flex;
+  width: max-content;
+  animation: cinta 36s linear infinite;
+}
+.cinta:hover {
+  animation-play-state: paused;
+}
+@keyframes cinta {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinta {
+    animation: none;
+  }
+}
+
+footer {
+  --placa: #0d0d0e;
+  --texto: #ffffff;
+  --suave: #b4b4b8;
+  --linea: #36363a;
+  --enlace: #ffffff;
+}
